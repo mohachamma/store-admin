@@ -718,5 +718,83 @@
     "perOrder": "coût par commande {n}",
     "empty": "Aucune commande ni dépense publicitaire sur cette période.",
     "rule": "Sont comptées les commandes passées pendant la période. Le bénéfice ne tient compte que des commandes livrées ou retournées; les autres apparaissent « en cours » et n'entrent pas dans l'argent tant qu'elles ne sont pas livrées. La dépense vient de « Dépenses » (Bénéfice net) avec la même plateforme et la même campagne."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Votre compte, la langue, la déconnexion, qui peut entrer dans le tableau de bord et les raccourcis des réglages de la boutique.",
+    "account": "Mon compte",
+    "signedInAs": "Connecté en tant que",
+    "language": "Langue",
+    "appearance": "Apparence (sombre / clair)",
+    "logout": "Se déconnecter",
+    "team": "Équipe",
+    "teamHint": "Qui peut ouvrir ce tableau de bord. Chacun entre avec son e-mail et son mot de passe.",
+    "you": "Vous",
+    "lastSignIn": "Dernière connexion",
+    "never": "Jamais connecté",
+    "invite": "Inviter",
+    "inviteEmail": "E-mail de la personne",
+    "invited": "Invitation envoyée. Un e-mail lui permettra de créer son mot de passe.",
+    "inviteHint": "Une personne retirée perd l'accès (son compte reste un compte client) ; sa session en cours peut durer jusqu'à une heure. Vous ne pouvez pas vous retirer ni retirer le dernier administrateur.",
+    "shortcuts": "Réglages de la boutique",
+    "sc": {
+      "store": "Infos de la boutique et pages",
+      "storeHint": "Téléphone, WhatsApp, adresse, pages légales",
+      "delivery": "Livraison et expédition",
+      "deliveryHint": "Transporteur, tarifs par wilaya, liens de suivi",
+      "profit": "Calcul du bénéfice",
+      "profitHint": "Frais de retour, commission carte, dépenses",
+      "whatsapp": "Messages WhatsApp",
+      "whatsappHint": "Textes de confirmation de commande et de suivi"
+    },
+    "errors": {
+      "email": "Saisissez un e-mail valide.",
+      "generic": "Échec de l'invitation, réessayez."
+    }
+  },
+  "customers": {
+    "title": "Clients",
+    "subtitle": "Les clients qui ont créé un compte : leurs commandes, leurs achats, leurs coordonnées et vos notes privées.",
+    "registered": "Clients avec compte",
+    "guestOrders": "Commandes sans compte",
+    "guestSales": "Ventes livrées {n}",
+    "privacy": "Par respect de la vie privée : nous effaçons le nom, le téléphone et l'adresse de ceux qui commandent sans compte dès la confirmation de leur commande ; ils ne peuvent donc pas être listés ici. Seuls ceux qui ont créé un compte apparaissent (avec leur accord). Encouragez vos clients à créer un compte.",
+    "search": "Rechercher par nom, e-mail ou téléphone",
+    "sort": {
+      "spent": "Plus gros acheteurs",
+      "recent": "Commande récente",
+      "orders": "Plus de commandes",
+      "new": "Inscription récente"
+    },
+    "empty": "Aucun client avec compte pour l'instant.",
+    "noResults": "Aucun résultat.",
+    "noName": "Sans nom",
+    "hasNote": "Vous avez une note",
+    "manyReturns": "Beaucoup de retours",
+    "line": "{orders} commande(s) · {delivered} livrée(s) · {returned} retournée(s)",
+    "last": "dernière commande",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "back": "Retour aux clients",
+    "since": "Inscrit le {date}",
+    "contact": "Coordonnées",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "favorites": "Favoris",
+    "call": "Appeler",
+    "whatsapp": "WhatsApp",
+    "spending": "Ses achats",
+    "returnWarning": "A retourné {n} colis ({pct}% de ses colis). Appelez-le avant d'expédier.",
+    "note": "Votre note privée",
+    "noteHint": "Le client ne la voit jamais.",
+    "notePlaceholder": "Ex. : préfère être appelé après 17h, prend toujours du L…",
+    "saveNote": "Enregistrer la note",
+    "saved": "Enregistré",
+    "orders": "Commandes",
+    "noOrders": "Aucune commande.",
+    "items": "{n} article(s)",
+    "errors": {
+      "generic": "Échec de l'enregistrement."
+    }
   }
 }

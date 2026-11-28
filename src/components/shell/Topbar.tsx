@@ -22,7 +22,7 @@ export async function Topbar() {
           {usingMock ? <Badge variant="warning">{tc("mockMode")}</Badge> : null}
         </div>
         <div className="flex items-center gap-1">
-          <LanguageToggle className="hidden lg:flex" />
+          <LanguageToggle />
           <ThemeToggle initial={theme} />
           <NotificationBell />
           <form action={logout} className="hidden lg:block">

@@ -56,6 +56,16 @@ export type NewsletterSubscribers = S["NewsletterSubscribers"];
 export type SlideInput = S["SlideInput"];
 export type WhatsappMessages = S["WhatsappMessages"];
 export type AdsReport = S["AdsReport"];
+export type TeamMember = S["TeamMember"];
+export type AdminCustomerRow = S["AdminCustomerRow"];
+export type AdminCustomerList = S["AdminCustomerList"];
+export type AdminCustomerDetail = S["AdminCustomerDetail"];
+export interface CustomerFilters {
+  q?: string;
+  sort?: "spent" | "recent" | "orders" | "new";
+  limit?: number;
+  offset?: number;
+}
 export type ProfitReport = S["ProfitReport"];
 export type Expense = S["Expense"];
 export type ExpenseInput = S["ExpenseInput"];
@@ -139,6 +149,12 @@ export interface AdminApi {
   setFreeShipping(token: string, over: number | null): Promise<void>;
   getProfit(token: string, range: DateRange, locale: string): Promise<ProfitReport>;
   getAds(token: string, range: DateRange): Promise<AdsReport>;
+  listAdmins(token: string): Promise<TeamMember[]>;
+  inviteAdmin(token: string, email: string): Promise<TeamMember>;
+  removeAdmin(token: string, id: string): Promise<void>;
+  listCustomers(token: string, f: CustomerFilters): Promise<AdminCustomerList>;
+  getCustomer(token: string, id: string): Promise<AdminCustomerDetail>;
+  saveCustomerNote(token: string, id: string, note: string): Promise<void>;
   listExpenses(token: string, range: DateRange): Promise<Expense[]>;
   saveExpense(token: string, id: string | null, input: ExpenseInput): Promise<Expense>;
   deleteExpense(token: string, id: string): Promise<void>;
