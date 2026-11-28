@@ -110,6 +110,7 @@ export const realApi: AdminApi = {
     if (f.offset) q.set("offset", String(f.offset));
     return call(`/admin/customers?${q}`, { token });
   },
+  listBuyers: (token, kind, offset = 0) => call(`/admin/buyers?kind=${kind}&limit=30&offset=${offset}`, { token }),
   getCustomer: (token, id) => call(`/admin/customers/${id}`, { token }),
   saveCustomerNote: async (token, id, note) => void (await call(`/admin/customers/${id}/note`, { token, method: "PUT", body: JSON.stringify({ note }) })),
   getAds: (token, r) => call(`/admin/ads${rangeQuery(r)}`, { token }),

@@ -795,6 +795,37 @@
     "items": "{n} article(s)",
     "errors": {
       "generic": "Échec de l'enregistrement."
+    },
+    "tab": {
+      "accounts": "Avec compte",
+      "repeat": "Acheteurs réguliers",
+      "returners": "Retournent les colis"
+    },
+    "buyers": {
+      "repeatHint": "Ceux qui ont acheté 2 fois ou plus, avec ou sans compte. Reconnus par une empreinte chiffrée du téléphone : nous ne gardons ni numéro ni nom ; ils apparaissent avec un court code et leurs commandes.",
+      "returnersHint": "Ceux dont au moins un colis est revenu, les pires d'abord. Ouvrez leurs commandes pour les détails. Appelez-les avant d'expédier une nouvelle commande.",
+      "counts": "{repeat} régulier(s) · {returners} ont retourné des colis",
+      "empty": "Personne pour l'instant. Les chiffres viennent des commandes passées après l'activation de la fonction.",
+      "cancelled": "{n} annulée(s)",
+      "privacy": "L'empreinte ne vaut que pour les commandes passées après l'activation. Le numéro ne peut pas en être retrouvé."
+    }
+  },
+  "buyer": {
+    "title": "Historique de cet acheteur",
+    "code": "Son code",
+    "firstOrder": "Sa première commande chez nous.",
+    "history": "Ses autres commandes : {orders} (livrées {delivered} · retournées {returned} · annulées {cancelled}).",
+    "advice": {
+      "loyal": "Acheteur fidèle : a reçu des colis et n'en a retourné aucun.",
+      "watch": "A déjà retourné un colis. Appelez-le pour vérifier son sérieux avant d'expédier.",
+      "high": "A retourné plusieurs colis. Pensez à exiger le paiement par carte ou à refuser la commande."
+    },
+    "sameConnection": "{n} autre(s) numéro(s) ont commandé depuis la même connexion en 24 h. Signal faible : les réseaux mobiles partagent leurs adresses.",
+    "privacy": "Nous ne gardons pas son numéro, seulement une empreinte chiffrée irréversible qui permet de reconnaître la même personne.",
+    "badge": {
+      "loyal": "Acheteur fidèle",
+      "watch": "A retourné un colis",
+      "high": "Retourne ses colis"
     }
   }
 }

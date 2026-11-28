@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
+import { BuyerBadge } from "@/components/BuyerBadge";
 import { api, type CustomerFilters } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { formatDZD } from "@/lib/format";
@@ -16,14 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
 const SORTS = ["spent", "recent", "orders", "new"] as const;
 const PAGE = 30;
 
-export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string }> }) {
+export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string; tab?: string }> }) {
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const sp = await searchParams;
   const sort = (SORTS as readonly string[]).includes(sp.sort ?? "") ? (sp.sort as CustomerFilters["sort"]) : "spent";
   const q = (sp.q ?? "").trim();
   const page = Math.max(1, Number(sp.page) || 1);
-  const [t, data] = await Promise.all([getTranslations("customers"), api.listCustomers(token, { q: q || undefined, sort, limit: PAGE, offset: (page - 1) * PAGE })]);
+  const tab = sp.tab === "repeat" || sp.tab === "returners" ? sp.tab : "accounts";
+  const [t, data, buyers] = await Promise.all([
+    getTranslations("customers"),
+    api.listCustomers(token, { q: q || undefined, sort, limit: tab === "accounts" ? PAGE : 1, offset: tab === "accounts" ? (page - 1) * PAGE : 0 }),
+    tab === "accounts" ? Promise.resolve(null) : api.listBuyers(token, tab),
+  ]);
   const money = (n: number) => formatDZD(n, locale);
   const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "medium" }).format(new Date(iso)) : "—");
   const href = (over: Record<string, string | undefined>) => {
@@ -46,6 +52,18 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       </div>
       <p className="rounded-2xl bg-secondary px-4 py-3 text-xs leading-relaxed text-muted-foreground">{t("privacy")}</p>
 
+      <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        {(["accounts", "repeat", "returners"] as const).map((k) => (
+          <Link key={k} href={k === "accounts" ? "/customers" : `/customers?tab=${k}`} className={cn("shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition", k === tab ? "border-ink bg-ink text-paper" : "border-border hover:border-foreground")}>
+            {t(`tab.${k}`)}
+          </Link>
+        ))}
+      </div>
+
+      {buyers ? (
+        <BuyersTab buyers={buyers} tab={tab as "repeat" | "returners"} money={money} when={when} />
+      ) : (
+      <>
       <form className="relative" action="/customers">
         <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input name="q" defaultValue={q} placeholder={t("search")} className="ps-11" dir="auto" />
@@ -91,6 +109,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           {page * PAGE < data.total ? <Link href={href({ page: String(page + 1) })} className="rounded-full border border-border px-4 py-2 font-semibold">{t("next")}</Link> : <span />}
         </div>
       ) : null}
+      </>
+      )}
     </div>
   );
 }
@@ -101,6 +121,40 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
       <p className="label text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-3xl tabular-nums">{value}</p>
       {hint ? <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
+
+async function BuyersTab({ buyers, tab, money, when }: { buyers: Awaited<ReturnType<typeof api.listBuyers>>; tab: "repeat" | "returners"; money: (n: number) => string; when: (iso: string | null) => string }) {
+  const t = await getTranslations("customers");
+  const ts = await getTranslations("status");
+  return (
+    <div className="space-y-4">
+      <p className="rounded-2xl bg-secondary px-4 py-3 text-xs leading-relaxed text-muted-foreground">{t(`buyers.${tab}Hint`)}</p>
+      <p className="text-xs text-muted-foreground">{t("buyers.counts", { repeat: buyers.counts.repeat, returners: buyers.counts.returners })}</p>
+      {buyers.items.length === 0 ? (
+        <p className="rounded-[var(--radius-card)] border border-dashed border-border py-16 text-center text-sm text-muted-foreground">{t("buyers.empty")}</p>
+      ) : (
+        <ul className="divide-y divide-border rounded-[var(--radius-card)] border border-border">
+          {buyers.items.map((b) => (
+            <li key={b.code} className="space-y-2 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-sm font-semibold"><span className="font-mono" dir="ltr">{b.code}</span> <BuyerBadge risk={b.risk} /></p>
+                <p className="text-sm font-semibold tabular-nums" dir="ltr">{money(b.spent)}</p>
+              </div>
+              <p className="text-xs text-muted-foreground">{t("line", { orders: b.orders, delivered: b.delivered, returned: b.returned })}{b.cancelled ? ` · ${t("buyers.cancelled", { n: b.cancelled })}` : ""} · {t("last")}: {when(b.lastOrderAt)}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {b.recentOrders.map((o) => (
+                  <Link key={o.id} href={`/orders/${o.id}`} className="rounded-full border border-border px-3 py-1 text-[11px] hover:border-foreground" dir="ltr">
+                    #{o.orderNumber} · {ts(o.status)}
+                  </Link>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-[11px] text-muted-foreground">{t("buyers.privacy")}</p>
     </div>
   );
 }

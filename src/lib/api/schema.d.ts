@@ -6645,6 +6645,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/buyers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buyers recognised by the one-way fingerprint of their phone number, with or without an account: repeat buyers (2+ orders) or buyers whose parcels came back. Nobody's number is stored, so a buyer is shown by a short code and his orders. Needs FINGERPRINT_SECRET; orders placed before it was set are not included. */
+        get: {
+            parameters: {
+                query?: {
+                    kind?: "repeat" | "returners";
+                    limit?: number;
+                    offset?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminBuyerList"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/admins": {
         parameters: {
             query?: never;
@@ -8929,6 +9005,7 @@ export interface components {
             expiredOrders: number;
             deletedEvents: number;
             trackingUpdated: number;
+            ipFingerprintsErased: number;
         };
         MeProfile: {
             /** Format: uuid */
@@ -9088,6 +9165,8 @@ export interface components {
                 campaign: string | null;
                 content: string | null;
             } | null;
+            /** @enum {string|null} */
+            buyerRisk: "loyal" | "watch" | "high" | null;
         };
         AdminOrderDetail: components["schemas"]["AdminOrderRow"] & {
             subtotal: number;
@@ -9117,6 +9196,16 @@ export interface components {
                 whatsappUrl: string;
                 whatsappAskUrl: string;
                 telUrl: string;
+            } | null;
+            buyer: {
+                code: string;
+                previousOrders: number;
+                delivered: number;
+                returned: number;
+                cancelled: number;
+                /** @enum {string|null} */
+                risk: "loyal" | "watch" | "high" | null;
+                sameConnectionOthers: number;
             } | null;
             /** @description Only in the answer to 'confirm': a WhatsApp link with the tracking number and page already typed for the customer (his phone is erased right after, so this is the only chance) */
             whatsappTrackingUrl: string | null;
@@ -9573,6 +9662,36 @@ export interface components {
                 status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "returned";
                 total: number;
                 itemCount: number;
+                createdAt: string;
+            }[];
+        };
+        AdminBuyerList: {
+            items: components["schemas"]["AdminBuyer"][];
+            total: number;
+            counts: {
+                repeat: number;
+                returners: number;
+            };
+        };
+        AdminBuyer: {
+            /** @description Short label of the fingerprint, to tell buyers apart (e.g. A3F9-12BC). It is not the phone number. */
+            code: string;
+            /** @description Orders placed (cancelled ones excluded) */
+            orders: number;
+            delivered: number;
+            returned: number;
+            cancelled: number;
+            spent: number;
+            lastOrderAt: string;
+            /** @enum {string|null} */
+            risk: "loyal" | "watch" | "high" | null;
+            recentOrders: {
+                /** Format: uuid */
+                id: string;
+                orderNumber: number;
+                /** @enum {string} */
+                status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "returned";
+                total: number;
                 createdAt: string;
             }[];
         };

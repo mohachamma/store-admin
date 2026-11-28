@@ -151,6 +151,7 @@ function sampleOrders(): MockOrder[] {
       id: `o_${n}`, orderNumber: n, status, paymentMethod: "cod", paymentStatus: status === "delivered" ? "paid" : "unpaid", deliveryType: "home", wilayaCode, wilaya,
       total: subtotal + fee, itemCount: items.reduce((t, i) => t + i.quantity, 0), trackingNumber: pending ? null : `YAL-${n * 7}`, createdAt: new Date(Date.now() - hoursAgo * 3600_000).toISOString(),
       customerName: pending && who ? who.name : null, customerPhone: pending && who ? who.phone : null,
+      buyerRisk: n === 1007 ? ("watch" as const) : n === 1006 ? ("loyal" as const) : null,
       ad: n % 3 === 0 ? null : { source: n % 3 === 1 ? "facebook" : "tiktok", medium: "paid", campaign: n % 3 === 1 ? "eid_sale" : "new_hoodies", content: null },
       subtotal, shippingFee: fee, discountTotal: 0, discountCode: null, deliveryCompany: pending ? null : "yalidine", deliveryStatus: pending ? null : "created",
       confirmedAt: pending ? null : new Date(Date.now() - (hoursAgo - 1) * 3600_000).toISOString(), items,
@@ -207,12 +208,13 @@ const orderById = (id: string) => {
 };
 const rowOf = (o: MockOrder): AdminOrderRow => ({
   id: o.id, orderNumber: o.orderNumber, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, deliveryType: o.deliveryType, wilayaCode: o.wilayaCode,
-  wilaya: o.wilaya, total: o.total, itemCount: o.itemCount, trackingNumber: o.trackingNumber, createdAt: o.createdAt, customerName: o.customerName, customerPhone: o.customerPhone, ad: o.ad,
+  wilaya: o.wilaya, total: o.total, itemCount: o.itemCount, trackingNumber: o.trackingNumber, createdAt: o.createdAt, customerName: o.customerName, customerPhone: o.customerPhone, ad: o.ad, buyerRisk: o.buyerRisk,
 });
 const detailOf = (o: MockOrder): AdminOrderDetail => ({
   ...rowOf(o), subtotal: o.subtotal, shippingFee: o.shippingFee, discountTotal: o.discountTotal, discountCode: o.discountCode, deliveryCompany: o.deliveryCompany,
   deliveryStatus: o.deliveryStatus, carrierTrackingUrl: null, confirmedAt: o.confirmedAt, items: o.items,
   customer: o.contact ? { ...o.contact, whatsappUrl: `https://wa.me/213${o.contact.phone.slice(1)}`, whatsappAskUrl: `https://wa.me/213${o.contact.phone.slice(1)}?text=${encodeURIComponent(`مرحباً ${o.contact.name}، هل تؤكد طلبك رقم #${o.orderNumber}؟`)}`, telUrl: `tel:${o.contact.phone}` } : null,
+  buyer: o.buyerRisk ? { code: "7D20-9E41", previousOrders: o.buyerRisk === "high" ? 3 : o.buyerRisk === "watch" ? 2 : 5, delivered: o.buyerRisk === "loyal" ? 5 : 1, returned: o.buyerRisk === "high" ? 2 : o.buyerRisk === "watch" ? 1 : 0, cancelled: 0, risk: o.buyerRisk, sameConnectionOthers: o.buyerRisk === "high" ? 2 : 0 } : null,
   whatsappTrackingUrl: null,
 });
 
@@ -416,6 +418,15 @@ export const mockApi: AdminApi = {
     const rows = db().customers.filter((c) => !q || [c.name, c.email, c.phone].some((v) => v?.toLowerCase().includes(q)));
     const order = { spent: (a: AdminCustomerRow, b: AdminCustomerRow) => b.spent - a.spent, orders: (a: AdminCustomerRow, b: AdminCustomerRow) => b.orders - a.orders, recent: (a: AdminCustomerRow, b: AdminCustomerRow) => (b.lastOrderAt ?? "").localeCompare(a.lastOrderAt ?? ""), new: (a: AdminCustomerRow, b: AdminCustomerRow) => b.createdAt.localeCompare(a.createdAt) }[f.sort ?? "spent"];
     return { items: [...rows].sort(order).map((c) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, createdAt: c.createdAt, orders: c.orders, delivered: c.delivered, returned: c.returned, spent: c.spent, lastOrderAt: c.lastOrderAt, hasNote: c.hasNote })), total: rows.length, guests: { orders: 118, delivered: 96, sales: 702_000 } };
+  },
+  async listBuyers(_t, kind) {
+    const mk = (code: string, orders: number, delivered: number, returned: number, cancelled: number, spent: number, risk: "loyal" | "watch" | "high" | null) => ({
+      code, orders, delivered, returned, cancelled, spent, risk, lastOrderAt: new Date(Date.now() - orders * 864e5).toISOString(),
+      recentOrders: db().orders.slice(0, Math.min(orders, 3)).map((o) => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, total: o.total, createdAt: o.createdAt })),
+    });
+    const repeat = [mk("A3F9-12BC", 6, 6, 0, 0, 41_200, "loyal"), mk("7D20-9E41", 3, 1, 2, 0, 5_400, "high"), mk("0B6C-55AA", 2, 1, 1, 1, 6_900, "watch")];
+    const items = kind === "repeat" ? repeat : repeat.filter((b) => b.returned >= 1).sort((a, b) => b.returned - a.returned);
+    return { items, total: items.length, counts: { repeat: repeat.length, returners: repeat.filter((b) => b.returned >= 1).length } };
   },
   async getCustomer(_t, id) {
     const c = db().customers.find((x) => x.id === id);
