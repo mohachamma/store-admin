@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BuyerBadge } from "@/components/BuyerBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +80,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                       {o.customerName ? `${o.customerName} · ` : ""}{o.wilaya} · {t("items", { count: o.itemCount })}
                     </p>
                   </div>
-                  <Badge variant={statusVariant[o.status]}>{ts(o.status)}</Badge>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <Badge variant={statusVariant[o.status]}>{ts(o.status)}</Badge>
+                    <BuyerBadge risk={o.buyerRisk} />
+                  </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                   <span>{date(o.createdAt)}</span>

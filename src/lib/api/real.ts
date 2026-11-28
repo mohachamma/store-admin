@@ -99,6 +99,20 @@ export const realApi: AdminApi = {
   refreshTracking: async (token, id) => (await call<{ deliveryStatus: string }>(`/admin/orders/${id}/refresh-tracking`, { token, method: "POST" })).deliveryStatus,
   setFreeShipping: async (token, over) => void (await call("/admin/shipping/rules", { token, method: "PUT", body: JSON.stringify({ freeShippingOver: over }) })),
   getProfit: (token, r, locale) => call(`/admin/profit${rangeQuery(r, locale)}`, { token }),
+  listAdmins: (token) => call("/admin/admins", { token }),
+  inviteAdmin: (token, email) => call("/admin/admins", { token, method: "POST", body: JSON.stringify({ email }) }),
+  removeAdmin: async (token, id) => void (await call(`/admin/admins/${encodeURIComponent(id)}`, { token, method: "DELETE" })),
+  listCustomers: (token, f) => {
+    const q = new URLSearchParams();
+    if (f.q) q.set("q", f.q);
+    if (f.sort) q.set("sort", f.sort);
+    if (f.limit) q.set("limit", String(f.limit));
+    if (f.offset) q.set("offset", String(f.offset));
+    return call(`/admin/customers?${q}`, { token });
+  },
+  listBuyers: (token, kind, offset = 0) => call(`/admin/buyers?kind=${kind}&limit=30&offset=${offset}`, { token }),
+  getCustomer: (token, id) => call(`/admin/customers/${id}`, { token }),
+  saveCustomerNote: async (token, id, note) => void (await call(`/admin/customers/${id}/note`, { token, method: "PUT", body: JSON.stringify({ note }) })),
   getAds: (token, r) => call(`/admin/ads${rangeQuery(r)}`, { token }),
   listExpenses: (token, r) => call(`/admin/expenses${rangeQuery(r)}`, { token }),
   saveExpense: (token, id, input) => call(id ? `/admin/expenses/${id}` : "/admin/expenses", { token, method: id ? "PUT" : "POST", body: JSON.stringify(input) }),

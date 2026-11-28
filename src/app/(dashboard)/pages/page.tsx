@@ -65,7 +65,7 @@ export default async function PagesAdminPage() {
         </Card>
       </section>
 
-      <section className="space-y-4">
+      <section id="whatsapp" className="scroll-mt-24 space-y-4">
         <div>
           <h2 className="font-display text-xl font-medium">{t("wa.title")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("wa.hint")}</p>

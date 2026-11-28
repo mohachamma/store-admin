@@ -1,4 +1,4 @@
-import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminNewsletter, AdminWilaya, AdminOrderDetail, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent } from "./types";
+import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -50,6 +50,8 @@ interface MockDb {
   expenses: Expense[];
   profitSettings: ProfitSettings;
   whatsapp: WhatsappMessages;
+  team: TeamMember[];
+  customers: (AdminCustomerRow & { note: string; favorites: number; phone: string | null })[];
 }
 /** An order as the dashboard shows it, with the customer's contact details kept only while it is pending (like the real API). */
 type MockOrder = AdminOrderRow & {
@@ -94,6 +96,15 @@ const db = (): MockDb =>
       { id: "ex_3", spentOn: new Date().toISOString().slice(0, 10), category: "packaging" as const, platform: null, campaign: null, amount: 4_200, note: "Bags" },
     ],
     profitSettings: { returnFee: 200, returnedItemsLost: false, cardFeePercent: 0 },
+    team: [
+      { id: "t1", email: "admin@store.test", createdAt: null, lastSignInAt: new Date().toISOString(), isYou: true },
+      { id: "t2", email: "staff@store.test", createdAt: null, lastSignInAt: null, isYou: false },
+    ],
+    customers: [
+      { id: "c1", name: "سارة مرابط", email: "sara@mail.test", phone: "0661987654", createdAt: new Date(Date.now() - 40 * 864e5).toISOString(), orders: 5, delivered: 4, returned: 0, spent: 31_800, lastOrderAt: new Date(Date.now() - 2 * 864e5).toISOString(), hasNote: true, note: "تفضّل الاتصال بعد الخامسة مساءً", favorites: 6 },
+      { id: "c2", name: "كريم بن علي", email: "karim@mail.test", phone: "0550123456", createdAt: new Date(Date.now() - 12 * 864e5).toISOString(), orders: 3, delivered: 1, returned: 2, spent: 7_900, lastOrderAt: new Date(Date.now() - 6 * 864e5).toISOString(), hasNote: false, note: "", favorites: 1 },
+      { id: "c3", name: null, email: "new@mail.test", phone: null, createdAt: new Date(Date.now() - 864e5).toISOString(), orders: 0, delivered: 0, returned: 0, spent: 0, lastOrderAt: null, hasNote: false, note: "", favorites: 0 },
+    ],
     whatsapp: {
       ask: { ar: "مرحباً {name} 👋\nاستلمنا طلبك رقم #{number} بقيمة {total}.\nهل تؤكد الطلب؟ أجبنا بـ «نعم» ليتم شحنه إليك.", fr: "Bonjour {name}, confirmez-vous la commande n°{number} ({total}) ?", en: "Hello {name}, do you confirm order #{number} ({total})?" },
       confirm: { ar: "مرحباً، أؤكد طلبي رقم #{number} ✅", fr: "Bonjour, je confirme ma commande n°{number} ✅", en: "Hello, I confirm my order #{number} ✅" },
@@ -140,6 +151,7 @@ function sampleOrders(): MockOrder[] {
       id: `o_${n}`, orderNumber: n, status, paymentMethod: "cod", paymentStatus: status === "delivered" ? "paid" : "unpaid", deliveryType: "home", wilayaCode, wilaya,
       total: subtotal + fee, itemCount: items.reduce((t, i) => t + i.quantity, 0), trackingNumber: pending ? null : `YAL-${n * 7}`, createdAt: new Date(Date.now() - hoursAgo * 3600_000).toISOString(),
       customerName: pending && who ? who.name : null, customerPhone: pending && who ? who.phone : null,
+      buyerRisk: n === 1007 ? ("watch" as const) : n === 1006 ? ("loyal" as const) : null,
       ad: n % 3 === 0 ? null : { source: n % 3 === 1 ? "facebook" : "tiktok", medium: "paid", campaign: n % 3 === 1 ? "eid_sale" : "new_hoodies", content: null },
       subtotal, shippingFee: fee, discountTotal: 0, discountCode: null, deliveryCompany: pending ? null : "yalidine", deliveryStatus: pending ? null : "created",
       confirmedAt: pending ? null : new Date(Date.now() - (hoursAgo - 1) * 3600_000).toISOString(), items,
@@ -196,12 +208,13 @@ const orderById = (id: string) => {
 };
 const rowOf = (o: MockOrder): AdminOrderRow => ({
   id: o.id, orderNumber: o.orderNumber, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, deliveryType: o.deliveryType, wilayaCode: o.wilayaCode,
-  wilaya: o.wilaya, total: o.total, itemCount: o.itemCount, trackingNumber: o.trackingNumber, createdAt: o.createdAt, customerName: o.customerName, customerPhone: o.customerPhone, ad: o.ad,
+  wilaya: o.wilaya, total: o.total, itemCount: o.itemCount, trackingNumber: o.trackingNumber, createdAt: o.createdAt, customerName: o.customerName, customerPhone: o.customerPhone, ad: o.ad, buyerRisk: o.buyerRisk,
 });
 const detailOf = (o: MockOrder): AdminOrderDetail => ({
   ...rowOf(o), subtotal: o.subtotal, shippingFee: o.shippingFee, discountTotal: o.discountTotal, discountCode: o.discountCode, deliveryCompany: o.deliveryCompany,
   deliveryStatus: o.deliveryStatus, carrierTrackingUrl: null, confirmedAt: o.confirmedAt, items: o.items,
   customer: o.contact ? { ...o.contact, whatsappUrl: `https://wa.me/213${o.contact.phone.slice(1)}`, whatsappAskUrl: `https://wa.me/213${o.contact.phone.slice(1)}?text=${encodeURIComponent(`مرحباً ${o.contact.name}، هل تؤكد طلبك رقم #${o.orderNumber}؟`)}`, telUrl: `tel:${o.contact.phone}` } : null,
+  buyer: o.buyerRisk ? { code: "7D20-9E41", previousOrders: o.buyerRisk === "high" ? 3 : o.buyerRisk === "watch" ? 2 : 5, delivered: o.buyerRisk === "loyal" ? 5 : 1, returned: o.buyerRisk === "high" ? 2 : o.buyerRisk === "watch" ? 1 : 0, cancelled: 0, risk: o.buyerRisk, sameConnectionOthers: o.buyerRisk === "high" ? 2 : 0 } : null,
   whatsappTrackingUrl: null,
 });
 
@@ -385,6 +398,48 @@ export const mockApi: AdminApi = {
       Object.assign(w, { ...(u.homeFee !== undefined && { homeFee: u.homeFee }), ...(u.deskFee !== undefined && { deskFee: u.deskFee }), ...(u.homeCost !== undefined && { homeCost: u.homeCost }), ...(u.deskCost !== undefined && { deskCost: u.deskCost }), ...(u.active !== undefined && { active: u.active }) });
     }
     return updates.length;
+  },
+  async listAdmins() {
+    return db().team;
+  },
+  async inviteAdmin(_t, email) {
+    const m: TeamMember = { id: newId("t"), email: email.toLowerCase(), createdAt: null, lastSignInAt: null, isYou: false };
+    db().team.push(m);
+    return m;
+  },
+  async removeAdmin(_t, id) {
+    const m = db().team.find((x) => x.id === id);
+    if (!m) throw fail(404, "Not an admin");
+    if (m.isYou || db().team.length <= 1) throw fail(409, "Cannot remove");
+    db().team = db().team.filter((x) => x.id !== id);
+  },
+  async listCustomers(_t, f) {
+    const q = (f.q ?? "").toLowerCase();
+    const rows = db().customers.filter((c) => !q || [c.name, c.email, c.phone].some((v) => v?.toLowerCase().includes(q)));
+    const order = { spent: (a: AdminCustomerRow, b: AdminCustomerRow) => b.spent - a.spent, orders: (a: AdminCustomerRow, b: AdminCustomerRow) => b.orders - a.orders, recent: (a: AdminCustomerRow, b: AdminCustomerRow) => (b.lastOrderAt ?? "").localeCompare(a.lastOrderAt ?? ""), new: (a: AdminCustomerRow, b: AdminCustomerRow) => b.createdAt.localeCompare(a.createdAt) }[f.sort ?? "spent"];
+    return { items: [...rows].sort(order).map((c) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, createdAt: c.createdAt, orders: c.orders, delivered: c.delivered, returned: c.returned, spent: c.spent, lastOrderAt: c.lastOrderAt, hasNote: c.hasNote })), total: rows.length, guests: { orders: 118, delivered: 96, sales: 702_000 } };
+  },
+  async listBuyers(_t, kind) {
+    const mk = (code: string, orders: number, delivered: number, returned: number, cancelled: number, spent: number, risk: "loyal" | "watch" | "high" | null) => ({
+      code, orders, delivered, returned, cancelled, spent, risk, lastOrderAt: new Date(Date.now() - orders * 864e5).toISOString(),
+      recentOrders: db().orders.slice(0, Math.min(orders, 3)).map((o) => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, total: o.total, createdAt: o.createdAt })),
+    });
+    const repeat = [mk("A3F9-12BC", 6, 6, 0, 0, 41_200, "loyal"), mk("7D20-9E41", 3, 1, 2, 0, 5_400, "high"), mk("0B6C-55AA", 2, 1, 1, 1, 6_900, "watch")];
+    const items = kind === "repeat" ? repeat : repeat.filter((b) => b.returned >= 1).sort((a, b) => b.returned - a.returned);
+    return { items, total: items.length, counts: { repeat: repeat.length, returners: repeat.filter((b) => b.returned >= 1).length } };
+  },
+  async getCustomer(_t, id) {
+    const c = db().customers.find((x) => x.id === id);
+    if (!c) throw fail(404, "Customer not found");
+    const digits = (c.phone ?? "").replace(/\D/g, "");
+    const orderList = db().orders.slice(0, Math.min(c.orders, 4)).map((o) => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, total: o.total, itemCount: o.itemCount, createdAt: o.createdAt }));
+    return { ...c, whatsappUrl: digits ? `https://wa.me/213${digits.slice(1)}` : null, orderList };
+  },
+  async saveCustomerNote(_t, id, note) {
+    const c = db().customers.find((x) => x.id === id);
+    if (!c) throw fail(404, "Customer not found");
+    c.note = note;
+    c.hasNote = note.length > 0;
   },
   async getAds(_t, range) {
     const today = new Date().toISOString().slice(0, 10);

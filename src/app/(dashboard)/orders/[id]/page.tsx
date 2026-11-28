@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BuyerBadge } from "@/components/BuyerBadge";
 import { ConfirmSubmit } from "@/components/form/ConfirmSubmit";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, ts] = await Promise.all([getTranslations("orders"), getTranslations("status")]);
+  const [t, ts, tb] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer")]);
   const delivery = await api.getDelivery(token).catch(() => null);
   const active = delivery?.providers.find((p) => p.id === delivery.provider);
   const autoCompany = active && active.id !== "manual" && active.configured ? active.name : null;
@@ -123,6 +124,26 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               )}
             </CardContent>
           </Card>
+
+          {o.buyer ? (
+            <Card className="print:hidden">
+              <CardHeader><CardTitle>{tb("title")}</CardTitle></CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs text-muted-foreground">{tb("code")} <span className="font-mono" dir="ltr">{o.buyer.code}</span></span>
+                  <BuyerBadge risk={o.buyer.risk} />
+                </div>
+                {o.buyer.previousOrders === 0 ? (
+                  <p className="text-xs text-muted-foreground">{tb("firstOrder")}</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">{tb("history", { orders: o.buyer.previousOrders, delivered: o.buyer.delivered, returned: o.buyer.returned, cancelled: o.buyer.cancelled })}</p>
+                )}
+                {o.buyer.risk ? <p className={cn("rounded-xl px-3 py-2 text-xs", o.buyer.risk === "loyal" ? "bg-emerald-400/10 text-emerald-300 light:bg-emerald-50 light:text-emerald-800" : o.buyer.risk === "watch" ? "bg-amber-400/10 text-amber-200 light:bg-amber-50 light:text-amber-900" : "bg-red-400/10 text-red-300 light:bg-red-50 light:text-red-800")}>{tb(`advice.${o.buyer.risk}`)}</p> : null}
+                {o.buyer.sameConnectionOthers > 0 ? <p className="text-xs text-muted-foreground">{tb("sameConnection", { n: o.buyer.sameConnectionOthers })}</p> : null}
+                <p className="text-[11px] text-muted-foreground">{tb("privacy")}</p>
+              </CardContent>
+            </Card>
+          ) : null}
 
           {o.status === "pending" ? (
             <Card className="print:hidden">
