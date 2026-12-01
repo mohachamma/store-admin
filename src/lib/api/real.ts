@@ -5,14 +5,20 @@ const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 async function call<R>(path: string, init: RequestInit & { token?: string } = {}): Promise<R> {
   const { token, headers, ...rest } = init;
+  const method = rest.method ?? "GET";
   const res = await fetch(`${BASE}${path}`, {
     ...rest,
     cache: "no-store",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+  }).catch((e: unknown) => {
+    // Visible in the hosting logs; never contains request data.
+    console.error(`API ${method} ${path} unreachable:`, (e as Error).name, (e as Error).message);
+    throw e;
   });
   if (!res.ok) {
     // Keep the API's own error code/message so the dashboard can explain what was refused.
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; details?: unknown } } | null;
+    if (method !== "GET") console.error(`API ${method} ${path} -> ${res.status} ${body?.error?.code ?? ""} ${body?.error?.message ?? ""}`);
     throw Object.assign(new Error(body?.error?.message ?? `API ${res.status} on ${path}`), { status: res.status, code: body?.error?.code, details: body?.error?.details });
   }
   return (await res.json()) as R;
