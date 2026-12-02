@@ -2540,6 +2540,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The store's name and logo */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BrandSettings"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Change the store's name and logo (shown on the storefront) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BrandSettings"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/sale-page": {
         parameters: {
             query?: never;
@@ -7042,6 +7174,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         provider?: string;
+                        customCompanies?: string[];
                         trackingUrls?: {
                             [key: string]: "" | string;
                         };
@@ -8643,6 +8776,8 @@ export interface components {
             time: string;
             /** @enum {string} */
             database: "configured" | "not_configured";
+            /** @enum {string} */
+            databaseConnection: "ok" | "unreachable" | "not_configured";
         };
         LoginResult: {
             accessToken: string;
@@ -8680,6 +8815,10 @@ export interface components {
         };
         Site: {
             announcement: string | null;
+            brand: {
+                name: string;
+                logoUrl: string | null;
+            };
         };
         Home: {
             announcement: string | null;
@@ -9126,6 +9265,10 @@ export interface components {
         };
         SiteContent: {
             announcement: components["schemas"]["OptionalI18n"];
+        };
+        BrandSettings: {
+            name: string;
+            logoUrl: string | null;
         };
         SalePageSettings: {
             enabled: boolean;
@@ -9711,6 +9854,10 @@ export interface components {
                 id: string;
                 name: string;
                 configured: boolean;
+            }[];
+            customCompanies: {
+                id: string;
+                name: string;
             }[];
         };
         DeliveryStatus: {

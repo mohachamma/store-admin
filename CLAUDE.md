@@ -80,6 +80,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 - [x] **Settings + Customers** (2026-11-28): `/settings` = my account (signed-in email, language, dark/light, log out), team (list, invite by email, remove; not yourself or the last admin) and shortcuts to the store settings; `/customers` = customers with an account (search, sort by spending / recent / orders / new, orders, spending, return warning, private note, call + WhatsApp) and a summary of guest orders (guests cannot be listed: their personal data is erased after confirmation). The language switch is now also in the phone top bar (API 0.20.0).
 - [x] **Repeat buyers and refused parcels** (2026-11-28): each order shows a buyer history card (code, previous orders delivered / returned / cancelled, advice, "same connection" hint) and a badge (loyal / returned one parcel / returns parcels) in the orders list and on the order page; `/customers` gets two tabs, "Repeat" and "Return parcels", listing buyers by short code with their orders. Based on one-way fingerprints of the phone number (API 0.21.0): no number is kept.
 
+- [x] Store name + logo, own delivery companies (2026-12-02): `/settings` has a "Store name and logo" card (`GET/PUT /admin/brand`, shown on the storefront); `/shipping` lets the owner add other delivery companies by name with their tracking links (`customCompanies`, API 0.23.0) and the order confirm form suggests them (datalist). The dashboard's own wordmark stays "Store ADMIN" for now.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

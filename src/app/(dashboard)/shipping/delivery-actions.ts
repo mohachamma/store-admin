@@ -23,3 +23,13 @@ export async function setDeliveryAction(provider: string): Promise<boolean> {
     return false;
   }
 }
+
+export async function setCustomCompaniesAction(names: string[]): Promise<"ok" | "duplicate" | "error"> {
+  try {
+    await api.setCustomCompanies(await requireSession(), names);
+    revalidatePath("/shipping");
+    return "ok";
+  } catch (e) {
+    return (e as { status?: number }).status === 422 ? "duplicate" : "error";
+  }
+}

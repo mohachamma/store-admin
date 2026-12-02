@@ -466,7 +466,14 @@
     "trackingHint": "Ouvrez le site de suivi de votre transporteur, copiez l'adresse de la page de suivi et remplacez le numéro du colis par '{tracking}'. Exemple : https://site-transporteur/track?code='{tracking}'. Le client le verra sur sa page de commande, vous sur la page commande.",
     "manualLink": "Lien général (suivi manuel ou transporteur sans lien propre)",
     "saveLinks": "Enregistrer les liens",
-    "linkInvalid": "Le lien doit commencer par https:// et contenir '{tracking}'."
+    "linkInvalid": "Le lien doit commencer par https:// et contenir '{tracking}'.",
+    "customTitle": "Mes autres sociétés de livraison",
+    "customHint": "Ajoutez toute société par son nom (sans connexion automatique). À la confirmation d'une commande vous la choisissez et saisissez vous-même le numéro de suivi ; vous pouvez enregistrer ci-dessous son lien de suivi.",
+    "customName": "Nom de la société",
+    "customAdd": "Ajouter",
+    "customRemove": "Retirer",
+    "customNone": "Aucune société ajoutée.",
+    "customDuplicate": "Cette société existe déjà."
   },
   "homeSections": {
     "show": "Afficher cette section dans la boutique",
@@ -750,6 +757,17 @@
     "errors": {
       "email": "Saisissez un e-mail valide.",
       "generic": "Échec de l'invitation, réessayez."
+    },
+    "brand": {
+      "title": "Nom et logo de la boutique",
+      "hint": "Affichés dans la boutique : en-tête, pied de page et titre de l'onglet. Sans logo, le nom s'affiche en texte.",
+      "name": "Nom de la boutique",
+      "nameHint": "40 caractères au maximum.",
+      "nameRequired": "Entrez le nom de la boutique (40 caractères max).",
+      "logo": "Logo",
+      "logoHint": "Image avec fond transparent de préférence (PNG). Elle est réduite automatiquement. Retirez-la pour afficher le nom en texte.",
+      "save": "Enregistrer",
+      "saved": "Enregistré"
     }
   },
   "customers": {

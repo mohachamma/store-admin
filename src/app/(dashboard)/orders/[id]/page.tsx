@@ -148,7 +148,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {o.status === "pending" ? (
             <Card className="print:hidden">
               <CardHeader><CardTitle>{t("confirm")}</CardTitle></CardHeader>
-              <CardContent><ConfirmOrderForm id={o.id} autoCompany={autoCompany} /></CardContent>
+              <CardContent><ConfirmOrderForm id={o.id} autoCompany={autoCompany} companies={delivery?.customCompanies.map((c) => c.name) ?? []} /></CardContent>
             </Card>
           ) : null}
 

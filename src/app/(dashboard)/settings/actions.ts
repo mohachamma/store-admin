@@ -28,3 +28,26 @@ export async function removeAdminAction(id: string) {
   }
   revalidatePath("/settings");
 }
+
+const MAX_LOGO = 3 * 1024 * 1024;
+
+export async function saveBrandAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const token = await requireSession();
+  const t = await getTranslations("settings");
+  const tf = await getTranslations("form");
+  const name = String(form.get("name") ?? "").trim();
+  if (!name || name.length > 40) return { error: t("brand.nameRequired") };
+  try {
+    let logoUrl: string | null = String(form.get("logoUrl") ?? "") || null;
+    const file = form.get("logo");
+    if (file instanceof File && file.size > 0) {
+      if (!file.type.startsWith("image/") || file.size > MAX_LOGO) return { error: tf("uploadFailed") };
+      logoUrl = await api.uploadImage(token, file);
+    }
+    await api.saveStoreBrand(token, { name, logoUrl });
+  } catch {
+    return { error: tf("saveFailed") };
+  }
+  revalidatePath("/settings");
+  return { ok: true, at: Date.now() };
+}
