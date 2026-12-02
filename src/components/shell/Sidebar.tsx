@@ -9,14 +9,14 @@ import { isActive, navItems } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
 /** Desktop sidebar (hidden on mobile, where BottomBar takes over). */
-export function Sidebar() {
+export function Sidebar({ name, monogram }: { name: string; monogram: string }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
   return (
     <aside className="sticky top-4 m-4 me-0 hidden h-[calc(100svh-2rem)] print:hidden w-[4.5rem] shrink-0 flex-col items-center overflow-y-auto rounded-full border border-border bg-sidebar px-2 py-4 shadow-[var(--shadow-card)] backdrop-blur-xl no-scrollbar lg:flex">
-      <Link href="/" aria-label={`${brand.name} ${brand.adminTag}`} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-gold-soft font-display text-sm font-semibold tracking-wider text-gold">
-        {brand.monogram}
+      <Link href="/" aria-label={`${name} ${brand.adminTag}`} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-gold-soft font-display text-sm font-semibold tracking-wider text-gold">
+        {monogram}
       </Link>
       <nav aria-label={t("menu")} className="mt-6 flex flex-1 flex-col items-center gap-2">
         {navItems.map(({ key, href, icon: Icon }) => {
