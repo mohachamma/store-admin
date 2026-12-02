@@ -59,15 +59,22 @@ export async function optimizeImage(file: File, { maxSize, quality = 0.82 }: Opt
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, 0, 0, width, height);
 
-    // WebP keeps transparency (logos) at a fraction of PNG/JPEG size. Very old browsers cannot encode it: fall back to JPEG.
+    // WebP keeps transparency (logos) at a fraction of PNG/JPEG size. Some browsers cannot encode it (Safari on iPhone returns PNG instead):
+    // a small picture that may have transparent parts (a logo or icon) is then kept as PNG so it does not get a white background;
+    // anything else falls back to JPEG, flattened on white.
     let blob = await toBlob(canvas, "image/webp", quality);
     let ext = "webp";
     if (!blob || blob.type !== "image/webp") {
-      ctx.globalCompositeOperation = "destination-over";
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, width, height);
-      blob = await toBlob(canvas, "image/jpeg", quality);
-      ext = "jpg";
+      const mayHaveAlpha = file.type !== "image/jpeg" && maxSize <= 700;
+      blob = mayHaveAlpha ? await toBlob(canvas, "image/png", quality) : null;
+      ext = "png";
+      if (!blob || blob.type !== "image/png") {
+        ctx.globalCompositeOperation = "destination-over";
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, width, height);
+        blob = await toBlob(canvas, "image/jpeg", quality);
+        ext = "jpg";
+      }
     }
     if (!blob) throw new Error("encode");
 
