@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { confirmOrderAction } from "../actions";
 
 /** `autoCompany`: name of the delivery company the server sends parcels to (null = type the tracking number yourself). */
-export function ConfirmOrderForm({ id, autoCompany }: { id: string; autoCompany: string | null }) {
+export function ConfirmOrderForm({ id, autoCompany, companies = [] }: { id: string; autoCompany: string | null; companies?: string[] }) {
   const t = useTranslations("orders");
   const router = useRouter();
   const [state, action, pending] = useActionState(confirmOrderAction.bind(null, id), {});
@@ -43,7 +43,10 @@ export function ConfirmOrderForm({ id, autoCompany }: { id: string; autoCompany:
           <p className="text-xs text-muted-foreground">{t("confirmHint")}</p>
           <div className="space-y-2">
             <Label htmlFor="company">{t("company")}</Label>
-            <Input id="company" name="company" defaultValue="Yalidine" dir="ltr" />
+            <Input id="company" name="company" defaultValue={companies[0] ?? "Yalidine"} list="delivery-companies" dir="ltr" />
+            <datalist id="delivery-companies">
+              {companies.map((c) => <option key={c} value={c} />)}
+            </datalist>
           </div>
           <div className="space-y-2">
             <Label htmlFor="trackingNumber">{t("tracking")}</Label>

@@ -1,16 +1,21 @@
 "use client";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { AdminDelivery } from "@/lib/api/types";
 import { Input } from "@/components/ui/input";
-import { saveTrackingUrlsAction, setDeliveryAction } from "./delivery-actions";
+import { saveTrackingUrlsAction, setCustomCompaniesAction, setDeliveryAction } from "./delivery-actions";
 
 export function DeliveryCompanyForm({ delivery }: { delivery: AdminDelivery }) {
   const t = useTranslations("delivery");
-  const [urls, setUrls] = useState<Record<string, string>>(() => Object.fromEntries(delivery.providers.map((p) => [p.id, delivery.trackingUrls[p.id] ?? ""])));
+  const [custom, setCustom] = useState<string[]>(() => delivery.customCompanies.map((c) => c.name));
+  const [newName, setNewName] = useState("");
+  const [customState, setCustomState] = useState<"idle" | "saved" | "duplicate" | "error">("idle");
+  const [customPending, startCustom] = useTransition();
+  const companies = [...delivery.providers.map((p) => ({ id: p.id, name: p.id === "manual" ? t("manualLink") : p.name })), ...custom.map((n) => ({ id: n.trim().toLowerCase(), name: n }))];
+  const [urls, setUrls] = useState<Record<string, string>>(() => Object.fromEntries([...delivery.providers.map((p) => p.id), ...delivery.customCompanies.map((c) => c.id)].map((id) => [id, delivery.trackingUrls[id] ?? ""])));
   const [urlState, setUrlState] = useState<"idle" | "saved" | "invalid" | "error">("idle");
   const [urlPending, startUrl] = useTransition();
   const [value, setValue] = useState(delivery.provider);
@@ -43,12 +48,60 @@ export function DeliveryCompanyForm({ delivery }: { delivery: AdminDelivery }) {
 
       <div className="space-y-3 border-t border-border pt-4">
         <div>
+          <p className="text-sm font-semibold">{t("customTitle")}</p>
+          <p className="text-xs text-muted-foreground">{t("customHint")}</p>
+        </div>
+        {custom.length === 0 ? <p className="text-xs text-muted-foreground">{t("customNone")}</p> : null}
+        <ul className="flex flex-wrap gap-2">
+          {custom.map((n) => (
+            <li key={n} className="flex items-center gap-1 rounded-full border border-border ps-3 pe-1 text-sm">
+              <span>{n}</span>
+              <button
+                type="button"
+                aria-label={t("customRemove")}
+                disabled={customPending}
+                className="grid size-7 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                onClick={() => startCustom(async () => {
+                  const next = custom.filter((x) => x !== n);
+                  const r = await setCustomCompaniesAction(next);
+                  if (r === "ok") setCustom(next);
+                  setCustomState(r === "ok" ? "saved" : r);
+                })}
+              >
+                <X className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2">
+          <Input value={newName} maxLength={40} placeholder={t("customName")} onChange={(e) => { setNewName(e.target.value); setCustomState("idle"); }} />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={customPending || !newName.trim()}
+            onClick={() => startCustom(async () => {
+              const name = newName.trim();
+              const next = [...custom, name];
+              const r = await setCustomCompaniesAction(next);
+              if (r === "ok") { setCustom(next); setNewName(""); setUrls((u) => ({ ...u, [name.toLowerCase()]: u[name.toLowerCase()] ?? "" })); }
+              setCustomState(r === "ok" ? "saved" : r);
+            })}
+          >
+            {customPending ? <Loader2 className="animate-spin" /> : <Plus />} {t("customAdd")}
+          </Button>
+        </div>
+        {customState === "duplicate" ? <p role="alert" className="text-sm text-destructive">{t("customDuplicate")}</p> : null}
+        {customState === "error" ? <p role="alert" className="text-sm text-destructive">{t("error")}</p> : null}
+      </div>
+
+      <div className="space-y-3 border-t border-border pt-4">
+        <div>
           <p className="text-sm font-semibold">{t("trackingTitle")}</p>
           <p className="text-xs text-muted-foreground">{t("trackingHint")}</p>
         </div>
-        {delivery.providers.map((p) => (
+        {companies.map((p) => (
           <label key={p.id} className="block space-y-1">
-            <span className="text-xs font-medium">{p.id === "manual" ? t("manualLink") : p.name}</span>
+            <span className="text-xs font-medium">{p.name}</span>
             <Input
               dir="ltr"
               inputMode="url"

@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { dirOf, type Locale } from "@/i18n/config";
+import { getPublicBrand } from "@/lib/brand";
 import "./globals.css";
 
 const latin = Jost({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
@@ -14,8 +15,10 @@ const arabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
+  const { name, iconUrl } = await getPublicBrand();
   return {
-    title: { default: `${t("title")} · ${brand.name}`, template: `%s · ${brand.name} ${brand.adminTag}` },
+    ...(iconUrl ? { icons: { icon: iconUrl, apple: iconUrl } } : {}),
+    title: { default: `${t("title")} · ${name}`, template: `%s · ${name} ${brand.adminTag}` },
     // The dashboard must never be indexed.
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   };

@@ -42,6 +42,7 @@ export type AdminDiscountCode = S["AdminDiscountCode"];
 export type DiscountCodeInput = S["DiscountCodeInput"];
 export type AdminSlide = S["AdminSlide"];
 export type AdminDelivery = S["AdminDelivery"];
+export type StoreBrandSettings = S["BrandSettings"];
 export type AdminWhyUs = S["AdminWhyUs"];
 export type AdminWomenPage = S["AdminWomenPage"];
 export type AdminMenPage = S["AdminMenPage"];
@@ -167,6 +168,9 @@ export interface AdminApi {
   getDelivery(token: string): Promise<AdminDelivery>;
   setDelivery(token: string, provider: string): Promise<AdminDelivery>;
   setTrackingUrls(token: string, urls: Record<string, string>): Promise<AdminDelivery>;
+  setCustomCompanies(token: string, names: string[]): Promise<AdminDelivery>;
+  getStoreBrand(token: string): Promise<StoreBrandSettings>;
+  saveStoreBrand(token: string, input: StoreBrandSettings): Promise<void>;
   refreshTracking(token: string, id: string): Promise<string>;
   listDiscountCodes(token: string): Promise<AdminDiscountCode[]>;
   saveDiscountCode(token: string, id: string | null, input: DiscountCodeInput): Promise<AdminDiscountCode>;

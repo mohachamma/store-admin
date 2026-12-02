@@ -35,6 +35,8 @@ interface MockDb {
   collections: AdminCollection[];
   wilayas: AdminWilaya[];
   deliveryProvider: string;
+  customCompanies: string[];
+  brand: { name: string; logoUrl: string | null; iconUrl: string | null };
   trackingUrls: Record<string, string>;
   freeShippingOver: number | null;
   codes: AdminDiscountCode[];
@@ -86,6 +88,8 @@ const db = (): MockDb =>
     orders: sampleOrders(),
     ...sampleCatalog(),
     deliveryProvider: "manual",
+    customCompanies: [],
+    brand: { name: "Store", logoUrl: null, iconUrl: null },
     trackingUrls: {},
     wilayas: [
       [16, "الجزائر", "Alger", 500, 350], [31, "وهران", "Oran", 700, 450], [25, "قسنطينة", "Constantine", 700, 450], [9, "البليدة", "Blida", 500, 350], [19, "سطيف", "Sétif", 800, 550], [30, "ورقلة", "Ouargla", 1200, 800],
@@ -507,7 +511,25 @@ export const mockApi: AdminApi = {
     db().profitSettings = input;
   },
   async getDelivery() {
-    return { provider: db().deliveryProvider, trackingUrls: db().trackingUrls, providers: [{ id: "manual", name: "Manual", configured: true }, { id: "yalidine", name: "Yalidine", configured: true }] };
+    return {
+      provider: db().deliveryProvider,
+      trackingUrls: db().trackingUrls,
+      providers: [{ id: "manual", name: "Manual", configured: true }, { id: "yalidine", name: "Yalidine", configured: true }],
+      customCompanies: db().customCompanies.map((name) => ({ id: name.trim().toLowerCase(), name })),
+    };
+  },
+  async setCustomCompanies(_t, names) {
+    const ids = names.map((n) => n.trim().toLowerCase());
+    if (new Set(ids).size !== ids.length || ids.some((i) => i === "manual" || i === "yalidine")) throw Object.assign(new Error("duplicate"), { status: 422 });
+    db().customCompanies = names;
+    for (const k of Object.keys(db().trackingUrls)) if (!["manual", "yalidine", ...ids].includes(k)) delete db().trackingUrls[k];
+    return this.getDelivery("");
+  },
+  async getStoreBrand() {
+    return db().brand;
+  },
+  async saveStoreBrand(_t, input) {
+    db().brand = input;
   },
   async setTrackingUrls(_t, urls) {
     for (const [k, v] of Object.entries(urls)) {

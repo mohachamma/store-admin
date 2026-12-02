@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { emailFromToken } from "@/lib/session-info";
 import { removeAdminAction } from "./actions";
+import { BrandForm } from "./BrandForm";
 import { InviteForm } from "./InviteForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,7 @@ const SHORTCUTS = [
 export default async function SettingsPage() {
   const token = await requireSession();
   const locale = await getLocale();
-  const [t, team] = await Promise.all([getTranslations("settings"), api.listAdmins(token)]);
+  const [t, team, brandSettings] = await Promise.all([getTranslations("settings"), api.listAdmins(token), api.getStoreBrand(token)]);
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
   const email = emailFromToken(token);
   const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "medium" }).format(new Date(iso)) : t("never"));
@@ -40,6 +41,16 @@ export default async function SettingsPage() {
         <h1 className="font-display text-3xl font-medium">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("brand.title")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-xs text-muted-foreground">{t("brand.hint")}</p>
+          <BrandForm value={brandSettings} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
