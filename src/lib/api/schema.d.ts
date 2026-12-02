@@ -8818,6 +8818,8 @@ export interface components {
             brand: {
                 name: string;
                 logoUrl: string | null;
+                /** @description Square app icon (browser tab and phone home screen); null until uploaded */
+                iconUrl: string | null;
             };
         };
         Home: {
@@ -9269,6 +9271,8 @@ export interface components {
         BrandSettings: {
             name: string;
             logoUrl: string | null;
+            /** @default null */
+            iconUrl: string | null;
         };
         SalePageSettings: {
             enabled: boolean;

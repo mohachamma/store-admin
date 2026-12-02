@@ -44,7 +44,13 @@ export async function saveBrandAction(_prev: FormState, form: FormData): Promise
       if (!file.type.startsWith("image/") || file.size > MAX_LOGO) return { error: tf("uploadFailed") };
       logoUrl = await api.uploadImage(token, file);
     }
-    await api.saveStoreBrand(token, { name, logoUrl });
+    let iconUrl: string | null = String(form.get("iconUrl") ?? "") || null;
+    const icon = form.get("icon");
+    if (icon instanceof File && icon.size > 0) {
+      if (!icon.type.startsWith("image/") || icon.size > MAX_LOGO) return { error: tf("uploadFailed") };
+      iconUrl = await api.uploadImage(token, icon);
+    }
+    await api.saveStoreBrand(token, { name, logoUrl, iconUrl });
   } catch {
     return { error: tf("saveFailed") };
   }

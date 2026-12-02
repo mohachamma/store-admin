@@ -36,7 +36,7 @@ interface MockDb {
   wilayas: AdminWilaya[];
   deliveryProvider: string;
   customCompanies: string[];
-  brand: { name: string; logoUrl: string | null };
+  brand: { name: string; logoUrl: string | null; iconUrl: string | null };
   trackingUrls: Record<string, string>;
   freeShippingOver: number | null;
   codes: AdminDiscountCode[];
@@ -89,7 +89,7 @@ const db = (): MockDb =>
     ...sampleCatalog(),
     deliveryProvider: "manual",
     customCompanies: [],
-    brand: { name: "Store", logoUrl: null },
+    brand: { name: "Store", logoUrl: null, iconUrl: null },
     trackingUrls: {},
     wilayas: [
       [16, "الجزائر", "Alger", 500, 350], [31, "وهران", "Oran", 700, 450], [25, "قسنطينة", "Constantine", 700, 450], [9, "البليدة", "Blida", 500, 350], [19, "سطيف", "Sétif", 800, 550], [30, "ورقلة", "Ouargla", 1200, 800],

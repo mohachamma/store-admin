@@ -767,7 +767,9 @@
       "logo": "Logo",
       "logoHint": "Image avec fond transparent de préférence (PNG). Elle est réduite automatiquement. Retirez-la pour afficher le nom en texte.",
       "save": "Enregistrer",
-      "saved": "Enregistré"
+      "saved": "Enregistré",
+      "icon": "Icône de l'application",
+      "iconHint": "Image carrée (au moins 512 × 512). Elle devient l'icône de l'onglet du navigateur et de l'écran d'accueil du téléphone quand le client ajoute la boutique."
     }
   },
   "customers": {

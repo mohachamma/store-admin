@@ -15,8 +15,9 @@ const arabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  const { name } = await getPublicBrand();
+  const { name, iconUrl } = await getPublicBrand();
   return {
+    ...(iconUrl ? { icons: { icon: iconUrl, apple: iconUrl } } : {}),
     title: { default: `${t("title")} · ${name}`, template: `%s · ${name} ${brand.adminTag}` },
     // The dashboard must never be indexed.
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },

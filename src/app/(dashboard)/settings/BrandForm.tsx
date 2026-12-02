@@ -23,6 +23,8 @@ export function BrandForm({ value }: { value: StoreBrandSettings }) {
       </div>
       <ImageField name="logo" label={t("logo")} currentUrl={value.logoUrl} contain maxSize={600} />
       <p className="text-xs text-muted-foreground">{t("logoHint")}</p>
+      <ImageField name="icon" label={t("icon")} currentUrl={value.iconUrl} contain maxSize={512} />
+      <p className="text-xs text-muted-foreground">{t("iconHint")}</p>
       {state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : null}
       {state.ok ? <p role="status" className="text-sm text-emerald-400 light:text-emerald-700">{t("saved")}</p> : null}
       <Button type="submit" disabled={pending}>{pending ? <Loader2 className="animate-spin" /> : null} {t("save")}</Button>
