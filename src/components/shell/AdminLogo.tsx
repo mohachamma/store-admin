@@ -9,8 +9,11 @@ export async function AdminLogo({ className }: { className?: string }) {
   return (
     <Link href="/" dir="ltr" className={cn("inline-flex items-center gap-2", className)} aria-label={`${store.name} ${brand.adminTag}`}>
       {store.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- one small logo chosen by the owner
-        <img src={store.logoUrl} alt={store.name} className="h-7 w-auto max-w-[140px] object-contain" />
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- one small logo chosen by the owner */}
+          <img src={store.logoUrl} alt="" className="h-7 w-auto max-w-[44px] object-contain" />
+          <span className="font-display text-base font-semibold uppercase leading-none tracking-[0.16em]">{store.name}</span>
+        </>
       ) : (
         <span className="font-display text-xl font-semibold uppercase leading-none tracking-[0.2em]">{store.name}</span>
       )}
