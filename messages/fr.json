@@ -180,7 +180,7 @@
   },
   "content": {
     "title": "Page d'accueil",
-    "subtitle": "Ce qui apparaît sur la page d'accueil : annonce et avis légal, slides, cartes de catégories, pourquoi nous, newsletter.",
+    "subtitle": "Ce qui apparaît sur la page d'accueil : annonce et avis légal, slides, cartes de catégories, looks, pourquoi nous, newsletter.",
     "announcement": "Bandeau d'annonce",
     "announcementHint": "La fine barre noire en haut de la boutique. Laissez vide pour la masquer.",
     "preview": "Aperçu",
@@ -893,5 +893,26 @@
     "whatsappHint": "Textes de confirmation et de suivi",
     "teamHint": "Qui accède au tableau de bord, invitations",
     "accountHint": "Langue, apparence et déconnexion"
+  },
+  "looks": {
+    "title": "Looks",
+    "hint": "Photos de tenues en ligne sur l'accueil (et sur la page de leur collection). Un appui ouvre le premier produit choisi.",
+    "add": "Ajouter un look",
+    "edit": "Modifier le look",
+    "empty": "Aucun look : la ligne est masquée dans la boutique.",
+    "image": "Photo du look (verticale)",
+    "alt": "Courte description (facultatif)",
+    "collection": "Collection",
+    "collectionHint": "Tous les looks publiés apparaissent sur l'accueil ; choisissez une collection pour l'afficher aussi sur sa page.",
+    "homeOnly": "Accueil seulement",
+    "productsHint": "Choisissez les produits visibles sur la photo ; le premier s'ouvre au toucher (12 max).",
+    "published": "Publié",
+    "hidden": "Masqué",
+    "product": "Produit",
+    "noProduct": "Sans produit",
+    "products": "{n} produits",
+    "imageRequired": "Choisissez une photo.",
+    "arabicNeeded": "Écrivez d'abord la description en arabe.",
+    "pickLegend": "Produits du look"
   }
 }

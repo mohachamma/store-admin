@@ -77,6 +77,43 @@ export async function moveCardAction(id: string, direction: -1 | 1) {
   revalidatePath("/storefront/home");
 }
 
+// ---- Looks --------------------------------------------------------------------------------------------------------
+export async function saveLookAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const token = await requireSession();
+  const t = await getTranslations("looks");
+  const tf = await getTranslations("form");
+  const alt = readI18n(form, "alt");
+  if (arabicMissing(alt)) return { error: t("arabicNeeded") };
+  try {
+    let imageUrl = String(form.get("imageUrl") ?? "");
+    const file = form.get("image");
+    if (file instanceof File && file.size > 0) {
+      if (!file.type.startsWith("image/") || file.size > MAX_IMAGE) return { error: tf("uploadFailed") };
+      imageUrl = await api.uploadImage(token, file);
+    }
+    if (!imageUrl) return { error: t("imageRequired") };
+    await api.saveLook(token, String(form.get("id") ?? "") || null, {
+      imageUrl,
+      alt,
+      collectionId: String(form.get("collectionId") ?? "") || null,
+      productIds: form.getAll("productIds").map(String).slice(0, 12),
+      isPublished: form.get("isPublished") === "on",
+    });
+  } catch {
+    return { error: tf("saveFailed") };
+  }
+  revalidatePath("/storefront/home");
+  return { ok: true, at: Date.now() };
+}
+export async function deleteLookAction(id: string) {
+  await api.deleteLook(await requireSession(), id);
+  revalidatePath("/storefront/home");
+}
+export async function moveLookAction(id: string, direction: -1 | 1) {
+  await api.moveLook(await requireSession(), id, direction);
+  revalidatePath("/storefront/home");
+}
+
 // ---- Newsletter ---------------------------------------------------------------------------------------------------
 export async function saveNewsletterAction(_prev: FormState, form: FormData): Promise<FormState> {
   const token = await requireSession();

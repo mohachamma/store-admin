@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { AnnouncementForm } from "./AnnouncementForm";
 import { CardsSection, NewsletterSection, WhySection } from "./HomeSections";
+import { LooksSection } from "./LooksSection";
 import { SlidesSection } from "./SlidesSection";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +20,7 @@ async function AnnouncementSection({ token }: { token: string }) {
 export default async function ContentPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const token = await requireSession();
   const { open } = await searchParams;
-  const [t, ts, th] = await Promise.all([getTranslations("content"), getTranslations("slides"), getTranslations("homeSections")]);
+  const [t, ts, th, tl] = await Promise.all([getTranslations("content"), getTranslations("slides"), getTranslations("homeSections"), getTranslations("looks")]);
   const base = "/storefront/home";
   return (
     <div className="space-y-4">
@@ -35,6 +36,9 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
       </LazySection>
       <LazySection id="cards" basePath={base} open={open} title={th("cardsTitle")} hint={th("cardsHint")}>
         <CardsSection token={token} />
+      </LazySection>
+      <LazySection id="looks" basePath={base} open={open} title={tl("title")} hint={tl("hint")}>
+        <LooksSection token={token} />
       </LazySection>
       <LazySection id="why" basePath={base} open={open} title={th("whyTitle")} hint={th("whyHint")}>
         <WhySection token={token} />
