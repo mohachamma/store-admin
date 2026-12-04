@@ -1,4 +1,4 @@
-import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent } from "./types";
+import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -47,6 +47,7 @@ interface MockDb {
   pages: AdminInfoPage[];
   storeInfo: AdminStoreInfo;
   homeCards: AdminHomeCard[];
+  looks: AdminLook[];
   newsletter: AdminNewsletter;
   subscribers: { id: string; email: string; createdAt: string }[];
   expenses: Expense[];
@@ -124,6 +125,10 @@ const db = (): MockDb =>
       { icon: "truck", title: { ar: "توصيل إلى 58 ولاية", fr: "Livraison dans 58 wilayas", en: "Delivery to 58 wilayas" }, text: { ar: "نوصّل طلبك إلى باب بيتك.", fr: "", en: "" } },
       { icon: "card", title: { ar: "ادفع عند الاستلام", fr: "Paiement à la livraison", en: "Pay on delivery" }, text: { ar: "", fr: "", en: "" } },
     ] },
+    looks: [
+      { id: "lk_1", imageUrl: "/placeholders/hoodie-stone.svg", alt: { ar: "إطلالة شتوية", fr: "", en: "" }, collectionId: "col_winter", productIds: ["p_nylon-zip-hoodie"], isPublished: true },
+      { id: "lk_2", imageUrl: "/placeholders/tee-cream-1.svg", alt: { ar: "", fr: "", en: "" }, collectionId: null, productIds: [], isPublished: false },
+    ],
     homeCards: [
       { id: "hc_men", title: { ar: "رجال", fr: "Homme", en: "Men" }, subtitle: { ar: "أحدث الموديلات", fr: "", en: "" }, imageUrl: "/placeholders/hoodie-black-1.svg", href: "/search?category=outerwear", isActive: true },
       { id: "hc_casual", title: { ar: "كاجوال", fr: "Casual", en: "Casual" }, subtitle: { ar: "", fr: "", en: "" }, imageUrl: "/placeholders/tee-cream-1.svg", href: "/search?category=tops", isActive: true },
@@ -618,6 +623,25 @@ export const mockApi: AdminApi = {
   },
   async moveHomeCard(_t, id, direction) {
     move(db().homeCards, id, direction);
+  },
+  async listLooks() {
+    return db().looks;
+  },
+  async saveLook(_t, id, input) {
+    const d = db();
+    const t = (v?: { ar?: string; fr?: string; en?: string }) => ({ ar: v?.ar ?? "", fr: v?.fr ?? "", en: v?.en ?? "" });
+    const base = { imageUrl: input.imageUrl, alt: t(input.alt), collectionId: input.collectionId ?? null, productIds: input.productIds ?? [], isPublished: input.isPublished ?? true };
+    const existing = id ? d.looks.find((l) => l.id === id) : undefined;
+    if (id && !existing) throw fail(404, "Look not found");
+    const row = existing ? Object.assign(existing, base) : { id: newId("lk"), ...base };
+    if (!existing) d.looks.push(row);
+    return row;
+  },
+  async deleteLook(_t, id) {
+    db().looks = db().looks.filter((l) => l.id !== id);
+  },
+  async moveLook(_t, id, direction) {
+    move(db().looks, id, direction);
   },
   async getNewsletter() {
     return db().newsletter;

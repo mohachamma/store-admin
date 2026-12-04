@@ -6,14 +6,14 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** Tap products to add / remove them; the order of selection is the order in the collection (posted as repeated `productIds`). */
-export function ProductPicker({ products, selected }: { products: { id: string; name: string; image: string | null }[]; selected: string[] }) {
+export function ProductPicker({ products, selected, legend, hint, max }: { products: { id: string; name: string; image: string | null }[]; selected: string[]; legend?: string; hint?: string; max?: number }) {
   const t = useTranslations("catalog");
   const [ids, setIds] = useState<string[]>(selected);
-  const toggle = (id: string) => setIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const toggle = (id: string) => setIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : max && l.length >= max ? l : [...l, id]));
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-semibold text-foreground/80">{t("pickProducts")} ({ids.length})</legend>
-      <p className="text-[11px] text-muted-foreground">{t("pickHint")}</p>
+      <legend className="text-xs font-semibold text-foreground/80">{legend ?? t("pickProducts")} ({ids.length})</legend>
+      <p className="text-[11px] text-muted-foreground">{hint ?? t("pickHint")}</p>
       {ids.map((id) => (
         <input key={id} type="hidden" name="productIds" value={id} />
       ))}
