@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   const { name, iconUrl } = await getPublicBrand();
   return {
-    ...(iconUrl ? { icons: { icon: iconUrl, apple: iconUrl } } : {}),
+    // Only the owner's icon is declared (no file-based favicon.ico: browsers could pick that one instead of it).
+    icons: iconUrl ? { icon: iconUrl, apple: iconUrl } : { icon: [{ url: "/icon-default.svg", type: "image/svg+xml" }] },
     title: { default: `${t("title")} · ${name}`, template: `%s · ${name} ${brand.adminTag}` },
     // The dashboard must never be indexed.
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
