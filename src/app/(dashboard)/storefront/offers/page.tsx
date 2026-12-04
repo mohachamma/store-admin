@@ -5,7 +5,7 @@ import { DeleteButton } from "@/components/form/DeleteButton";
 import { FormSheet } from "@/components/form/FormSheet";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Collapsible } from "@/components/ui/collapsible";
+import { LazySection } from "@/components/ui/lazy-section";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
@@ -26,9 +26,14 @@ const statusVariant: Record<OfferStatus, "success" | "info" | "secondary" | "war
   off: "warning",
 };
 
-export default async function OffersPage() {
+async function SaleSection({ token }: { token: string }) {
+  return <SalePageForm settings={await api.getSalePage(token)} />;
+}
+
+export default async function OffersPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const token = await requireSession();
-  const [t, locale, raw, sale] = await Promise.all([getTranslations("offers"), getLocale() as Promise<"ar" | "fr">, api.listOffers(token), api.getSalePage(token)]);
+  const { open } = await searchParams;
+  const [t, locale, raw] = await Promise.all([getTranslations("offers"), getLocale() as Promise<"ar" | "fr">, api.listOffers(token)]);
   const offers = withStatus(raw);
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
   const round = "grid size-9 place-items-center rounded-full transition hover:bg-secondary";
@@ -88,9 +93,9 @@ export default async function OffersPage() {
         </ul>
       )}
 
-      <Collapsible title={t("salePageTitle")} hint={t("salePageHint")}>
-        <SalePageForm settings={sale} />
-      </Collapsible>
+      <LazySection id="sale" basePath="/storefront/offers" open={open} title={t("salePageTitle")} hint={t("salePageHint")}>
+        <SaleSection token={token} />
+      </LazySection>
     </div>
   );
 }

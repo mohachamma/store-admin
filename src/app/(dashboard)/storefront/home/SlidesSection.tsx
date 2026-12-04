@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { slidesWithStatus } from "@/lib/statuses";
-import { Collapsible } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { deleteSlideAction, moveSlideAction, saveSlideAction } from "./slide-actions";
 import { SlideForm } from "./SlideForm";
@@ -21,7 +20,7 @@ export async function SlidesSection({ token }: { token: string }) {
   const slides = slidesWithStatus(rawSlides);
   const round = "grid size-9 place-items-center rounded-full transition hover:bg-secondary disabled:opacity-30";
   return (
-    <Collapsible title={t("title")} hint={t("hint")} badge={<Badge variant="secondary">{slides.length}</Badge>}>
+    <>
       <div className="flex justify-end">
         <FormSheet trigger={<><Plus className="size-4" /> {t("add")}</>} triggerClassName={cn(buttonVariants())} title={t("add")} action={saveSlideAction}>
           <SlideForm collections={collections} locale={locale} />
@@ -60,6 +59,6 @@ export async function SlidesSection({ token }: { token: string }) {
           })}
         </ul>
       )}
-    </Collapsible>
+    </>
   );
 }
