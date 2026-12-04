@@ -8,7 +8,7 @@ import { requireSession } from "@/lib/auth";
 export async function saveWilayasAction(updates: WilayaUpdate[]): Promise<{ ok: true; updated: number } | { ok: false }> {
   try {
     const updated = await api.updateWilayas(await requireSession(), updates);
-    revalidatePath("/shipping");
+    revalidatePath("/settings/shipping");
     return { ok: true, updated };
   } catch {
     return { ok: false };
@@ -18,7 +18,7 @@ export async function saveWilayasAction(updates: WilayaUpdate[]): Promise<{ ok: 
 export async function saveFreeShippingAction(over: number | null): Promise<boolean> {
   try {
     await api.setFreeShipping(await requireSession(), over);
-    revalidatePath("/shipping");
+    revalidatePath("/settings/shipping");
     return true;
   } catch {
     return false;

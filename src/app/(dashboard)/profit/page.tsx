@@ -96,7 +96,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
           ) : null}
           {report.warnings.activeWilayasWithoutDeliveryCost > 0 ? (
             <p className="text-xs">
-              {t("warnDelivery", { n: report.warnings.activeWilayasWithoutDeliveryCost })} <Link href="/shipping" className="font-semibold underline">{t("warnDeliveryLink")}</Link>
+              {t("warnDelivery", { n: report.warnings.activeWilayasWithoutDeliveryCost })} <Link href="/settings/shipping" className="font-semibold underline">{t("warnDeliveryLink")}</Link>
             </p>
           ) : null}
         </div>

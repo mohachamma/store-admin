@@ -82,6 +82,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <Badge variant={statusVariant[o.status]}>{ts(o.status)}</Badge>
+                    <Badge variant={o.paymentStatus === "paid" ? "success" : o.paymentStatus === "failed" ? "danger" : "secondary"}>{t(o.paymentStatus)}</Badge>
                     <BuyerBadge risk={o.buyerRisk} />
                   </div>
                 </div>

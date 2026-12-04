@@ -15,6 +15,6 @@ export async function saveSiteContentAction(_prev: FormState, form: FormData): P
   } catch {
     return { error: t("saveFailed") };
   }
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
   return { ok: true, at: Date.now() };
 }

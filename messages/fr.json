@@ -6,7 +6,7 @@
     "overview": "Vue d'ensemble",
     "orders": "Commandes",
     "products": "Produits",
-    "catalog": "Catalogue",
+    "catalog": "Catégories & collections",
     "content": "Contenu boutique",
     "shipping": "Livraison",
     "discounts": "Codes promo",
@@ -20,12 +20,21 @@
     "themeLight": "Mode clair (noir et blanc)",
     "themeDark": "Mode sombre",
     "openStore": "Voir la boutique",
-    "account": "Compte",
+    "account": "Mon compte",
     "brands": "Marques",
     "offers": "Offres & promos",
-    "pages": "Pages et contact",
-    "profit": "Bénéfice net",
-    "ads": "Publicités"
+    "pages": "Pages & contenu",
+    "profit": "Finances & bénéfice net",
+    "ads": "Publicités & campagnes",
+    "home": "Page d'accueil",
+    "audiences": "Femmes & hommes",
+    "identity": "Identité de la boutique",
+    "store": "Infos boutique & SEO",
+    "whatsapp": "Messages WhatsApp",
+    "team": "Équipe",
+    "fold": "Réduire le menu",
+    "unfold": "Ouvrir le menu",
+    "storefrontTabs": "Sections de la vitrine"
   },
   "login": {
     "title": "Connexion",
@@ -162,8 +171,8 @@
     "arabicNeeded": "Si vous écrivez en français ou en anglais, le texte arabe est obligatoire aussi."
   },
   "content": {
-    "title": "Contenu de la boutique",
-    "subtitle": "Les textes affichés dans la boutique.",
+    "title": "Page d'accueil",
+    "subtitle": "Ce qui apparaît sur la page d'accueil : annonce et avis légal, slides, cartes de catégories, pourquoi nous, newsletter.",
     "announcement": "Bandeau d'annonce",
     "announcementHint": "La fine barre noire en haut de la boutique. Laissez vide pour la masquer.",
     "preview": "Aperçu",
@@ -239,7 +248,10 @@
     "doneWithoutSending": "Terminé, fermer sans envoyer",
     "openAtCarrier": "Ouvrir le colis chez le transporteur",
     "adFrom": "Publicité",
-    "noAd": "Sans publicité"
+    "noAd": "Sans publicité",
+    "statusOrder": "Commande",
+    "statusShipping": "Expédition",
+    "statusPayment": "Paiement"
   },
   "notifications": {
     "title": "Notifications",
@@ -525,8 +537,8 @@
     "subscribersHint": "Ce sont des e-mails de clients : des données personnelles. Supprimez un e-mail à la demande de son propriétaire."
   },
   "pagesAdmin": {
-    "title": "Pages et contact",
-    "subtitle": "Les pages légales en bas de la boutique et les coordonnées de la page « Contact ».",
+    "title": "Pages & contenu",
+    "subtitle": "Les pages légales de la boutique (conditions, confidentialité, retours…) : titre et texte en trois langues.",
     "legalTitle": "Pages légales",
     "legalHint": "Ce sont des brouillons que j'ai écrits pour vous. Relisez-les et adaptez-les à votre boutique (ce qui est entre [ ] est à compléter), faites-les relire par un avocat, puis désactivez « Brouillon » pour retirer la mention.",
     "edit": "Modifier la page",
@@ -849,5 +861,27 @@
       "watch": "A retourné un colis",
       "high": "Retourne ses colis"
     }
+  },
+  "navGroups": {
+    "overview": "Accueil",
+    "sales": "Ventes",
+    "catalog": "Catalogue",
+    "storefront": "Vitrine",
+    "marketing": "Marketing & finances",
+    "settings": "Réglages"
+  },
+  "audiencesPage": {
+    "title": "Pages Femmes et Hommes",
+    "subtitle": "Titre, couverture et affichage de chaque page. Leurs produits viennent du champ « Pour qui » de la fiche produit."
+  },
+  "settingsHub": {
+    "title": "Réglages",
+    "subtitle": "Tout ce qui concerne votre boutique et votre compte, bien rangé.",
+    "identityHint": "Nom, logo et icône de l'application",
+    "storeHint": "Téléphone, adresse, e-mail et textes pour Google",
+    "shippingHint": "Tarifs par wilaya et sociétés de livraison",
+    "whatsappHint": "Textes de confirmation et de suivi",
+    "teamHint": "Qui accède au tableau de bord, invitations",
+    "accountHint": "Langue, apparence et déconnexion"
   }
 }

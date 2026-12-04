@@ -84,6 +84,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] Footer legal notice (2026-12-04): `/content` → the announcement-bar form also edits the "legal notice" (ar/fr/en, `GET/PUT /admin/site` `disclaimer`, API 0.25.0) shown in the footer of every storefront page; it starts with the owner's "independent store, not affiliated" text.
 
+- [x] **Dashboard reorganization, phase 1** (2026-12-04): six groups — Overview; Sales (orders, customers, discounts); Catalog (products, categories & collections, brands); Storefront (`/storefront/{home,audiences,offers,pages}` with tabs); Marketing & finance (`/ads`, `/profit`); Settings (`/settings` = index of cards → `identity`, `store`, `shipping`, `whatsapp`, `team`, `account`). Grouped, foldable desktop sidebar; grouped "More" sheet on phones (`src/config/nav.ts` drives both). Old addresses `/content`, `/offers`, `/pages`, `/shipping` redirect. Orders show three separate badges (order / shipping / payment). Nothing removed, no API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

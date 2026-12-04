@@ -51,11 +51,11 @@ export async function saveOfferAction(_prev: FormState, form: FormData): Promise
   } catch {
     return { error: tf("saveFailed") };
   }
-  revalidatePath("/offers");
+  revalidatePath("/storefront/offers");
   return { ok: true, at: Date.now() };
 }
 
 export async function deleteOfferAction(id: string) {
   await api.deleteOffer(await requireSession(), id);
-  revalidatePath("/offers");
+  revalidatePath("/storefront/offers");
 }

@@ -41,16 +41,16 @@ export async function saveSlideAction(_prev: FormState, form: FormData): Promise
   } catch {
     return { error: tf("saveFailed") };
   }
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
   return { ok: true, at: Date.now() };
 }
 
 export async function deleteSlideAction(id: string) {
   await api.deleteSlide(await requireSession(), id);
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
 }
 
 export async function moveSlideAction(id: string, direction: -1 | 1) {
   await api.moveSlide(await requireSession(), id, direction);
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
 }

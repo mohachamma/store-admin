@@ -8,18 +8,20 @@ import { useState } from "react";
 import { logout } from "@/app/login/actions";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { brand } from "@/config/brand";
-import { isActive, navItems } from "@/config/nav";
+import { isActive, navGroups, navItems } from "@/config/nav";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "./LanguageToggle";
 
 /** Mobile bottom bar: the 3 most used sections + "More" sheet with everything else. */
 export function BottomBar() {
   const t = useTranslations("nav");
+  const tg = useTranslations("navGroups");
   const tc = useTranslations("common");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const primary = navItems.filter((i) => i.primary);
   const secondary = navItems.filter((i) => !i.primary);
+  const groups = navGroups.map((g) => ({ key: g.key, items: g.items.filter((i) => !i.primary) })).filter((g) => g.items.length > 0);
   const moreActive = secondary.some((i) => isActive(pathname, i.href));
 
   const cell = "flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition";
@@ -50,20 +52,27 @@ export function BottomBar() {
           </SheetTrigger>
           <SheetContent closeLabel={tc("close")}>
             <SheetTitle>{t("more")}</SheetTitle>
-            <div className="grid grid-cols-3 gap-2">
-              {secondary.map(({ key, href, icon: Icon }) => (
-                <Link
-                  key={key}
-                  href={href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl text-xs font-medium transition",
-                    isActive(pathname, href) ? "bg-ink text-paper" : "bg-secondary hover:bg-secondary/70",
-                  )}
-                >
-                  <Icon className="size-5" strokeWidth={1.8} />
-                  {t(key)}
-                </Link>
+            <div className="max-h-[60svh] space-y-4 overflow-y-auto pb-2">
+              {groups.map((g) => (
+                <div key={g.key} className="space-y-2">
+                  <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{tg(g.key)}</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {g.items.map(({ key, href, icon: Icon }) => (
+                      <Link
+                        key={key}
+                        href={href}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          "flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-center text-[11px] font-medium leading-tight transition",
+                          isActive(pathname, href) ? "bg-ink text-paper" : "bg-secondary hover:bg-secondary/70",
+                        )}
+                      >
+                        <Icon className="size-5" strokeWidth={1.8} />
+                        {t(key)}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
