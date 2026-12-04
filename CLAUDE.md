@@ -88,6 +88,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Dashboard reorganization, phase 2** (2026-12-04): the overview gains an "estimated net profit" card (this month / last 7 / last 30 days, from `GET /admin/profit`, links to Finance); it is hidden if the report fails. No API change.
 
+- [x] **Lazy sections** (2026-12-04): long screens show their sections closed AND load nothing until opened — `LazySection` (`src/components/ui/lazy-section.tsx`): tapping a title goes to `?open=<id>` and only then renders (and fetches) that section, so the dashboard is short and the API/database are not queried for sections nobody looks at. Used on Storefront → Home (announcement + legal notice, slides, category cards, why us, newsletter), Women & Men, Offers → sale page, Settings → Shipping (fees table, free delivery, delivery company). Pass section content as an element of an async server component. `Collapsible` (`<details>`) also exists for small, already-loaded sections. No API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

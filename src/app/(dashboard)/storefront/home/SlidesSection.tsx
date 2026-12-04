@@ -20,12 +20,8 @@ export async function SlidesSection({ token }: { token: string }) {
   const slides = slidesWithStatus(rawSlides);
   const round = "grid size-9 place-items-center rounded-full transition hover:bg-secondary disabled:opacity-30";
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl font-medium">{t("title")}</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">{t("hint")}</p>
-        </div>
+    <>
+      <div className="flex justify-end">
         <FormSheet trigger={<><Plus className="size-4" /> {t("add")}</>} triggerClassName={cn(buttonVariants())} title={t("add")} action={saveSlideAction}>
           <SlideForm collections={collections} locale={locale} />
         </FormSheet>
@@ -63,6 +59,6 @@ export async function SlidesSection({ token }: { token: string }) {
           })}
         </ul>
       )}
-    </section>
+    </>
   );
 }
