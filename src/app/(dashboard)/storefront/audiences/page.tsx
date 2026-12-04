@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible } from "@/components/ui/collapsible";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { AudiencePageForm } from "./AudiencePageForm";
@@ -19,28 +19,12 @@ export default async function AudiencesPage() {
         <h1 className="font-display text-3xl font-medium">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-xl font-medium">{tw("title")}</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">{tw("hint")}</p>
-        </div>
-        <Card className="max-w-2xl">
-          <CardContent>
-            <AudiencePageForm kind="women" value={women} />
-          </CardContent>
-        </Card>
-      </section>
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-xl font-medium">{tm("title")}</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">{tm("hint")}</p>
-        </div>
-        <Card className="max-w-2xl">
-          <CardContent>
-            <AudiencePageForm kind="men" value={men} />
-          </CardContent>
-        </Card>
-      </section>
+      <Collapsible title={tw("title")} hint={tw("hint")}>
+        <AudiencePageForm kind="women" value={women} />
+      </Collapsible>
+      <Collapsible title={tm("title")} hint={tm("hint")}>
+        <AudiencePageForm kind="men" value={men} />
+      </Collapsible>
     </div>
   );
 }

@@ -88,6 +88,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Dashboard reorganization, phase 2** (2026-12-04): the overview gains an "estimated net profit" card (this month / last 7 / last 30 days, from `GET /admin/profit`, links to Finance); it is hidden if the report fails. No API change.
 
+- [x] **Collapsible sections** (2026-12-04): long screens show their sections closed (`Collapsible`, native `<details>` in `src/components/ui/collapsible.tsx`) — Storefront → Home (announcement + legal notice, slides, category cards, why us, newsletter), Women & Men, Offers → sale page. Tap a title to open; counts shown as badges. Reuse it for any new long section.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible } from "@/components/ui/collapsible";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { AnnouncementForm } from "./AnnouncementForm";
@@ -20,11 +20,9 @@ export default async function ContentPage() {
         <h1 className="font-display text-3xl font-medium">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
-      <Card className="max-w-2xl">
-        <CardContent>
-          <AnnouncementForm content={content} />
-        </CardContent>
-      </Card>
+      <Collapsible title={t("announcementSection")} hint={t("announcementSectionHint")}>
+        <AnnouncementForm content={content} />
+      </Collapsible>
       <SlidesSection token={token} />
       <HomeSections token={token} />
     </div>

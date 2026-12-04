@@ -4,7 +4,7 @@ import { DeleteButton } from "@/components/form/DeleteButton";
 import { FormSheet } from "@/components/form/FormSheet";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible } from "@/components/ui/collapsible";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { CardForm } from "./CardForm";
@@ -25,12 +25,8 @@ export async function HomeSections({ token }: { token: string }) {
   const round = "grid size-9 place-items-center rounded-full transition hover:bg-secondary disabled:opacity-30";
   return (
     <>
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-medium">{t("cardsTitle")}</h2>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">{t("cardsHint")}</p>
-          </div>
+      <Collapsible title={t("cardsTitle")} hint={t("cardsHint")} badge={<Badge variant="secondary">{cards.length}</Badge>}>
+        <div className="flex justify-end">
           <FormSheet trigger={<><Plus className="size-4" /> {t("addCard")}</>} triggerClassName={cn(buttonVariants())} title={t("addCard")} action={saveCardAction}>
             <CardForm />
           </FormSheet>
@@ -65,31 +61,15 @@ export async function HomeSections({ token }: { token: string }) {
             ))}
           </ul>
         )}
-      </section>
+      </Collapsible>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-xl font-medium">{t("whyTitle")}</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">{t("whyHint")}</p>
-        </div>
-        <Card className="max-w-2xl">
-          <CardContent>
-            <WhyUsForm value={whyUs} />
-          </CardContent>
-        </Card>
-      </section>
+      <Collapsible title={t("whyTitle")} hint={t("whyHint")}>
+        <WhyUsForm value={whyUs} />
+      </Collapsible>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-xl font-medium">{t("newsletterTitle")}</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">{t("newsletterHint")}</p>
-        </div>
-        <Card className="max-w-2xl">
-          <CardContent>
-            <NewsletterForm value={newsletter} />
-          </CardContent>
-        </Card>
-        <div className="max-w-2xl space-y-2">
+      <Collapsible title={t("newsletterTitle")} hint={t("newsletterHint")} badge={<Badge variant="secondary">{subs.total}</Badge>}>
+        <NewsletterForm value={newsletter} />
+        <div className="space-y-2">
           <h3 className="label">{t("subscribers", { n: subs.total })}</h3>
           {subs.items.length === 0 ? (
             <p className="rounded-[var(--radius-card)] border border-dashed border-border py-8 text-center text-sm text-muted-foreground">{t("noSubscribers")}</p>
@@ -108,7 +88,7 @@ export async function HomeSections({ token }: { token: string }) {
           )}
           <p className="text-[11px] text-muted-foreground"><Trash2 className="me-1 inline size-3" />{t("subscribersHint")}</p>
         </div>
-      </section>
+      </Collapsible>
     </>
   );
 }

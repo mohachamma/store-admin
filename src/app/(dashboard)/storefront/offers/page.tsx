@@ -5,6 +5,7 @@ import { DeleteButton } from "@/components/form/DeleteButton";
 import { FormSheet } from "@/components/form/FormSheet";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { Collapsible } from "@/components/ui/collapsible";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
@@ -87,15 +88,9 @@ export default async function OffersPage() {
         </ul>
       )}
 
-      <Card className="max-w-2xl">
-        <CardContent className="space-y-4">
-          <div className="space-y-1">
-            <h2 className="label">{t("salePageTitle")}</h2>
-            <p className="text-sm text-muted-foreground">{t("salePageHint")}</p>
-          </div>
-          <SalePageForm settings={sale} />
-        </CardContent>
-      </Card>
+      <Collapsible title={t("salePageTitle")} hint={t("salePageHint")}>
+        <SalePageForm settings={sale} />
+      </Collapsible>
     </div>
   );
 }
