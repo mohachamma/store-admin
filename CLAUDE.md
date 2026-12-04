@@ -82,6 +82,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] Store name + logo, own delivery companies (2026-12-02): `/settings` has a "Store name and logo" card (`GET/PUT /admin/brand`, shown on the storefront); `/shipping` lets the owner add other delivery companies by name with their tracking links (`customCompanies`, API 0.23.0) and the order confirm form suggests them (datalist). The dashboard header, sidebar mark and browser title also use the store name (read from the public `GET /catalog/site`, so the login page shows it too). The same card also takes the square **app icon** (`iconUrl`): the storefront turns it into the browser-tab, iPhone home-screen and manifest icons; the dashboard's own tab uses it too.
 
+- [x] Footer legal notice (2026-12-04): `/content` → the announcement-bar form also edits the "legal notice" (ar/fr/en, `GET/PUT /admin/site` `disclaimer`, API 0.25.0) shown in the footer of every storefront page; it starts with the owner's "independent store, not affiliated" text.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`
