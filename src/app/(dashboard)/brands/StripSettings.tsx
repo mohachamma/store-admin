@@ -78,7 +78,8 @@ export function StripSettings({ settings, logos }: { settings: BrandsStripSettin
 
           <div className="space-y-2">
             <p className="text-xs font-semibold text-foreground/80">{t("preview")}</p>
-            <div className={cn("rounded-2xl border border-border bg-background py-4 transition", !enabled && "opacity-30")}>
+            {/* The moving logo track is as wide as all the logos together: `contain: inline-size` stops it from widening the card and the page. */}
+            <div className={cn("w-full max-w-full overflow-hidden rounded-2xl border border-border bg-background py-4 transition [contain:inline-size]", !enabled && "opacity-30")}>
               <p className="mb-3 px-4 text-sm font-semibold">{settings.title[locale] || settings.title.ar}</p>
               {logos.length === 0 ? null : animated ? (
                 <div className="group overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
