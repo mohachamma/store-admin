@@ -166,7 +166,9 @@
     "subtitle": "Les textes affichés dans la boutique.",
     "announcement": "Bandeau d'annonce",
     "announcementHint": "La fine barre noire en haut de la boutique. Laissez vide pour la masquer.",
-    "preview": "Aperçu"
+    "preview": "Aperçu",
+    "disclaimer": "Notice légale (bas de chaque page)",
+    "disclaimerHint": "Affichée en petit sous le pied de page de toutes les pages de la boutique (boutique indépendante, marques citées appartenant à leurs propriétaires). Laissez vide pour la masquer."
   },
   "orders": {
     "title": "Commandes",

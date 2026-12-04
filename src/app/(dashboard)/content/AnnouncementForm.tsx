@@ -32,6 +32,7 @@ export function AnnouncementForm({ content }: { content: SiteContent }) {
           <div className="rounded-xl border border-dashed border-border px-4 py-2 text-center text-[11px] text-muted-foreground">—</div>
         )}
       </div>
+      <I18nFields name="disclaimer" label={t("disclaimer")} hint={t("disclaimerHint")} defaults={content.disclaimer ?? { ar: "", fr: "", en: "" }} />
       <div className="flex items-center gap-3">
         <SaveButton pending={pending} saved={state.ok} />
         {state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : null}

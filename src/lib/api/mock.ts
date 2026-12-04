@@ -143,6 +143,11 @@ const db = (): MockDb =>
         fr: "Livraison gratuite dès 10 000 DA · Paiement à la livraison dans 58 wilayas",
         en: "Free delivery from 10,000 DA · Cash on delivery in 58 wilayas",
       },
+      disclaimer: {
+        ar: "نحن متجر مستقل وغير تابع لأي شركة. جميع العلامات التجارية والشعارات المذكورة ملك لأصحابها.",
+        fr: "Nous sommes une boutique indépendante, non affiliée à aucune marque. Toutes les marques et logos cités appartiennent à leurs propriétaires respectifs.",
+        en: "We are an independent store, not affiliated with any brand. All trademarks and logos mentioned belong to their respective owners.",
+      },
     },
   });
 

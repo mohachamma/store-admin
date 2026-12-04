@@ -11,7 +11,7 @@ export async function saveSiteContentAction(_prev: FormState, form: FormData): P
   const token = await requireSession();
   const t = await getTranslations("form");
   try {
-    await api.saveSiteContent(token, { announcement: readI18n(form, "announcement") });
+    await api.saveSiteContent(token, { announcement: readI18n(form, "announcement"), disclaimer: readI18n(form, "disclaimer") });
   } catch {
     return { error: t("saveFailed") };
   }
