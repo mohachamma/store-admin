@@ -34,7 +34,7 @@ export async function saveWhyUsAction(_prev: FormState, form: FormData): Promise
   } catch {
     return { error: tf("saveFailed") };
   }
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
   return { ok: true, at: Date.now() };
 }
 
@@ -65,16 +65,16 @@ export async function saveCardAction(_prev: FormState, form: FormData): Promise<
   } catch {
     return { error: tf("saveFailed") };
   }
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
   return { ok: true, at: Date.now() };
 }
 export async function deleteCardAction(id: string) {
   await api.deleteHomeCard(await requireSession(), id);
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
 }
 export async function moveCardAction(id: string, direction: -1 | 1) {
   await api.moveHomeCard(await requireSession(), id, direction);
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
 }
 
 // ---- Newsletter ---------------------------------------------------------------------------------------------------
@@ -92,12 +92,12 @@ export async function saveNewsletterAction(_prev: FormState, form: FormData): Pr
   } catch {
     return { error: tf("saveFailed") };
   }
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
   return { ok: true, at: Date.now() };
 }
 export async function deleteSubscriberAction(id: string) {
   await api.deleteSubscriber(await requireSession(), id);
-  revalidatePath("/content");
+  revalidatePath("/storefront/home");
 }
 
 // ---- Women's and men's pages --------------------------------------------------------------------------------------
@@ -122,7 +122,7 @@ async function saveAudiencePage(kind: "women" | "men", form: FormData): Promise<
   } catch {
     return { error: tf("saveFailed") };
   }
-  revalidatePath("/content");
+  revalidatePath("/storefront/audiences");
   return { ok: true, at: Date.now() };
 }
 

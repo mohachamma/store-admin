@@ -7,7 +7,7 @@ import { I18nFields, SwitchField } from "@/components/form/fields";
 import { ImageField } from "@/components/form/ImageField";
 import { Button } from "@/components/ui/button";
 import type { AdminWomenPage } from "@/lib/api/types";
-import { saveMenPageAction, saveWomenPageAction } from "./home-actions";
+import { saveMenPageAction, saveWomenPageAction } from "../home/home-actions";
 
 /** Settings of the Women's or Men's page: visibility, title, subtitle, cover image. */
 export function AudiencePageForm({ kind, value }: { kind: "women" | "men"; value: AdminWomenPage }) {

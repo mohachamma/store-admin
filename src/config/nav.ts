@@ -1,48 +1,100 @@
 import {
   Award,
   BadgePercent,
+  FileText,
   FolderTree,
+  Images,
+  Layers,
   LayoutGrid,
   Megaphone,
+  MessageCircle,
   Package,
-  Wallet,
-  Settings,
+  Palette,
+  ShieldCheck,
   Shirt,
+  Store,
   TicketPercent,
   Truck,
+  UserRound,
   Users,
-  Images,
-  FileText,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
-export type NavKey = "overview" | "orders" | "products" | "catalog" | "brands" | "offers" | "content" | "shipping" | "discounts" | "profit" | "ads" | "pages" | "customers" | "settings";
+export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "marketing" | "settings";
+
+export type NavKey =
+  | "overview"
+  | "orders" | "customers" | "discounts"
+  | "products" | "catalog" | "brands"
+  | "home" | "audiences" | "offers" | "pages"
+  | "ads" | "profit"
+  | "identity" | "store" | "shipping" | "whatsapp" | "team" | "account";
 
 export interface NavItem {
   key: NavKey;
   href: string;
   icon: LucideIcon;
-  /** Shown in the mobile bottom bar (others live under "More"). */
+  /** Shown in the mobile bottom bar (the rest live under "More"). */
   primary?: boolean;
-  /** Build phase that delivers the page (see CLAUDE.md). */
-  phase: number;
 }
 
-export const navItems: NavItem[] = [
-  { key: "overview", href: "/", icon: LayoutGrid, primary: true, phase: 2 },
-  { key: "orders", href: "/orders", icon: Package, primary: true, phase: 2 },
-  { key: "products", href: "/products", icon: Shirt, primary: true, phase: 3 },
-  { key: "catalog", href: "/catalog", icon: FolderTree, phase: 4 },
-  { key: "brands", href: "/brands", icon: Award, phase: 4 },
-  { key: "offers", href: "/offers", icon: BadgePercent, phase: 4 },
-  { key: "content", href: "/content", icon: Images, phase: 4 },
-  { key: "shipping", href: "/shipping", icon: Truck, phase: 4 },
-  { key: "discounts", href: "/discounts", icon: TicketPercent, phase: 4 },
-  { key: "ads", href: "/ads", icon: Megaphone, phase: 7 },
-  { key: "profit", href: "/profit", icon: Wallet, phase: 7 },
-  { key: "pages", href: "/pages", icon: FileText, phase: 7 },
-  { key: "customers", href: "/customers", icon: Users, phase: 6 },
-  { key: "settings", href: "/settings", icon: Settings, phase: 6 },
+export interface NavGroup {
+  key: GroupKey;
+  items: NavItem[];
+}
+
+/** The dashboard's structure: six groups, each with its own screens. Add a screen to a group; never to the top level. */
+export const navGroups: NavGroup[] = [
+  { key: "overview", items: [{ key: "overview", href: "/", icon: LayoutGrid, primary: true }] },
+  {
+    key: "sales",
+    items: [
+      { key: "orders", href: "/orders", icon: Package, primary: true },
+      { key: "customers", href: "/customers", icon: Users },
+      { key: "discounts", href: "/discounts", icon: TicketPercent },
+    ],
+  },
+  {
+    key: "catalog",
+    items: [
+      { key: "products", href: "/products", icon: Shirt, primary: true },
+      { key: "catalog", href: "/catalog", icon: FolderTree },
+      { key: "brands", href: "/brands", icon: Award },
+    ],
+  },
+  {
+    key: "storefront",
+    items: [
+      { key: "home", href: "/storefront/home", icon: Images },
+      { key: "audiences", href: "/storefront/audiences", icon: Layers },
+      { key: "offers", href: "/storefront/offers", icon: BadgePercent },
+      { key: "pages", href: "/storefront/pages", icon: FileText },
+    ],
+  },
+  {
+    key: "marketing",
+    items: [
+      { key: "ads", href: "/ads", icon: Megaphone },
+      { key: "profit", href: "/profit", icon: Wallet },
+    ],
+  },
+  {
+    key: "settings",
+    items: [
+      { key: "identity", href: "/settings/identity", icon: Palette },
+      { key: "store", href: "/settings/store", icon: Store },
+      { key: "shipping", href: "/settings/shipping", icon: Truck },
+      { key: "whatsapp", href: "/settings/whatsapp", icon: MessageCircle },
+      { key: "team", href: "/settings/team", icon: ShieldCheck },
+      { key: "account", href: "/settings/account", icon: UserRound },
+    ],
+  },
 ];
 
-export const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+export const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
+
+export const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+/** The group a path belongs to (for the "More" sheet and the page header). */
+export const groupOf = (pathname: string): GroupKey | null => navGroups.find((g) => g.items.some((i) => isActive(pathname, i.href)))?.key ?? null;

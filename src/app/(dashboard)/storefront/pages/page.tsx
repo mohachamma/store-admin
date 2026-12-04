@@ -3,13 +3,10 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FormSheet } from "@/components/form/FormSheet";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { savePageAction } from "./actions";
 import { PageForm } from "./PageForm";
-import { StoreInfoForm } from "./StoreInfoForm";
-import { WhatsappMessagesForm } from "./WhatsappMessagesForm";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("pagesAdmin"))("title") };
@@ -17,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PagesAdminPage() {
   const token = await requireSession();
-  const [t, locale, pages, info, waMessages] = await Promise.all([getTranslations("pagesAdmin"), getLocale() as Promise<"ar" | "fr">, api.listPages(token), api.getStoreInfo(token), api.getWhatsappMessages(token)]);
+  const [t, locale, pages] = await Promise.all([getTranslations("pagesAdmin"), getLocale() as Promise<"ar" | "fr">, api.listPages(token)]);
   return (
     <div className="space-y-8">
       <div>
@@ -51,30 +48,6 @@ export default async function PagesAdminPage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-xl font-medium">{t("contactTitle")}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("contactHint")}</p>
-        </div>
-        <Card className="max-w-2xl">
-          <CardContent>
-            <StoreInfoForm value={info} />
-          </CardContent>
-        </Card>
-      </section>
-
-      <section id="whatsapp" className="scroll-mt-24 space-y-4">
-        <div>
-          <h2 className="font-display text-xl font-medium">{t("wa.title")}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("wa.hint")}</p>
-        </div>
-        <Card className="max-w-2xl">
-          <CardContent>
-            <WhatsappMessagesForm value={waMessages} />
-          </CardContent>
-        </Card>
       </section>
     </div>
   );

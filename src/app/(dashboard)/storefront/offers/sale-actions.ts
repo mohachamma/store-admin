@@ -17,6 +17,6 @@ export async function saveSalePageAction(_prev: FormState, form: FormData): Prom
   } catch {
     return { error: t("saveFailed") };
   }
-  revalidatePath("/offers");
+  revalidatePath("/storefront/offers");
   return { ok: true, at: Date.now() };
 }

@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Old addresses (bookmarks, links) go to the new structure.
+  async redirects() {
+    return [
+      { source: "/content", destination: "/storefront/home", permanent: false },
+      { source: "/offers", destination: "/storefront/offers", permanent: false },
+      { source: "/pages", destination: "/storefront/pages", permanent: false },
+      { source: "/shipping", destination: "/settings/shipping", permanent: false },
+    ];
+  },
   // The dashboard must never appear in search engines.
   async headers() {
     return [

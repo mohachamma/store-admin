@@ -49,11 +49,26 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <h1 className="font-display text-2xl tracking-[0.06em]" dir="ltr">#{o.orderNumber}</h1>
           <p className="mt-1 text-xs text-muted-foreground">{when} · {o.wilaya} · {t(o.deliveryType)}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={statusVariant[o.status]}>{ts(o.status)}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
           <PrintButton label={t("print")} />
         </div>
       </div>
+
+      {/* Three separate statuses: the order itself, the parcel, the payment. */}
+      <ul className="grid grid-cols-3 gap-2 print:hidden">
+        <li className="rounded-2xl border border-border/60 bg-card p-3">
+          <p className="text-[11px] text-muted-foreground">{t("statusOrder")}</p>
+          <Badge className="mt-1.5" variant={statusVariant[o.status]}>{ts(o.status)}</Badge>
+        </li>
+        <li className="rounded-2xl border border-border/60 bg-card p-3">
+          <p className="text-[11px] text-muted-foreground">{t("statusShipping")}</p>
+          <Badge className="mt-1.5" variant="secondary"><span dir="ltr">{o.deliveryStatus ?? "—"}</span></Badge>
+        </li>
+        <li className="rounded-2xl border border-border/60 bg-card p-3">
+          <p className="text-[11px] text-muted-foreground">{t("statusPayment")}</p>
+          <Badge className="mt-1.5" variant={o.paymentStatus === "paid" ? "success" : o.paymentStatus === "failed" ? "danger" : "warning"}>{t(o.paymentStatus)}</Badge>
+        </li>
+      </ul>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <div className="space-y-4">
