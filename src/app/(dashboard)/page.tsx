@@ -10,6 +10,7 @@ import { api, type OrderStatus } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { colorName } from "@/lib/color-name";
 import { formatDZD } from "@/lib/format";
+import { rangeOf, ymd, type Period } from "@/lib/periods";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,10 +27,22 @@ const statusColor: Record<OrderStatus, string> = {
   returned: "bg-red-400",
 };
 
-export default async function OverviewPage() {
+const PROFIT_PERIODS = ["month", "7d", "30d"] as const;
+
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, ts, tcolors, data] = await Promise.all([getTranslations("overview"), getTranslations("status"), getTranslations("colors"), api.getOverview(token, locale)]);
+  const sp = await searchParams;
+  const period: Period = PROFIT_PERIODS.includes(sp.period as (typeof PROFIT_PERIODS)[number]) ? (sp.period as Period) : "month";
+  const range = rangeOf(period, ymd(new Date()));
+  const [t, ts, tcolors, data, profit] = await Promise.all([
+    getTranslations("overview"),
+    getTranslations("status"),
+    getTranslations("colors"),
+    api.getOverview(token, locale),
+    // The profit card is a bonus: if the report fails the rest of the overview still shows.
+    api.getProfit(token, range, locale).catch(() => null),
+  ]);
   const totalOrders = statusOrder.reduce((n, s) => n + data.ordersByStatus[s], 0);
   const money = (n: number) => formatDZD(n, locale);
 
@@ -62,6 +75,32 @@ export default async function OverviewPage() {
           <MiniKpi label={t("month")} value={money(data.revenue.month)} />
         </div>
       </div>
+
+      {/* Estimated net profit for the chosen period; the full calculation lives in Finance. */}
+      {profit ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("profitTitle")}</CardTitle>
+            <Link href={`/profit?period=${period}`} className="text-xs text-muted-foreground hover:text-foreground">
+              {t("profitDetails")}
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {PROFIT_PERIODS.map((p) => (
+                <Link key={p} href={p === "month" ? "/" : `/?period=${p}`} className={cn("rounded-full border px-4 py-1.5 text-xs font-semibold transition", p === period ? "border-ink bg-ink text-paper" : "border-border hover:border-foreground")}>
+                  {t(`period_${p}`)}
+                </Link>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <MiniKpi label={t("profitNet")} value={money(profit.netProfit)} />
+              <MiniKpi label={t("profitSales")} value={money(profit.delivered.sales)} />
+            </div>
+            <p className="text-[11px] text-muted-foreground">{t("profitHint")}</p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Orders by status */}
       <Card>
