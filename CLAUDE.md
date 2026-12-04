@@ -86,6 +86,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Dashboard reorganization, phase 1** (2026-12-04): six groups — Overview; Sales (orders, customers, discounts); Catalog (products, categories & collections, brands); Storefront (`/storefront/{home,audiences,offers,pages}` with tabs); Marketing & finance (`/ads`, `/profit`); Settings (`/settings` = index of cards → `identity`, `store`, `shipping`, `whatsapp`, `team`, `account`). Grouped, foldable desktop sidebar; grouped "More" sheet on phones (`src/config/nav.ts` drives both). Old addresses `/content`, `/offers`, `/pages`, `/shipping` redirect. Orders show three separate badges (order / shipping / payment). Nothing removed, no API change.
 
+- [x] **Dashboard reorganization, phase 2** (2026-12-04): the overview gains an "estimated net profit" card (this month / last 7 / last 30 days, from `GET /admin/profit`, links to Finance); it is hidden if the report fails. No API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

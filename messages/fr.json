@@ -65,7 +65,15 @@
     "size": "Taille {size}",
     "viewAll": "Tout voir",
     "pendingHint": "{count} à confirmer",
-    "unavailable": "Les statistiques (revenus, meilleures ventes, stock faible) apparaîtront ici quand l'API aura le module des commandes (phase 5)."
+    "unavailable": "Les statistiques (revenus, meilleures ventes, stock faible) apparaîtront ici quand l'API aura le module des commandes (phase 5).",
+    "profitTitle": "Bénéfice net estimé",
+    "profitDetails": "Détails dans Finances",
+    "period_month": "Ce mois",
+    "period_7d": "7 derniers jours",
+    "period_30d": "30 derniers jours",
+    "profitNet": "Bénéfice net",
+    "profitSales": "Ventes des commandes livrées",
+    "profitHint": "Estimation à partir des commandes livrées, après coûts, livraison, publicité et dépenses."
   },
   "status": {
     "pending": "En attente",
