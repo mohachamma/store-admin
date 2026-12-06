@@ -1,10 +1,11 @@
-import { ArrowUpRight, PackagePlus, TrendingUp } from "lucide-react";
+import { ArrowUpRight, ChevronDown, PackagePlus, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Sparkbars } from "@/components/overview/Sparkbars";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LazySection } from "@/components/ui/lazy-section";
 import type { Locale } from "@/i18n/config";
 import { api, type OrderStatus } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
@@ -29,22 +30,23 @@ const statusColor: Record<OrderStatus, string> = {
 
 const PROFIT_PERIODS = ["month", "7d", "30d"] as const;
 
-export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string; open?: string; product?: string }> }) {
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const sp = await searchParams;
   const period: Period = PROFIT_PERIODS.includes(sp.period as (typeof PROFIT_PERIODS)[number]) ? (sp.period as Period) : "month";
   const range = rangeOf(period, ymd(new Date()));
-  const [t, ts, tcolors, data, profit] = await Promise.all([
+  const [t, ts, data, profit] = await Promise.all([
     getTranslations("overview"),
     getTranslations("status"),
-    getTranslations("colors"),
-    api.getOverview(token, locale),
+    // Best sellers and low stock are loaded only when their section is opened (below).
+    api.getOverview(token, locale, ""),
     // The profit card is a bonus: if the report fails the rest of the overview still shows.
     api.getProfit(token, range, locale).catch(() => null),
   ]);
   const totalOrders = statusOrder.reduce((n, s) => n + data.ordersByStatus[s], 0);
   const money = (n: number) => formatDZD(n, locale);
+  const base = period === "month" ? "/" : `/?period=${period}`;
 
   return (
     <div className="space-y-6">
@@ -132,51 +134,99 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("topProducts")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-y divide-border">
-              {data.topProducts.map((p, i) => (
-                <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="w-4 text-center text-xs font-semibold text-muted-foreground">{i + 1}</span>
-                  <Thumb src={p.image} />
-                  <div className="min-w-0 flex-1">
-                    <p className="label truncate">{p.name}</p>
-                    <p className="text-xs text-muted-foreground">{t("sold", { count: p.unitsSold })}</p>
-                  </div>
-                  <p className="text-sm font-semibold">{money(p.revenue)}</p>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("lowStock")}</CardTitle>
-            <Link href="/products" className="text-xs text-muted-foreground hover:text-foreground">
-              {t("viewAll")}
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-y divide-border">
-              {data.lowStock.map((v) => (
-                <li key={v.variantId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                  <Thumb src={v.image} />
-                  <div className="min-w-0 flex-1">
-                    <p className="label truncate">{v.productName}</p>
-                    <p className="text-xs text-muted-foreground">{t("size", { size: v.size })}{v.color ? ` · ${colorName(tcolors, v.color)}` : ""}</p>
-                  </div>
-                  <Badge variant={v.stock === 0 ? "danger" : "warning"}>{v.stock === 0 ? t("outOfStock") : t("left", { count: v.stock })}</Badge>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+      {/* Closed by default: nothing is read from the server until the owner opens a section. */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <LazySection id="top" basePath={base} open={sp.open} title={t("topProducts")} hint={t("topHint")}>
+          <TopProducts token={token} locale={locale} />
+        </LazySection>
+        <LazySection id="stock" basePath={base} open={sp.open} title={t("lowStock")} hint={t("lowStockHint")}>
+          <LowStock token={token} locale={locale} base={base} selected={sp.product} />
+        </LazySection>
       </div>
+    </div>
+  );
+}
+
+async function TopProducts({ token, locale }: { token: string; locale: Locale }) {
+  const [t, top] = await Promise.all([getTranslations("overview"), api.getTopProducts(token, locale)]);
+  if (top.length === 0) return <p className="text-sm text-muted-foreground">{t("noSales")}</p>;
+  return (
+    <ul className="divide-y divide-border">
+      {top.map((p, i) => (
+        <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+          <span className="w-4 text-center text-xs font-semibold text-muted-foreground">{i + 1}</span>
+          <Thumb src={p.image} />
+          <div className="min-w-0 flex-1">
+            <p className="label truncate">{p.name}</p>
+            <p className="text-xs text-muted-foreground">{t("sold", { count: p.unitsSold })}</p>
+          </div>
+          <p className="text-sm font-semibold">{formatDZD(p.revenue, locale)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Product names only; tapping one shows what is left of it (and only then asks the server). */
+async function LowStock({ token, locale, base, selected }: { token: string; locale: Locale; base: string; selected?: string }) {
+  const [t, products] = await Promise.all([getTranslations("overview"), api.getLowStockProducts(token, locale)]);
+  if (products.length === 0) return <p className="text-sm text-muted-foreground">{t("stockOk")}</p>;
+  const join = base.includes("?") ? "&" : "?";
+  return (
+    <ul className="divide-y divide-border">
+      {products.map((p) => {
+        const isOpen = selected === p.productId;
+        return (
+          <li key={p.productId} className="py-2 first:pt-0 last:pb-0">
+            <Link
+              href={isOpen ? `${base}${join}open=stock` : `${base}${join}open=stock&product=${encodeURIComponent(p.productId)}`}
+              scroll={false}
+              aria-expanded={isOpen}
+              className="flex items-center gap-3 rounded-xl py-1 transition hover:bg-secondary/60"
+            >
+              <Thumb src={p.image} />
+              <div className="min-w-0 flex-1">
+                <p className="label truncate">{p.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {p.soldOutVariants > 0 ? t("soldOutCount", { count: p.soldOutVariants }) : t("lowCount", { count: p.lowVariants })}
+                </p>
+              </div>
+              <Badge variant={p.minStock === 0 ? "danger" : "warning"}>{p.minStock === 0 ? t("outOfStock") : t("left", { count: p.minStock })}</Badge>
+              <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition", isOpen && "rotate-180")} />
+            </Link>
+            {isOpen ? <StockLeftList token={token} productId={p.productId} /> : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+async function StockLeftList({ token, productId }: { token: string; productId: string }) {
+  const [t, tcolors, rows] = await Promise.all([getTranslations("overview"), getTranslations("colors"), api.getStockLeft(token, productId)]);
+  const byColor = new Map<string, typeof rows>();
+  for (const r of rows) byColor.set(r.color, [...(byColor.get(r.color) ?? []), r]);
+  return (
+    <div className="mt-2 space-y-2 rounded-2xl bg-secondary/60 p-3">
+      {[...byColor].map(([color, vs]) => (
+        <div key={color}>
+          {color ? <p className="mb-1.5 text-xs font-semibold">{colorName(tcolors, color)}</p> : null}
+          <ul className="flex flex-wrap gap-1.5">
+            {vs.map((v) => (
+              <li
+                key={v.variantId}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs tabular-nums",
+                  v.stock === 0 ? "border-red-400/50 text-red-400 line-through" : v.stock <= 3 ? "border-amber-400/60 text-amber-500" : "border-border",
+                )}
+                title={t("left", { count: v.stock })}
+              >
+                {v.size} · {v.stock}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

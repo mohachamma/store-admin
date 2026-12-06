@@ -92,6 +92,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Looks** (2026-12-04): Storefront → Home → "Looks" section (lazy): add / edit / reorder / hide / delete outfit photos, optional collection (also shown on its page), products picked in order (first opens when tapped, ≤12); `ProductPicker` takes `legend` / `hint` / `max` (API 0.26.0).
 
+- [x] **Overview on demand** (2026-12-06): "Best sellers" and "Low stock" on the overview are `LazySection`s (closed, nothing fetched until opened; `getOverview(token, locale, "")` skips both lists). Low stock lists product names only (one row each, sold-out / low count); tapping a product (`?open=stock&product=<id>`) fetches and shows its stock left per color and size (API 0.29.0). `LazySection` now accepts a `basePath` that already has a query string.
+
 - [x] **Delete an order** (2026-12-06): order page → "Delete order" card (any status, confirmation dialog with the order number); pending/confirmed orders give their stock back, the parcel at the delivery company is not cancelled (the hint says so); back to the list after deleting (API 0.27.0).
 
 ## Needs from API

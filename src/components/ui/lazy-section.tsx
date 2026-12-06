@@ -10,9 +10,10 @@ import { cn } from "@/lib/utils";
  */
 export function LazySection({ id, basePath, open, title, hint, children, className }: { id: string; basePath: string; open: string | undefined; title: string; hint?: string; children: React.ReactNode; className?: string }) {
   const isOpen = open === id;
+  const join = basePath.includes("?") ? "&" : "?";
   return (
     <section className={cn("rounded-[var(--radius-card)] border border-border/60 bg-card shadow-[var(--shadow-card)] backdrop-blur-xl", className)}>
-      <Link href={isOpen ? basePath : `${basePath}?open=${id}`} scroll={false} aria-expanded={isOpen} className="flex items-center gap-3 px-5 py-4">
+      <Link href={isOpen ? basePath : `${basePath}${join}open=${id}`} scroll={false} aria-expanded={isOpen} className="flex items-center gap-3 px-5 py-4">
         <span className="min-w-0 flex-1">
           <span className="block font-display text-lg font-medium">{title}</span>
           {hint && !isOpen ? <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span> : null}
