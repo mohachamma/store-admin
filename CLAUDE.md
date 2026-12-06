@@ -96,6 +96,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Delete an order** (2026-12-06): order page → "Delete order" card (any status, confirmation dialog with the order number); pending/confirmed orders give their stock back, the parcel at the delivery company is not cancelled (the hint says so); back to the list after deleting (API 0.27.0).
 
+- [x] **Shop sales** (2026-12-06) `/store-sales` (Sales group): search a product (nothing is loaded until the owner searches), pick color + size (stock left shown), quantity, price (default = variant price), time (Algeria time) and note → "Sold in the shop" (stock goes down at once); the day's list (time, product, color/size, qty × price, total; day picker, totals) with delete (stock back). Profit page shows "Shop sales" and their cost (API 0.30.0).
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

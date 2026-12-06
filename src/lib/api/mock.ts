@@ -1,4 +1,4 @@
-import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent } from "./types";
+import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -54,6 +54,7 @@ interface MockDb {
   profitSettings: ProfitSettings;
   whatsapp: WhatsappMessages;
   team: TeamMember[];
+  storeSales: (StoreSale & { variantId: string })[];
   customers: (AdminCustomerRow & { note: string; favorites: number; phone: string | null })[];
 }
 /** An order as the dashboard shows it, with the customer's contact details kept only while it is pending (like the real API). */
@@ -63,6 +64,9 @@ type MockOrder = AdminOrderRow & {
 };
 
 const g = globalThis as unknown as { __mockDb?: MockDb };
+/** YYYY-MM-DD in Algeria (UTC+1, no daylight saving). */
+const algeriaDay = (d: Date) => new Date(d.getTime() + 3600_000).toISOString().slice(0, 10);
+
 const db = (): MockDb =>
   (g.__mockDb ??= {
     brands: [
@@ -87,6 +91,7 @@ const db = (): MockDb =>
       },
     ],
     orders: sampleOrders(),
+    storeSales: [],
     ...sampleCatalog(),
     deliveryProvider: "manual",
     customCompanies: [],
@@ -250,6 +255,32 @@ export const mockApi: AdminApi = {
     const phone = o.contact?.phone;
     Object.assign(o, { status: "confirmed", deliveryCompany: auto ? db().deliveryProvider : input.company, trackingNumber: auto ? `YAL-MOCK-${o.orderNumber}` : input.trackingNumber, deliveryStatus: "created", confirmedAt: new Date().toISOString(), contact: null, customerName: null, customerPhone: null });
     return { ...detailOf(o), whatsappTrackingUrl: phone ? `https://wa.me/213${phone.slice(1)}?text=${encodeURIComponent(`تم تأكيد طلبك رقم #${o.orderNumber} ✅ رقم التتبع: ${o.trackingNumber}`)}` : null };
+  },
+  async listStoreSales(_t, date) {
+    const day = date ?? algeriaDay(new Date());
+    const items = db().storeSales.filter((x) => algeriaDay(new Date(x.soldAt)) === day).sort((a, b) => b.soldAt.localeCompare(a.soldAt));
+    return { date: day, items, totals: { entries: items.length, units: items.reduce((n, x) => n + x.quantity, 0), amount: items.reduce((n, x) => n + x.total, 0) } };
+  },
+  async addStoreSale(_t, input, locale) {
+    const lang = (locale === "fr" ? "fr" : "ar") as "ar" | "fr";
+    const p = db().products.find((x) => x.variants.some((v) => v.id === input.variantId));
+    const v = p?.variants.find((x) => x.id === input.variantId);
+    if (!p || !v) throw fail(404, "Variant not found");
+    const quantity = input.quantity ?? 1;
+    if (v.stock < quantity) throw Object.assign(new Error("out_of_stock"), { status: 409 });
+    v.stock -= quantity;
+    const unitPrice = input.unitPrice ?? v.price;
+    const sale = { id: newId("ss"), variantId: v.id, soldAt: input.soldAt ? new Date(input.soldAt).toISOString() : new Date().toISOString(), productId: p.id, productName: p.name[lang] || p.name.ar, image: p.images[0]?.url ?? null, color: v.color, size: v.size, quantity, unitPrice, total: unitPrice * quantity, note: input.note ?? null };
+    db().storeSales.push(sale);
+    return { id: sale.id, soldAt: sale.soldAt, productId: sale.productId, productName: sale.productName, image: sale.image, color: sale.color, size: sale.size, quantity, unitPrice, total: sale.total, note: sale.note };
+  },
+  async deleteStoreSale(_t, id) {
+    const s = db().storeSales.find((x) => x.id === id);
+    if (!s) throw fail(404, "Sale not found");
+    db().storeSales = db().storeSales.filter((x) => x.id !== id);
+    const v = db().products.flatMap((p) => p.variants).find((x) => x.id === s.variantId);
+    if (v) v.stock += s.quantity;
+    return { ok: true as const, stockRestored: Boolean(v) };
   },
   async deleteOrder(_t, id) {
     const o = orderById(id);
@@ -494,6 +525,7 @@ export const mockApi: AdminApi = {
       from, to,
       delivered: { orders: deliveredOrders, sales, shippingCollected: shipping, productCost, deliveryCost, cardFees: 0 },
       returned: { orders: returnedOrders, deliveryLoss, returnFees, lostGoods: 0 },
+      inStore: { entries: 0, units: 0, sales: 0, productCost: 0, itemsWithoutCost: 0 },
       expenses: { total, byCategory: [...byCat].map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount) },
       netProfit: sales + shipping - productCost - deliveryCost - deliveryLoss - returnFees - total,
       returnRatePercent: Math.round((returnedOrders / (deliveredOrders + returnedOrders)) * 100),

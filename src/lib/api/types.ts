@@ -18,6 +18,9 @@ export type SalePageSettings = S["SalePageSettings"];
 export type LoginResult = S["LoginResult"];
 
 export type Overview = S["AdminOverview"];
+export type StoreSale = S["StoreSale"];
+export type StoreSaleDay = S["StoreSaleDay"];
+export type StoreSaleInput = S["StoreSaleInput"];
 export type TopProduct = S["AdminTopProduct"];
 export type LowStockProduct = S["AdminLowStockProduct"];
 export type StockLeft = S["AdminStockLeft"];
@@ -139,6 +142,13 @@ export interface AdminApi {
   confirmOrder(token: string, id: string, input: { company: string; trackingNumber?: string }, locale: string): Promise<AdminOrderDetail>;
   setOrderStatus(token: string, id: string, status: "shipped" | "delivered" | "returned" | "cancelled", locale: string): Promise<AdminOrderDetail>;
   deleteOrder(token: string, id: string): Promise<{ ok: true; stockRestored: boolean }>;
+
+  /** Sales made in the physical shop for one day (YYYY-MM-DD, default today in Algeria). */
+  listStoreSales(token: string, date: string | undefined, locale: string): Promise<StoreSaleDay>;
+  /** Records a shop sale and takes the pieces out of stock (409 when not enough). */
+  addStoreSale(token: string, input: StoreSaleInput, locale: string): Promise<StoreSale>;
+  /** Removes a shop sale; the pieces go back to stock. */
+  deleteStoreSale(token: string, id: string): Promise<{ ok: true; stockRestored: boolean }>;
   listProducts(token: string, filters: ProductFilters, locale: string): Promise<AdminProductList>;
   getProduct(token: string, id: string): Promise<AdminProduct>;
   /** id = null creates; otherwise edits (images and variants are synchronised with the given lists). */

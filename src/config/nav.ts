@@ -11,6 +11,7 @@ import {
   Package,
   Palette,
   ShieldCheck,
+  ShoppingBag,
   Shirt,
   Store,
   TicketPercent,
@@ -25,7 +26,7 @@ export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "market
 
 export type NavKey =
   | "overview"
-  | "orders" | "customers" | "discounts"
+  | "orders" | "storeSales" | "customers" | "discounts"
   | "products" | "catalog" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "ads" | "profit"
@@ -51,6 +52,7 @@ export const navGroups: NavGroup[] = [
     key: "sales",
     items: [
       { key: "orders", href: "/orders", icon: Package, primary: true },
+      { key: "storeSales", href: "/store-sales", icon: ShoppingBag },
       { key: "customers", href: "/customers", icon: Users },
       { key: "discounts", href: "/discounts", icon: TicketPercent },
     ],

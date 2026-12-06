@@ -1,0 +1,159 @@
+import { ChevronLeft, ChevronRight, Search, Trash2 } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ConfirmSubmit } from "@/components/form/ConfirmSubmit";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import type { Locale } from "@/i18n/config";
+import { api } from "@/lib/api";
+import { requireSession } from "@/lib/auth";
+import { colorName } from "@/lib/color-name";
+import { formatDZD } from "@/lib/format";
+import { ymd } from "@/lib/periods";
+import { deleteStoreSaleAction } from "./actions";
+import { DayPicker } from "./DayPicker";
+import { SaleForm } from "./SaleForm";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("storeSales"))("title") };
+}
+
+const shiftDay = (d: string, n: number) => new Date(new Date(`${d}T12:00:00Z`).getTime() + n * 864e5).toISOString().slice(0, 10);
+
+export default async function StoreSalesPage({ searchParams }: { searchParams: Promise<{ date?: string; q?: string }> }) {
+  const token = await requireSession();
+  const locale = (await getLocale()) as Locale;
+  const sp = await searchParams;
+  const today = ymd(new Date());
+  const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) && sp.date <= today ? sp.date : today;
+  const q = (sp.q ?? "").trim().slice(0, 80);
+  const [t, tcolors, day, found] = await Promise.all([
+    getTranslations("storeSales"),
+    getTranslations("colors"),
+    api.listStoreSales(token, date, locale),
+    // Products are searched only when the owner types something: nothing else is read.
+    q ? api.listVariants(token, { q, limit: 60 }, locale) : Promise.resolve(null),
+  ]);
+  const money = (n: number) => formatDZD(n, locale);
+  const nowTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Algiers", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  const timeOf = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Algiers", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+  const dayHref = (d: string, extra = q ? `&q=${encodeURIComponent(q)}` : "") => `/store-sales?date=${d}${extra}`;
+  const dayLabel = new Intl.DateTimeFormat(locale === "fr" ? "fr-DZ" : "ar-DZ", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+
+  // Group the found variants by product.
+  const products = new Map<string, { name: string; image: string | null; variants: { variantId: string; color: string; size: string; stock: number; price: number }[] }>();
+  for (const v of found?.items ?? []) {
+    const p = products.get(v.productId) ?? { name: v.productName, image: v.image, variants: [] };
+    p.variants.push({ variantId: v.variantId, color: v.color, size: v.size, stock: v.stock, price: v.price });
+    products.set(v.productId, p);
+  }
+  const colorLabels = Object.fromEntries([...new Set((found?.items ?? []).map((v) => v.color).filter(Boolean))].map((c) => [c, colorName(tcolors, c)]));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-medium">{t("title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("record")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form method="get" className="flex gap-2">
+            {date !== today ? <input type="hidden" name="date" value={date} /> : null}
+            <Input name="q" defaultValue={q} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
+            <button type="submit" className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-paper" aria-label={t("search")}>
+              <Search className="size-4" />
+            </button>
+          </form>
+          {date !== today ? <p className="text-xs text-amber-500">{t("pastDayHint", { day: dayLabel })}</p> : null}
+          {found && products.size === 0 ? <p className="text-sm text-muted-foreground">{t("noResults")}</p> : null}
+          {[...products].map(([id, p]) => (
+            <div key={id} className="space-y-3 rounded-2xl border border-border/60 p-3">
+              <div className="flex items-center gap-3">
+                <Thumb src={p.image} />
+                <p className="label min-w-0 flex-1 truncate">{p.name}</p>
+              </div>
+              <SaleForm variants={p.variants} date={date} defaultTime={date === today ? nowTime : "12:00"} colorLabels={colorLabels} />
+            </div>
+          ))}
+          {!q ? <p className="text-xs text-muted-foreground">{t("searchHint")}</p> : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("daySales")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Link href={dayHref(shiftDay(date, -1))} className="grid size-9 place-items-center rounded-full border border-border" aria-label={t("prevDay")}>
+              <ChevronRight className="size-4 ltr:rotate-180" />
+            </Link>
+            <DayPicker date={date} max={today} q={q} label={t("day")} />
+            {date < today ? (
+              <Link href={dayHref(shiftDay(date, 1))} className="grid size-9 place-items-center rounded-full border border-border" aria-label={t("nextDay")}>
+                <ChevronLeft className="size-4 ltr:rotate-180" />
+              </Link>
+            ) : null}
+          </div>
+          <p className="text-sm font-medium">{date === today ? t("today") : dayLabel}</p>
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label={t("totalAmount")} value={money(day.totals.amount)} />
+            <Stat label={t("totalUnits")} value={String(day.totals.units)} />
+            <Stat label={t("totalEntries")} value={String(day.totals.entries)} />
+          </div>
+          {day.items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {day.items.map((s) => (
+                <li key={s.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className="w-11 shrink-0 text-center text-xs font-semibold tabular-nums" dir="ltr">{timeOf(s.soldAt)}</span>
+                  <Thumb src={s.image} />
+                  <div className="min-w-0 flex-1">
+                    <p className="label truncate">{s.productName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {[s.color ? colorName(tcolors, s.color) : null, s.size || null].filter(Boolean).join(" · ")}
+                      {" · "}
+                      <span dir="ltr">{s.quantity} × {money(s.unitPrice)}</span>
+                    </p>
+                    {s.note ? <p className="truncate text-[11px] text-muted-foreground">{s.note}</p> : null}
+                  </div>
+                  <p className="text-sm font-semibold">{money(s.total)}</p>
+                  <form action={deleteStoreSaleAction.bind(null, s.id)}>
+                    <ConfirmSubmit message={t("confirmDelete")} aria-label={t("delete")} className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-red-400">
+                      <Trash2 className="size-4" />
+                    </ConfirmSubmit>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-[11px] text-muted-foreground">{t("profitHint")}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl bg-secondary/70 px-3 py-2.5">
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+function Thumb({ src }: { src: string | null }) {
+  return (
+    <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary p-1">
+      {/* eslint-disable-next-line @next/next/no-img-element -- small thumbnails */}
+      {src ? <img src={src} alt="" className="size-full object-contain" /> : null}
+    </span>
+  );
+}

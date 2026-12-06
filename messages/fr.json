@@ -34,7 +34,8 @@
     "team": "Équipe",
     "fold": "Réduire le menu",
     "unfold": "Ouvrir le menu",
-    "storefrontTabs": "Sections de la vitrine"
+    "storefrontTabs": "Sections de la vitrine",
+    "storeSales": "Ventes en boutique"
   },
   "login": {
     "title": "Connexion",
@@ -722,7 +723,10 @@
     "noProducts": "Aucune vente livrée sur cette période.",
     "productLine": "Vendus {sold} · retournés {returned} · ventes {sales} · coût {cost} · livraison {delivery} · perte retour {loss}",
     "campaign": "Nom de la campagne (publicité)",
-    "campaignHint": "Le même nom que dans le lien de la publicité, pour comparer la dépense aux ventes dans la page « Publicités »."
+    "campaignHint": "Le même nom que dans le lien de la publicité, pour comparer la dépense aux ventes dans la page « Publicités ».",
+    "lineStoreSales": "Ventes en boutique",
+    "lineStoreCost": "Coût des articles vendus en boutique",
+    "storeEntries": "{n} vente(s) en boutique"
   },
   "ads": {
     "title": "Publicités",
@@ -926,5 +930,44 @@
     "imageRequired": "Choisissez une photo.",
     "arabicNeeded": "Écrivez d'abord la description en arabe.",
     "pickLegend": "Produits du look"
+  },
+  "storeSales": {
+    "title": "Ventes en boutique",
+    "subtitle": "Enregistrez ce qui est vendu en boutique, hors site : le stock baisse et la vente compte dans le bénéfice.",
+    "record": "Enregistrer une vente",
+    "searchPlaceholder": "Nom du produit ou taille… ex. vest",
+    "search": "Rechercher",
+    "searchHint": "Cherchez le produit, choisissez couleur, taille et quantité puis « Vendu en boutique ».",
+    "noResults": "Aucun produit trouvé.",
+    "pastDayHint": "La vente sera enregistrée le {day}.",
+    "variant": "Couleur et taille",
+    "left": "reste {count}",
+    "soldOut": "épuisé",
+    "quantity": "Quantité",
+    "unitPrice": "Prix unitaire (DA)",
+    "time": "Heure",
+    "notePlaceholder": "Note (facultatif)",
+    "submit": "Vendu en boutique",
+    "recorded": "Enregistré ✓ — une autre vente",
+    "daySales": "Ventes du jour",
+    "today": "Aujourd'hui",
+    "day": "Jour affiché",
+    "prevDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "totalAmount": "Montant",
+    "totalUnits": "Pièces",
+    "totalEntries": "Ventes",
+    "empty": "Aucune vente ce jour-là.",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer cette vente ? Les pièces reviennent en stock.",
+    "profitHint": "Les ventes en boutique sont comptées dans « Finances et bénéfice net ».",
+    "errors": {
+      "pick": "Choisissez la couleur et la taille.",
+      "quantity": "Quantité invalide.",
+      "price": "Prix invalide.",
+      "stock": "Quantité supérieure au stock restant.",
+      "future": "L'heure est dans le futur.",
+      "generic": "Échec de l'enregistrement, réessayez."
+    }
   }
 }
