@@ -937,7 +937,6 @@
     "record": "Enregistrer une vente",
     "searchPlaceholder": "Nom du produit ou taille… ex. vest",
     "search": "Rechercher",
-    "searchHint": "Cherchez le produit, choisissez couleur, taille et quantité puis « Vendu en boutique ».",
     "noResults": "Aucun produit trouvé.",
     "pastDayHint": "La vente sera enregistrée le {day}.",
     "variant": "Couleur et taille",
@@ -968,6 +967,11 @@
       "stock": "Quantité supérieure au stock restant.",
       "future": "L'heure est dans le futur.",
       "generic": "Échec de l'enregistrement, réessayez."
-    }
+    },
+    "pickHint": "Touchez un produit pour le choisir, ou cherchez par nom.",
+    "backToList": "Retour à la liste des produits",
+    "noProducts": "Aucun produit pour l'instant.",
+    "prevPage": "Précédent",
+    "nextPage": "Plus"
   }
 }

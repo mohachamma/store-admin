@@ -21,20 +21,33 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const shiftDay = (d: string, n: number) => new Date(new Date(`${d}T12:00:00Z`).getTime() + n * 864e5).toISOString().slice(0, 10);
 
-export default async function StoreSalesPage({ searchParams }: { searchParams: Promise<{ date?: string; q?: string }> }) {
+export default async function StoreSalesPage({ searchParams }: { searchParams: Promise<{ date?: string; q?: string; product?: string; page?: string }> }) {
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const sp = await searchParams;
   const today = ymd(new Date());
   const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) && sp.date <= today ? sp.date : today;
   const q = (sp.q ?? "").trim().slice(0, 80);
-  const [t, tcolors, day, found] = await Promise.all([
+  const picked = sp.product && /^[\w-]{1,64}$/.test(sp.product) ? sp.product : null;
+  const page = Math.max(0, Math.min(50, Number(sp.page) || 0));
+  const PAGE = 24;
+  const [t, tcolors, day, found, grid, chosen] = await Promise.all([
     getTranslations("storeSales"),
     getTranslations("colors"),
     api.listStoreSales(token, date, locale),
     // Products are searched only when the owner types something: nothing else is read.
     q ? api.listVariants(token, { q, limit: 60 }, locale) : Promise.resolve(null),
+    // Without a search: one page of products to tap (photo + name), lightweight.
+    !q && !picked ? api.listProducts(token, { limit: PAGE, offset: page * PAGE }, locale) : Promise.resolve(null),
+    picked ? api.getProduct(token, picked).catch(() => null) : Promise.resolve(null),
   ]);
+  const keep = (extra: Record<string, string | number | undefined>) => {
+    const u = new URLSearchParams();
+    if (date !== today) u.set("date", date);
+    for (const [k, v] of Object.entries(extra)) if (v !== undefined && v !== "") u.set(k, String(v));
+    const qs = u.toString();
+    return `/store-sales${qs ? `?${qs}` : ""}`;
+  };
   const money = (n: number) => formatDZD(n, locale);
   const nowTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Algiers", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
   const timeOf = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Algiers", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
@@ -48,7 +61,15 @@ export default async function StoreSalesPage({ searchParams }: { searchParams: P
     p.variants.push({ variantId: v.variantId, color: v.color, size: v.size, stock: v.stock, price: v.price });
     products.set(v.productId, p);
   }
-  const colorLabels = Object.fromEntries([...new Set((found?.items ?? []).map((v) => v.color).filter(Boolean))].map((c) => [c, colorName(tcolors, c)]));
+  if (chosen) {
+    products.set(chosen.id, {
+      name: (chosen.name as Record<string, string | undefined>)[locale] || chosen.name.ar || chosen.slug,
+      image: chosen.images[0]?.url ?? null,
+      variants: chosen.variants.map((v) => ({ variantId: v.id, color: v.color, size: v.size, stock: v.stock, price: v.price })),
+    });
+  }
+  const allColors = [...(found?.items ?? []).map((v) => v.color), ...(chosen?.variants ?? []).map((v) => v.color)];
+  const colorLabels = Object.fromEntries([...new Set(allColors.filter(Boolean))].map((c) => [c, colorName(tcolors, c)]));
 
   return (
     <div className="space-y-6">
@@ -64,7 +85,7 @@ export default async function StoreSalesPage({ searchParams }: { searchParams: P
         <CardContent className="space-y-4">
           <form method="get" className="flex gap-2">
             {date !== today ? <input type="hidden" name="date" value={date} /> : null}
-            <Input name="q" defaultValue={q} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
+            <Input name="q" type="search" defaultValue={q} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             <button type="submit" className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-paper" aria-label={t("search")}>
               <Search className="size-4" />
             </button>
@@ -80,7 +101,39 @@ export default async function StoreSalesPage({ searchParams }: { searchParams: P
               <SaleForm variants={p.variants} date={date} defaultTime={date === today ? nowTime : "12:00"} colorLabels={colorLabels} />
             </div>
           ))}
-          {!q ? <p className="text-xs text-muted-foreground">{t("searchHint")}</p> : null}
+          {chosen || q ? (
+            <Link href={keep({})} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+              <ChevronRight className="size-3.5 ltr:rotate-180" /> {t("backToList")}
+            </Link>
+          ) : null}
+          {grid ? (
+            <>
+              <p className="text-xs text-muted-foreground">{t("pickHint")}</p>
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+                {grid.items.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={keep({ product: p.id })}
+                      className={`block rounded-2xl border border-border/60 p-1.5 transition hover:border-foreground/40 active:scale-[0.97] ${p.totalStock === 0 ? "opacity-45" : ""}`}
+                    >
+                      <span className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-secondary">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- small thumbnails */}
+                        {p.image ? <img src={p.image} alt="" className="size-full object-contain p-1" /> : null}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-[11px] font-medium leading-tight">{p.name}</span>
+                      <span className="block text-[10px] text-muted-foreground">{p.totalStock === 0 ? t("soldOut") : t("left", { count: p.totalStock })}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {grid.items.length === 0 ? <p className="text-sm text-muted-foreground">{t("noProducts")}</p> : null}
+              <div className="flex justify-between text-xs">
+                {page > 0 ? <Link href={keep({ page: page - 1 || undefined })} className="rounded-full border border-border px-4 py-1.5">{t("prevPage")}</Link> : <span />}
+                {(page + 1) * PAGE < grid.total ? <Link href={keep({ page: page + 1 })} className="rounded-full border border-border px-4 py-1.5">{t("nextPage")}</Link> : null}
+              </div>
+            </>
+          ) : null}
+          {picked && !chosen ? <p className="text-sm text-muted-foreground">{t("noResults")}</p> : null}
         </CardContent>
       </Card>
 
