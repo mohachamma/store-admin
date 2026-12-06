@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { COLOR_PRESETS, ColorSwatchPicker, presetByName } from "@/components/form/ColorSwatchPicker";
 import { colorName } from "@/lib/color-name";
+import { colorKeyFromAnyLanguage, normalizeColor } from "@/lib/color-lookup";
 import { I18nFields, readI18n, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +24,8 @@ interface Row {
   color: string;
   /** Exact swatch color "#rrggbb" ("" = not chosen). */
   colorHex: string;
+  /** What the owner is typing in the color field (shown as typed until he leaves the field). */
+  colorDraft?: string;
   sku: string;
   stock: string;
   price: string;
@@ -45,10 +48,8 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
   // Common colors are stored by their English key (the storefront shows them in each visitor's language);
   // here they are shown and typed in the dashboard's language.
   const showColor = (name: string) => colorName(tc, name);
-  const colorKeyOf = (typed: string) => {
-    const v = typed.trim().toLowerCase();
-    return COLOR_PRESETS.find((p) => p.key === v || tc(p.key).trim().toLowerCase() === v)?.key;
-  };
+  // A color typed in Arabic, French or English ("أحمر", "rouge", "red") is recognised and gets its dot.
+  const colorKeyOf = (typed: string) => colorKeyFromAnyLanguage(typed) ?? COLOR_PRESETS.find((p) => normalizeColor(tc(p.key)) === normalizeColor(typed))?.key;
   const router = useRouter();
   const [pending, start] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -265,8 +266,9 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                       />
                       <Input
                         className={cn(cell, "min-w-0 flex-1")}
-                        value={showColor(r.color)}
+                        value={r.colorDraft ?? showColor(r.color)}
                         maxLength={40}
+                        onBlur={() => setRow(r.key, { colorDraft: undefined })}
                         onChange={(e) => {
                           const typed = e.target.value;
                           const key = colorKeyOf(typed);
@@ -274,7 +276,7 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                           const known = key ? presetByName(key) : undefined;
                           // Typing a common color name moves the dot to it, unless the owner chose an exact shade of his own.
                           const autoDot = !r.colorHex || COLOR_PRESETS.some((p) => p.hex === r.colorHex.toLowerCase());
-                          setRow(r.key, { color: name, ...(known && autoDot ? { colorHex: known.hex } : {}) });
+                          setRow(r.key, { color: name, colorDraft: typed, ...(known && autoDot ? { colorHex: known.hex } : {}) });
                         }}
                       />
                     </div>
