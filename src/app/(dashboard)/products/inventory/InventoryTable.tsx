@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AdminVariantRow, BulkVariantUpdate } from "@/lib/api/types";
+import { colorName } from "@/lib/color-name";
 import { cn } from "@/lib/utils";
 import { bulkUpdateAction } from "../actions";
 
@@ -17,6 +18,7 @@ const cell = "h-9 w-full rounded-lg px-2 text-center";
 /** Editable variants: change prices, compare-at prices and stock, then save everything in one request. */
 export function InventoryTable({ rows }: { rows: AdminVariantRow[] }) {
   const t = useTranslations("inventory");
+  const tc = useTranslations("colors");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [edits, setEdits] = useState<Record<string, Edit>>({});
@@ -100,7 +102,7 @@ export function InventoryTable({ rows }: { rows: AdminVariantRow[] }) {
                 </span>
                 <div className="min-w-0">
                   <p className="label truncate">{r.productName}</p>
-                  <p className="text-xs text-muted-foreground" dir="ltr">{r.size}{r.color ? ` · ${r.color}` : ""}</p>
+                  <p className="text-xs text-muted-foreground" dir="auto">{r.size}{r.color ? ` · ${colorName(tc, r.color)}` : ""}</p>
                 </div>
               </div>
               <div className="col-span-2 grid grid-cols-4 gap-2 md:col-span-4">

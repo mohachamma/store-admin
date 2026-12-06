@@ -100,6 +100,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Color name follows the dot** (2026-12-06): in the product form, picking a common color on a variant renames it when its name is empty or is a common color ("black" → "red", that row only); a name the owner typed himself is kept and the new shade goes to every row of that color. Typing a common color name moves the dot unless an exact custom shade was chosen. No API change.
 
+- [x] **Color names in the dashboard language** (2026-12-06): common colors are still stored by their English key (`black`, `red`…, the storefront translates them per visitor), but the product form shows and accepts them in the dashboard language ("أسود" / "noir" typed → `black`, dot follows); photo-color select, inventory and order lines show translated names too (`colorName`). Names the owner types himself stay as typed. No API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`
