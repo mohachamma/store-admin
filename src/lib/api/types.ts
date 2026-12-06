@@ -128,6 +128,7 @@ export interface AdminApi {
   /** Stores the tracking number and erases the customer's personal data. */
   confirmOrder(token: string, id: string, input: { company: string; trackingNumber?: string }, locale: string): Promise<AdminOrderDetail>;
   setOrderStatus(token: string, id: string, status: "shipped" | "delivered" | "returned" | "cancelled", locale: string): Promise<AdminOrderDetail>;
+  deleteOrder(token: string, id: string): Promise<{ ok: true; stockRestored: boolean }>;
   listProducts(token: string, filters: ProductFilters, locale: string): Promise<AdminProductList>;
   getProduct(token: string, id: string): Promise<AdminProduct>;
   /** id = null creates; otherwise edits (images and variants are synchronised with the given lists). */

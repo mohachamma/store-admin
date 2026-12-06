@@ -57,6 +57,7 @@ export const realApi: AdminApi = {
   },
   getOrder: (token, id, locale) => call(`/admin/orders/${id}?locale=${locale}`, { token }),
   confirmOrder: (token, id, input, locale) => call(`/admin/orders/${id}/confirm?locale=${locale}`, { token, method: "POST", body: JSON.stringify(input) }),
+  deleteOrder: (token, id) => call(`/admin/orders/${id}`, { token, method: "DELETE" }),
   setOrderStatus: (token, id, status, locale) => call(`/admin/orders/${id}/status?locale=${locale}`, { token, method: "POST", body: JSON.stringify({ status }) }),
   getEvents: (token) => call("/admin/events", { token }),
   markEventsRead: async (token) => void (await call("/admin/events/read", { token, method: "POST" })),

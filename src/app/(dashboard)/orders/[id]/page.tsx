@@ -13,7 +13,7 @@ import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { refreshTrackingAction, setStatusAction } from "../actions";
+import { deleteOrderAction, refreshTrackingAction, setStatusAction } from "../actions";
 import { statusVariant } from "../page";
 import { ConfirmOrderForm } from "./ConfirmOrderForm";
 import { PrintButton } from "./PrintButton";
@@ -184,6 +184,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               </CardContent>
             </Card>
           ) : null}
+
+          {/* Delete for good: the owner's choice, for any status. */}
+          <Card className="border-destructive/30 print:hidden">
+            <CardHeader><CardTitle>{t("deleteTitle")}</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-xs text-muted-foreground">{t(canCancel ? "deleteHintStock" : "deleteHintNoStock")}{o.trackingNumber ? ` ${t("deleteHintParcel")}` : ""}</p>
+              <form action={deleteOrderAction.bind(null, o.id)}>
+                <ConfirmSubmit message={t("confirmDelete", { number: o.orderNumber })} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "border-destructive/50 text-destructive")}>{t("delete")}</ConfirmSubmit>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

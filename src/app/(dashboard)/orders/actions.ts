@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { FormState } from "@/components/form/FormSheet";
 import { api } from "@/lib/api";
@@ -51,4 +52,13 @@ export async function eventsAction() {
 }
 export async function readEventsAction() {
   await api.markEventsRead(await requireSession());
+}
+
+/** Delete an order for good (the owner's choice). Pending/confirmed orders give their stock back first (server side). */
+export async function deleteOrderAction(id: string) {
+  const token = await requireSession();
+  await api.deleteOrder(token, id);
+  revalidatePath("/orders");
+  revalidatePath("/");
+  redirect("/orders");
 }
