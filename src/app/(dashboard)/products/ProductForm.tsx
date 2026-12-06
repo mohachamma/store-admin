@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
-import { ColorSwatchPicker, presetByName } from "@/components/form/ColorSwatchPicker";
+import { COLOR_PRESETS, ColorSwatchPicker, presetByName } from "@/components/form/ColorSwatchPicker";
 import { I18nFields, readI18n, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -242,10 +242,15 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                       <ColorSwatchPicker
                         value={r.colorHex}
                         onChange={(hex, preset) =>
-                          // One color has one dot: apply it to every row with the same color name (and name the color when a preset is chosen).
                           setRows((rs) => {
-                            const name = r.color.trim() || preset || "";
-                            return rs.map((x) => (x.key === r.key || (name && x.color.trim().toLowerCase() === name.toLowerCase()) ? { ...x, color: x.key === r.key ? name : x.color, colorHex: hex } : x));
+                            const current = r.color.trim();
+                            // Picking a common color renames the row when its name is empty or is itself a common color
+                            // (e.g. "black" → "red"); that row becomes another color, so only it changes.
+                            if (preset && (!current || (presetByName(current) && presetByName(current)!.key !== preset))) {
+                              return rs.map((x) => (x.key === r.key ? { ...x, color: preset, colorHex: hex } : x));
+                            }
+                            // Same color, other shade (or a name the owner typed himself): one color has one dot, so every row with that name gets it.
+                            return rs.map((x) => (x.key === r.key || (current && x.color.trim().toLowerCase() === current.toLowerCase()) ? { ...x, colorHex: hex } : x));
                           })
                         }
                       />
@@ -256,7 +261,9 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                         onChange={(e) => {
                           const name = e.target.value;
                           const known = presetByName(name);
-                          setRow(r.key, { color: name, ...(known && !r.colorHex ? { colorHex: known.hex } : {}) });
+                          // Typing a common color name moves the dot to it, unless the owner chose an exact shade of his own.
+                          const autoDot = !r.colorHex || COLOR_PRESETS.some((p) => p.hex === r.colorHex.toLowerCase());
+                          setRow(r.key, { color: name, ...(known && autoDot ? { colorHex: known.hex } : {}) });
                         }}
                       />
                     </div>
