@@ -251,6 +251,11 @@ export const mockApi: AdminApi = {
     Object.assign(o, { status: "confirmed", deliveryCompany: auto ? db().deliveryProvider : input.company, trackingNumber: auto ? `YAL-MOCK-${o.orderNumber}` : input.trackingNumber, deliveryStatus: "created", confirmedAt: new Date().toISOString(), contact: null, customerName: null, customerPhone: null });
     return { ...detailOf(o), whatsappTrackingUrl: phone ? `https://wa.me/213${phone.slice(1)}?text=${encodeURIComponent(`تم تأكيد طلبك رقم #${o.orderNumber} ✅ رقم التتبع: ${o.trackingNumber}`)}` : null };
   },
+  async deleteOrder(_t, id) {
+    const o = orderById(id);
+    db().orders = db().orders.filter((x) => x.id !== id);
+    return { ok: true as const, stockRestored: o.status === "pending" || o.status === "confirmed" };
+  },
   async setOrderStatus(_t, id, status) {
     const o = orderById(id);
     const allowed: Record<string, OrderStatus[]> = { shipped: ["confirmed"], delivered: ["shipped"], returned: ["shipped", "delivered"], cancelled: ["pending", "confirmed"] };

@@ -261,7 +261,13 @@
     "noAd": "Sans publicité",
     "statusOrder": "Commande",
     "statusShipping": "Expédition",
-    "statusPayment": "Paiement"
+    "statusPayment": "Paiement",
+    "deleteTitle": "Supprimer la commande",
+    "delete": "Supprimer définitivement",
+    "deleteHintStock": "La commande est effacée de la base de données sans retour possible, et ses articles reviennent en stock.",
+    "deleteHintNoStock": "La commande est effacée de la base de données sans retour possible. Le stock ne change pas.",
+    "deleteHintParcel": "Le colis chez le transporteur n'est pas annulé : annulez-le dans son espace si besoin.",
+    "confirmDelete": "Supprimer définitivement la commande #{number} ? Action irréversible."
   },
   "notifications": {
     "title": "Notifications",
