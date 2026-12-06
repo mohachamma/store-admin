@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { COLOR_PRESETS, ColorSwatchPicker, presetByName } from "@/components/form/ColorSwatchPicker";
+import { colorName } from "@/lib/color-name";
+import { colorKeyFromAnyLanguage, normalizeColor } from "@/lib/color-lookup";
 import { I18nFields, readI18n, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +24,8 @@ interface Row {
   color: string;
   /** Exact swatch color "#rrggbb" ("" = not chosen). */
   colorHex: string;
+  /** What the owner is typing in the color field (shown as typed until he leaves the field). */
+  colorDraft?: string;
   sku: string;
   stock: string;
   price: string;
@@ -40,6 +44,12 @@ const toRow = (v: AdminProduct["variants"][number]): Row => ({ key: newKey(), id
 
 export function ProductForm({ product, categories, brands }: { product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[] }) {
   const t = useTranslations("products");
+  const tc = useTranslations("colors");
+  // Common colors are stored by their English key (the storefront shows them in each visitor's language);
+  // here they are shown and typed in the dashboard's language.
+  const showColor = (name: string) => colorName(tc, name);
+  // A color typed in Arabic, French or English ("أحمر", "rouge", "red") is recognised and gets its dot.
+  const colorKeyOf = (typed: string) => colorKeyFromAnyLanguage(typed) ?? COLOR_PRESETS.find((p) => normalizeColor(tc(p.key)) === normalizeColor(typed))?.key;
   const router = useRouter();
   const [pending, start] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -197,7 +207,7 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                     <select value={color} onChange={(e) => setImages((l) => l.map((x, k) => (k === i ? { ...x, color: e.target.value } : x)))} aria-label={t("imageColor")} className="h-8 w-full rounded-lg bg-secondary px-2 text-[11px]">
                       <option value="">{t("allColors")}</option>
                       {colorNames.map((n) => (
-                        <option key={n} value={n}>{n}</option>
+                        <option key={n} value={n}>{showColor(n)}</option>
                       ))}
                     </select>
                   ) : null}
@@ -256,14 +266,17 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                       />
                       <Input
                         className={cn(cell, "min-w-0 flex-1")}
-                        value={r.color}
+                        value={r.colorDraft ?? showColor(r.color)}
                         maxLength={40}
+                        onBlur={() => setRow(r.key, { colorDraft: undefined })}
                         onChange={(e) => {
-                          const name = e.target.value;
-                          const known = presetByName(name);
+                          const typed = e.target.value;
+                          const key = colorKeyOf(typed);
+                          const name = key ?? typed;
+                          const known = key ? presetByName(key) : undefined;
                           // Typing a common color name moves the dot to it, unless the owner chose an exact shade of his own.
                           const autoDot = !r.colorHex || COLOR_PRESETS.some((p) => p.hex === r.colorHex.toLowerCase());
-                          setRow(r.key, { color: name, ...(known && autoDot ? { colorHex: known.hex } : {}) });
+                          setRow(r.key, { color: name, colorDraft: typed, ...(known && autoDot ? { colorHex: known.hex } : {}) });
                         }}
                       />
                     </div>

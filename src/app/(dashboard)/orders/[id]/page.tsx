@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
+import { colorName } from "@/lib/color-name";
 import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { deleteOrderAction, refreshTrackingAction, setStatusAction } from "../actions";
@@ -24,7 +25,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, ts, tb] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer")]);
+  const [t, ts, tb, tcolors] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer"), getTranslations("colors")]);
   const delivery = await api.getDelivery(token).catch(() => null);
   const active = delivery?.providers.find((p) => p.id === delivery.provider);
   const autoCompany = active && active.id !== "manual" && active.configured ? active.name : null;
@@ -80,7 +81,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <li key={i.id} className="flex items-center justify-between gap-3 py-3 first:pt-0">
                     <div className="min-w-0">
                       <p className="label truncate">{i.name}</p>
-                      <p className="text-xs text-muted-foreground">{i.size}{i.color ? ` · ${i.color}` : ""} × {i.quantity} · {money(i.unitPrice)}</p>
+                      <p className="text-xs text-muted-foreground">{i.size}{i.color ? ` · ${colorName(tcolors, i.color)}` : ""} × {i.quantity} · {money(i.unitPrice)}</p>
                     </div>
                     <p className="text-sm font-semibold">{money(i.lineTotal)}</p>
                   </li>
