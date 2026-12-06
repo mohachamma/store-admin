@@ -98,6 +98,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Shop sales** (2026-12-06) `/store-sales` (Sales group): tap a product in a grid of photos (24 per page, `listProducts`; the chosen one is loaded with `getProduct`, `?product=<id>`) or search by name, pick color + size (stock left shown), quantity, price (default = variant price), time (Algeria time) and note → "Sold in the shop" (stock goes down at once); the day's list (time, product, color/size, qty × price, total; day picker, totals) with delete (stock back). Profit page shows "Shop sales" and their cost (API 0.30.0).
 
+- [x] **Color name follows the dot** (2026-12-06): in the product form, picking a common color on a variant renames it when its name is empty or is a common color ("black" → "red", that row only); a name the owner typed himself is kept and the new shade goes to every row of that color. Typing a common color name moves the dot unless an exact custom shade was chosen. No API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`
