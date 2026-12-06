@@ -747,6 +747,17 @@ export const mockApi: AdminApi = {
     if (email.trim().toLowerCase() !== MOCK_CREDENTIALS.email || password !== MOCK_CREDENTIALS.password) return "invalid";
     return { accessToken: "mock-token", expiresIn: 60 * 60 * 8, user: { id: "u_mock", email: MOCK_CREDENTIALS.email, role: "admin" } };
   },
+  async getTopProducts() {
+    return overview.topProducts;
+  },
+  async getLowStockProducts() {
+    const by = new Map<string, Overview["lowStock"]>();
+    for (const v of overview.lowStock) by.set(v.productName, [...(by.get(v.productName) ?? []), v]);
+    return [...by].map(([name, vs]) => ({ productId: name, name, image: vs[0]!.image, lowVariants: vs.length, soldOutVariants: vs.filter((v) => v.stock === 0).length, minStock: Math.min(...vs.map((v) => v.stock)) }));
+  },
+  async getStockLeft(_t, productId) {
+    return overview.lowStock.filter((v) => v.productName === productId).map((v) => ({ variantId: v.variantId, color: v.color, size: v.size, stock: v.stock }));
+  },
   async getOverview() {
     // Counts follow the in-memory orders, so confirming or cancelling in mock mode is reflected here.
     const orders = db().orders;
@@ -754,6 +765,6 @@ export const mockApi: AdminApi = {
     const sum = live.reduce((n, o) => n + o.total, 0);
     const byStatus = { pending: 0, confirmed: 0, shipped: 0, delivered: 0, cancelled: 0, returned: 0 };
     for (const o of orders) byStatus[o.status]++;
-    return { ...overview, newOrdersToday: orders.length, revenue: { today: sum, week: sum, month: sum }, revenueLast7Days: [...overview.revenueLast7Days.slice(0, 6), sum], ordersByStatus: byStatus };
+    return { ...overview, topProducts: [], lowStock: [], newOrdersToday: orders.length, revenue: { today: sum, week: sum, month: sum }, revenueLast7Days: [...overview.revenueLast7Days.slice(0, 6), sum], ordersByStatus: byStatus };
   },
 };

@@ -45,7 +45,11 @@ export const realApi: AdminApi = {
       throw e;
     }
   },
-  getOverview: (token, locale) => call<Overview>(`/admin/stats/overview?locale=${locale}`, { token }),
+  getOverview: (token, locale, include) =>
+    call<Overview>(`/admin/stats/overview?locale=${locale}${include === undefined ? "" : `&include=${encodeURIComponent(include)}`}`, { token }),
+  getTopProducts: (token, locale) => call(`/admin/stats/top-products?locale=${locale}`, { token }),
+  getLowStockProducts: (token, locale) => call(`/admin/stats/low-stock?locale=${locale}`, { token }),
+  getStockLeft: (token, productId) => call(`/admin/stats/low-stock/${encodeURIComponent(productId)}`, { token }),
 
   listOrders: (token, f, locale) => {
     const q = new URLSearchParams({ locale });

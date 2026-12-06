@@ -73,7 +73,13 @@
     "period_30d": "30 derniers jours",
     "profitNet": "Bénéfice net",
     "profitSales": "Ventes des commandes livrées",
-    "profitHint": "Estimation à partir des commandes livrées, après coûts, livraison, publicité et dépenses."
+    "profitHint": "Estimation à partir des commandes livrées, après coûts, livraison, publicité et dépenses.",
+    "topHint": "Touchez pour voir les meilleures ventes des 30 derniers jours.",
+    "lowStockHint": "Touchez pour voir les produits presque épuisés, puis touchez un produit pour voir ce qu'il reste.",
+    "noSales": "Aucune vente ces 30 derniers jours.",
+    "stockOk": "Aucun produit presque épuisé.",
+    "soldOutCount": "{count} taille/couleur épuisée(s)",
+    "lowCount": "{count} taille/couleur en stock faible"
   },
   "status": {
     "pending": "En attente",

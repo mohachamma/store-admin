@@ -18,6 +18,9 @@ export type SalePageSettings = S["SalePageSettings"];
 export type LoginResult = S["LoginResult"];
 
 export type Overview = S["AdminOverview"];
+export type TopProduct = S["AdminTopProduct"];
+export type LowStockProduct = S["AdminLowStockProduct"];
+export type StockLeft = S["AdminStockLeft"];
 export type AdminOrderRow = S["AdminOrderRow"];
 export type AdminOrderList = S["AdminOrderList"];
 export type AdminOrderDetail = S["AdminOrderDetail"];
@@ -121,7 +124,14 @@ export interface OrderFilters {
 
 export interface AdminApi {
   login(email: string, password: string): Promise<LoginResult | "invalid" | "forbidden">;
-  getOverview(token: string, locale: string): Promise<Overview>;
+  /** `include` = comma list of `topProducts`, `lowStock` to compute; "" = neither (they come back empty). */
+  getOverview(token: string, locale: string, include?: string): Promise<Overview>;
+  /** Best sellers of the last 30 days (loaded only when the section is opened). */
+  getTopProducts(token: string, locale: string): Promise<TopProduct[]>;
+  /** One row per product that has a size/color at 3 pieces or fewer. */
+  getLowStockProducts(token: string, locale: string): Promise<LowStockProduct[]>;
+  /** Stock left of one product, per color and size. */
+  getStockLeft(token: string, productId: string): Promise<StockLeft[]>;
 
   listOrders(token: string, filters: OrderFilters, locale: string): Promise<AdminOrderList>;
   getOrder(token: string, id: string, locale: string): Promise<AdminOrderDetail>;
