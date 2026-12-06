@@ -34,8 +34,9 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const ads = report.expenses.byCategory.find((c) => c.category === "ads")?.amount ?? 0;
   const otherExpenses = report.expenses.total - ads;
   const returnLoss = r.deliveryLoss + r.returnFees + r.lostGoods;
-  const revenue = d.sales + d.shippingCollected;
-  const totalCosts = d.productCost + d.deliveryCost + d.cardFees + returnLoss + report.expenses.total;
+  const shop = report.inStore;
+  const revenue = d.sales + d.shippingCollected + shop.sales;
+  const totalCosts = shop.productCost + d.productCost + d.deliveryCost + d.cardFees + returnLoss + report.expenses.total;
   const loss = report.netProfit < 0;
   const margin = revenue > 0 ? Math.round((report.netProfit / revenue) * 100) : null;
   const round = "grid size-9 place-items-center rounded-full transition hover:bg-secondary";
@@ -43,6 +44,12 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const lines: { label: string; value: number; sign: "+" | "-"; hint?: string }[] = [
     { label: t("lineSales"), value: d.sales, sign: "+", hint: t("ordersDelivered", { n: d.orders }) },
     { label: t("lineShippingIn"), value: d.shippingCollected, sign: "+" },
+    ...(shop.entries
+      ? [
+          { label: t("lineStoreSales"), value: shop.sales, sign: "+" as const, hint: t("storeEntries", { n: shop.entries }) },
+          { label: t("lineStoreCost"), value: shop.productCost, sign: "-" as const },
+        ]
+      : []),
     { label: t("lineProductCost"), value: d.productCost, sign: "-" },
     { label: t("lineDeliveryCost"), value: d.deliveryCost, sign: "-" },
     ...(d.cardFees ? [{ label: t("lineCardFees"), value: d.cardFees, sign: "-" as const }] : []),

@@ -6783,7 +6783,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Net profit for a period (default: this month, Algeria time). Counts parcels by the day they were delivered or returned: sales + delivery fees collected − product cost − delivery cost − card fees − losses on returns − expenses. */
+        /** Net profit for a period (default: this month, Algeria time). Counts parcels by the day they were delivered or returned: sales (website + shop) + delivery fees collected − product cost − delivery cost − card fees − losses on returns − expenses. */
         get: {
             parameters: {
                 query?: {
@@ -6848,6 +6848,250 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/store-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shop sales of one day (default: today, Algeria time) with the day's totals */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                    date?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreSaleDay"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough stock */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Record a sale made in the shop: takes the pieces out of stock (409 out_of_stock when there are not enough) */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StoreSaleInput"];
+                };
+            };
+            responses: {
+                /** @description Recorded */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreSale"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough stock */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/store-sales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a shop sale entered by mistake: the pieces go back to stock (if the variant still exists) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                            stockRestored: boolean;
+                        };
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough stock */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -10455,6 +10699,15 @@ export interface components {
                 /** @description Cost of returned goods that cannot be resold (only when the setting says so) */
                 lostGoods: number;
             };
+            /** @description Sales recorded in the physical shop (counted by the day they were sold) */
+            inStore: {
+                entries: number;
+                units: number;
+                /** @description Money taken in the physical shop */
+                sales: number;
+                productCost: number;
+                itemsWithoutCost: number;
+            };
             expenses: {
                 total: number;
                 byCategory: {
@@ -10485,6 +10738,46 @@ export interface components {
                 /** @description Before ads, other expenses and card fees */
                 profit: number;
             }[];
+        };
+        StoreSaleDay: {
+            date: string;
+            /** @description Sales of that day (Algeria time), newest first */
+            items: components["schemas"]["StoreSale"][];
+            totals: {
+                entries: number;
+                units: number;
+                amount: number;
+            };
+        };
+        StoreSale: {
+            /** Format: uuid */
+            id: string;
+            /** @description ISO date-time of the sale */
+            soldAt: string;
+            /** Format: uuid */
+            productId: string | null;
+            productName: string;
+            image: string | null;
+            color: string;
+            size: string;
+            quantity: number;
+            unitPrice: number;
+            total: number;
+            note: string | null;
+        };
+        StoreSaleInput: {
+            /** Format: uuid */
+            variantId: string;
+            /** @default 1 */
+            quantity: number;
+            /** @description Price of one piece; omitted = the variant's current price */
+            unitPrice?: number;
+            /**
+             * Format: date-time
+             * @description When it was sold; omitted = now
+             */
+            soldAt?: string;
+            note?: string | null;
         };
         AdsReport: {
             from: string;
