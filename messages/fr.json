@@ -27,7 +27,7 @@
     "profit": "Finances & bénéfice net",
     "ads": "Publicités & campagnes",
     "home": "Page d'accueil",
-    "audiences": "Femmes & hommes",
+    "audiences": "Femme, Homme, Enfant",
     "identity": "Identité de la boutique",
     "store": "Infos boutique & SEO",
     "whatsapp": "Messages WhatsApp",
@@ -357,10 +357,14 @@
     "audienceUnisex": "Tous",
     "audienceWomen": "Femme",
     "audienceMen": "Homme",
-    "audienceHint": "« Femme » et « Tous » apparaissent sur la page Femme.",
+    "audienceHint": "« Femme » et « Tous » apparaissent sur la page Femme, « Homme » et « Tous » sur la page Homme, « Garçon » / « Fille » sur la page Enfant (« Enfant — garçon et fille » dans les deux).",
     "imageColor": "Couleur de cette photo",
     "allColors": "Toutes les couleurs",
-    "soldOutSizes": "Épuisé :"
+    "soldOutSizes": "Épuisé :",
+    "audienceKidsGroup": "Enfant",
+    "audienceBoys": "Garçon",
+    "audienceGirls": "Fille",
+    "audienceKids": "Enfant — garçon et fille"
   },
   "inventory": {
     "costPlaceholder": "Coût",
@@ -405,7 +409,17 @@
     "hidden": "Masquée",
     "draft": "Brouillon",
     "moveUp": "Avancer",
-    "moveDown": "Reculer"
+    "moveDown": "Reculer",
+    "parent": "Sous quelle catégorie ?",
+    "topLevel": "Catégorie principale (aucune)",
+    "parentHint": "Exemple : « Doudounes » sous « Vestes ». Dans la boutique, le chemin s’affiche ainsi : Accueil › Homme › Vestes › Doudounes.",
+    "under": "Sous : {parent}",
+    "hasChildren": "Impossible de supprimer une catégorie qui contient des sous-catégories. Déplacez-les ou supprimez-les d’abord.",
+    "errors": {
+      "category_cycle": "Une catégorie ne peut pas être placée sous elle-même ou sous une de ses sous-catégories.",
+      "category_too_deep": "4 niveaux de catégories au maximum.",
+      "unknown_parent": "La catégorie parente n’existe pas."
+    }
   },
   "shipping": {
     "homeCost": "Coût domicile",
@@ -897,7 +911,7 @@
     "settings": "Réglages"
   },
   "audiencesPage": {
-    "title": "Pages Femmes et Hommes",
+    "title": "Pages Femme, Homme et Enfant",
     "subtitle": "Titre, couverture et affichage de chaque page. Leurs produits viennent du champ « Pour qui » de la fiche produit."
   },
   "settingsHub": {
@@ -973,5 +987,17 @@
     "noProducts": "Aucun produit pour l'instant.",
     "prevPage": "Précédent",
     "nextPage": "Plus"
+  },
+  "kidsPage": {
+    "title": "Page Enfant",
+    "hint": "Une page pour les enfants avec deux rayons « Garçon » et « Fille », et un lien « Enfant » dans le menu de la boutique. Vous choisissez les produits via le champ « Pour qui ? » de chaque produit.",
+    "show": "Afficher la page Enfant et son lien dans la boutique",
+    "pageTitle": "Titre de la page",
+    "pageSubtitle": "Texte sous le titre",
+    "cover": "Image de couverture",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "titleRequired": "Le titre en arabe est obligatoire.",
+    "arabicNeeded": "Si vous écrivez en français ou en anglais, le texte arabe est obligatoire aussi."
   }
 }

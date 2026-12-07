@@ -19,7 +19,8 @@ export function CategoryDelete({ id }: { id: string }) {
       onClick={() => {
         if (!window.confirm(t("confirmDelete"))) return;
         start(async () => {
-          if (!(await deleteCategoryAction(id))) window.alert(tc("notEmpty"));
+          const r = await deleteCategoryAction(id);
+          if (r !== "ok") window.alert(tc(r === "children" ? "hasChildren" : "notEmpty"));
         });
       }}
     >

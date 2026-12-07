@@ -138,9 +138,9 @@ export async function deleteSubscriberAction(id: string) {
 }
 
 // ---- Women's and men's pages --------------------------------------------------------------------------------------
-async function saveAudiencePage(kind: "women" | "men", form: FormData): Promise<FormState> {
+async function saveAudiencePage(kind: "women" | "men" | "kids", form: FormData): Promise<FormState> {
   const token = await requireSession();
-  const t = await getTranslations(kind === "women" ? "womenPage" : "menPage");
+  const t = await getTranslations(kind === "women" ? "womenPage" : kind === "men" ? "menPage" : "kidsPage");
   const tf = await getTranslations("form");
   const title = readI18n(form, "title");
   const subtitle = readI18n(form, "subtitle");
@@ -155,7 +155,8 @@ async function saveAudiencePage(kind: "women" | "men", form: FormData): Promise<
     }
     const input = { enabled: form.get("enabled") === "on", title, subtitle, heroUrl };
     if (kind === "women") await api.saveWomenPage(token, input);
-    else await api.saveMenPage(token, input);
+    else if (kind === "men") await api.saveMenPage(token, input);
+    else await api.saveKidsPage(token, input);
   } catch {
     return { error: tf("saveFailed") };
   }
@@ -165,6 +166,10 @@ async function saveAudiencePage(kind: "women" | "men", form: FormData): Promise<
 
 export async function saveWomenPageAction(_prev: FormState, form: FormData): Promise<FormState> {
   return saveAudiencePage("women", form);
+}
+
+export async function saveKidsPageAction(_prev: FormState, form: FormData): Promise<FormState> {
+  return saveAudiencePage("kids", form);
 }
 
 export async function saveMenPageAction(_prev: FormState, form: FormData): Promise<FormState> {

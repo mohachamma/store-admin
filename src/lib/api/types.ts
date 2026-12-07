@@ -52,7 +52,9 @@ export type StoreBrandSettings = S["BrandSettings"];
 export type AdminWhyUs = S["AdminWhyUs"];
 export type AdminWomenPage = S["AdminWomenPage"];
 export type AdminMenPage = S["AdminMenPage"];
-export type Audience = "women" | "men" | "unisex";
+export type AdminKidsPage = S["AdminKidsPage"];
+/** Who a product is for: women / men / unisex (both) / boys / girls / kids (boys + girls). */
+export type Audience = S["AdminProduct"]["audience"];
 export type AdminInfoPage = S["AdminInfoPage"];
 export type InfoPageInput = S["InfoPageInput"];
 export type AdminStoreInfo = S["AdminStoreInfo"];
@@ -160,6 +162,8 @@ export interface AdminApi {
   saveWomenPage(token: string, input: AdminWomenPage): Promise<void>;
   getMenPage(token: string): Promise<AdminMenPage>;
   saveMenPage(token: string, input: AdminMenPage): Promise<void>;
+  getKidsPage(token: string): Promise<AdminKidsPage>;
+  saveKidsPage(token: string, input: AdminKidsPage): Promise<void>;
   listCategories(token: string): Promise<AdminCategory[]>;
   saveCategory(token: string, id: string | null, input: CategoryInput): Promise<AdminCategory>;
   deleteCategory(token: string, id: string): Promise<void>;

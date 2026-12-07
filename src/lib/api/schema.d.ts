@@ -329,13 +329,13 @@ export interface paths {
                     locale?: "ar" | "fr" | "en";
                     /** @description Search in product names (any language) */
                     q?: string;
-                    /** @description Category slug */
+                    /** @description Category slug (its sub-categories are included) */
                     category?: string;
                     /** @description Brand slug: only this brand's products */
                     brand?: string;
                     size?: string;
-                    /** @description Products for women (or men); unisex products appear in both */
-                    audience?: "women" | "men";
+                    /** @description Department: women / men (unisex products appear in both), kids (boys + girls + kids), boys or girls (kids products appear in both) */
+                    audience?: "women" | "men" | "kids" | "boys" | "girls";
                     color?: string;
                     minPrice?: number | null;
                     maxPrice?: number | null;
@@ -383,13 +383,13 @@ export interface paths {
                     locale?: "ar" | "fr" | "en";
                     /** @description Search in product names (any language) */
                     q?: string;
-                    /** @description Category slug */
+                    /** @description Category slug (its sub-categories are included) */
                     category?: string;
                     /** @description Brand slug: only this brand's products */
                     brand?: string;
                     size?: string;
-                    /** @description Products for women (or men); unisex products appear in both */
-                    audience?: "women" | "men";
+                    /** @description Department: women / men (unisex products appear in both), kids (boys + girls + kids), boys or girls (kids products appear in both) */
+                    audience?: "women" | "men" | "kids" | "boys" | "girls";
                     color?: string;
                     minPrice?: number | null;
                     maxPrice?: number | null;
@@ -579,6 +579,46 @@ export interface paths {
                             image: components["schemas"]["Image"] | null;
                             productCount: number;
                         })[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/category-tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The category tree of a department (or the whole shop), in tree order: each category right before its sub-categories. Categories without a published product there (counting their sub-categories) are left out, so are hidden ones and everything under them. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                    audience?: "women" | "men" | "kids" | "boys" | "girls";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryNode"][];
                     };
                 };
             };
@@ -1339,6 +1379,45 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["MenPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/kids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Texts and cover image of the Kids' page (its products come from GET /catalog/products?audience=kids, or boys / girls) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KidsPage"];
                     };
                 };
             };
@@ -3888,7 +3967,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All categories (including hidden) in display order */
+        /** All categories (including hidden) in tree order: each category comes right before its sub-categories */
         get: {
             parameters: {
                 query?: never;
@@ -3955,7 +4034,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Add a category (appended at the end) */
+        /** Add a category (appended at the end of its parent's sub-categories) */
         post: {
             parameters: {
                 query?: never;
@@ -4194,7 +4273,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Move a category one step earlier (-1) or later (+1) */
+        /** Move a category one step earlier (-1) or later (+1) among its sister categories */
         post: {
             parameters: {
                 query?: never;
@@ -4683,7 +4762,7 @@ export interface paths {
                     q?: string;
                     categoryId?: string;
                     status?: "published" | "draft";
-                    audience?: "women" | "men" | "unisex";
+                    audience?: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
                     limit?: number;
                     offset?: number | null;
                 };
@@ -5056,7 +5135,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Set who several products are for (women / men / unisex) at once */
+        /** Set who several products are for (women / men / unisex / boys / girls / kids) at once */
         post: {
             parameters: {
                 query?: never;
@@ -5069,7 +5148,7 @@ export interface paths {
                     "application/json": {
                         ids: string[];
                         /** @enum {string} */
-                        audience: "women" | "men" | "unisex";
+                        audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
                     };
                 };
             };
@@ -9315,6 +9394,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/kids-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Kids' page texts, cover image and visibility */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminKidsPage"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save the Kids' page (switch it off to hide the page and its menu link) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminKidsPage"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pages": {
         parameters: {
             query?: never;
@@ -9926,6 +10137,9 @@ export interface components {
         };
         Product: components["schemas"]["ProductSummary"] & {
             description: string;
+            /** @enum {string} */
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
+            categoryPath: components["schemas"]["CategoryRef"][];
             images: (components["schemas"]["Image"] & {
                 color: string | null;
             })[];
@@ -9947,6 +10161,14 @@ export interface components {
             title: string;
             subtitle: string | null;
             products: components["schemas"]["ProductSummary"][];
+        };
+        CategoryNode: {
+            slug: string;
+            name: string;
+            parentSlug: string | null;
+            depth: number;
+            productCount: number;
+            image: components["schemas"]["Image"] | null;
         };
         BrandPage: {
             /** Format: uuid */
@@ -10115,6 +10337,15 @@ export interface components {
             } | null;
         };
         MenPage: {
+            enabled: boolean;
+            title: string;
+            subtitle: string | null;
+            heroImage: {
+                url: string;
+                alt: string;
+            } | null;
+        };
+        KidsPage: {
             enabled: boolean;
             title: string;
             subtitle: string | null;
@@ -10417,6 +10648,9 @@ export interface components {
             imageUrl: string | null;
             isActive: boolean;
             productCount: number;
+            /** Format: uuid */
+            parentId: string | null;
+            depth: number;
         };
         CategoryInput: {
             name: components["schemas"]["I18n"];
@@ -10424,6 +10658,8 @@ export interface components {
             imageUrl: string | null;
             /** @default true */
             isActive: boolean;
+            /** Format: uuid */
+            parentId?: string | null;
         };
         AdminCollection: {
             /** Format: uuid */
@@ -10458,7 +10694,7 @@ export interface components {
             isPublished: boolean;
             isNew: boolean;
             /** @enum {string} */
-            audience: "women" | "men" | "unisex";
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             price: number | null;
             compareAtPrice: number | null;
             totalStock: number;
@@ -10482,7 +10718,7 @@ export interface components {
             isPublished: boolean;
             isNew: boolean;
             /** @enum {string} */
-            audience: "women" | "men" | "unisex";
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             images: {
                 url: string;
                 color: string | null;
@@ -10518,7 +10754,7 @@ export interface components {
              * @default unisex
              * @enum {string}
              */
-            audience: "women" | "men" | "unisex";
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             /** @default [] */
             images: string[];
             imageColors?: (string | null)[];
@@ -10997,6 +11233,12 @@ export interface components {
             heroUrl: string | null;
         };
         AdminMenPage: {
+            enabled: boolean;
+            title: components["schemas"]["I18n"];
+            subtitle: components["schemas"]["OptionalI18n"];
+            heroUrl: string | null;
+        };
+        AdminKidsPage: {
             enabled: boolean;
             title: components["schemas"]["I18n"];
             subtitle: components["schemas"]["OptionalI18n"];
