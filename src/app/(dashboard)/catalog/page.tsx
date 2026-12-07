@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownLeft, Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DeleteButton } from "@/components/form/DeleteButton";
@@ -46,7 +46,7 @@ export default async function CatalogPage() {
           <CardHeader>
             <CardTitle>{t("categories")}</CardTitle>
             <FormSheet trigger={<><Plus className="size-4" /> {t("addCategory")}</>} triggerClassName={cn(buttonVariants({ size: "sm" }))} title={t("addCategory")} action={saveCategoryAction}>
-              <CategoryForm />
+              <CategoryForm categories={categories} />
             </FormSheet>
           </CardHeader>
           <CardContent>
@@ -54,21 +54,28 @@ export default async function CatalogPage() {
               <p className="py-8 text-center text-sm text-muted-foreground">{t("noCategories")}</p>
             ) : (
               <ul className="divide-y divide-border">
-                {categories.map((c, i) => (
-                  <li key={c.id} className="flex items-center gap-2 py-3 first:pt-0 last:pb-0">
+                {categories.map((c) => {
+                  const sisters = categories.filter((x) => x.parentId === c.parentId);
+                  const i = sisters.indexOf(c);
+                  const parent = categories.find((x) => x.id === c.parentId);
+                  return (
+                  <li key={c.id} className="flex items-center gap-2 py-3 first:pt-0 last:pb-0" style={{ paddingInlineStart: `${c.depth * 1.25}rem` }}>
+                    {c.depth ? <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-muted-foreground ltr:-scale-x-100" /> : null}
                     <div className="min-w-0 flex-1">
                       <p className="label truncate">{name(c.name)}</p>
+                      {parent ? <p className="truncate text-[11px] text-muted-foreground">{t("under", { parent: name(parent.name) })}</p> : null}
                       <p className="text-xs text-muted-foreground">{t("productsCount", { count: c.productCount })}</p>
                       {!c.isActive ? <Badge variant="secondary" className="mt-1">{t("hidden")}</Badge> : null}
                     </div>
                     <form action={moveCategoryAction.bind(null, c.id, -1)}><button type="submit" disabled={i === 0} aria-label={t("moveUp")} title={t("moveUp")} className={round}><ArrowUp className="size-4" /></button></form>
-                    <form action={moveCategoryAction.bind(null, c.id, 1)}><button type="submit" disabled={i === categories.length - 1} aria-label={t("moveDown")} title={t("moveDown")} className={round}><ArrowDown className="size-4" /></button></form>
+                    <form action={moveCategoryAction.bind(null, c.id, 1)}><button type="submit" disabled={i === sisters.length - 1} aria-label={t("moveDown")} title={t("moveDown")} className={round}><ArrowDown className="size-4" /></button></form>
                     <FormSheet trigger={<Pencil className="size-4" strokeWidth={1.8} />} triggerClassName={round} title={t("editCategory")} action={saveCategoryAction}>
-                      <CategoryForm category={c} />
+                      <CategoryForm category={c} categories={categories} />
                     </FormSheet>
                     <CategoryDelete id={c.id} />
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </CardContent>
@@ -116,12 +123,31 @@ export default async function CatalogPage() {
   );
 }
 
-async function CategoryForm({ category }: { category?: AdminCategory }) {
+async function CategoryForm({ category, categories }: { category?: AdminCategory; categories: AdminCategory[] }) {
   const t = await getTranslations("catalog");
+  const locale = (await getLocale()) as Locale;
+  const name = (n: { ar: string; fr: string }) => (locale === "fr" && n.fr ? n.fr : n.ar);
+  // A category cannot go under itself or one of its own sub-categories, nor deeper than 4 levels.
+  const own = new Set<string>();
+  if (category) {
+    own.add(category.id);
+    for (const c of categories) if (c.parentId && own.has(c.parentId)) own.add(c.id); // tree order: parents come first
+  }
+  const parents = categories.filter((c) => !own.has(c.id) && c.depth < 3);
   return (
     <>
       {category ? <input type="hidden" name="id" value={category.id} /> : null}
       <I18nFields name="name" label={t("name")} defaults={category?.name} required />
+      <label className="block space-y-2 text-xs font-semibold text-foreground/80">
+        {t("parent")}
+        <select name="parentId" defaultValue={category?.parentId ?? ""} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
+          <option value="">{t("topLevel")}</option>
+          {parents.map((c) => (
+            <option key={c.id} value={c.id}>{`${"— ".repeat(c.depth)}${name(c.name)}`}</option>
+          ))}
+        </select>
+        <span className="block text-[11px] font-normal text-muted-foreground">{t("parentHint")}</span>
+      </label>
       <ImageField name="image" label={t("image")} currentUrl={category?.imageUrl ?? null} maxSize={1000} />
       <SwitchField name="isActive" label={t("active")} defaultChecked={category?.isActive ?? true} />
     </>

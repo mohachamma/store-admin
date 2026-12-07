@@ -1,4 +1,4 @@
-import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale } from "./types";
+import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -31,7 +31,7 @@ interface MockDb {
   orders: MockOrder[];
   readEventIds: Set<string>;
   products: AdminProduct[];
-  categories: Omit<AdminCategory, "productCount">[];
+  categories: Omit<AdminCategory, "productCount" | "depth">[];
   collections: AdminCollection[];
   wilayas: AdminWilaya[];
   deliveryProvider: string;
@@ -44,6 +44,7 @@ interface MockDb {
   whyUs: AdminWhyUs;
   womenPage: AdminWomenPage;
   menPage: AdminMenPage;
+  kidsPage: AdminKidsPage;
   pages: AdminInfoPage[];
   storeInfo: AdminStoreInfo;
   homeCards: AdminHomeCard[];
@@ -122,6 +123,7 @@ const db = (): MockDb =>
     },
     freeShippingOver: 10000,
     codes: [{ id: "dc_welcome", code: "WELCOME10", kind: "percent" as const, value: 10, minSubtotal: 3000, maxUses: null, usedCount: 4, startsAt: null, endsAt: null, isActive: true }],
+    kidsPage: { enabled: true, title: { ar: "أطفال", fr: "Enfant", en: "Kids" }, subtitle: { ar: "ملابس الأولاد والبنات", fr: "Garçon et fille", en: "Boys and girls" }, heroUrl: null },
     menPage: { enabled: true, title: { ar: "رجال", fr: "Homme", en: "Men" }, subtitle: { ar: "أحدث ملابس الرجال", fr: "", en: "" }, heroUrl: null },
     womenPage: { enabled: true, title: { ar: "نساء", fr: "Femme", en: "Women" }, subtitle: { ar: "أحدث ملابس النساء", fr: "", en: "" }, heroUrl: null },
     pages: ["terms", "privacy", "returns", "shipping", "cod"].map((slug) => ({ slug, title: { ar: slug, fr: slug, en: slug }, body: { ar: "## مسودة\nنص تجريبي.", fr: "", en: "" }, isPublished: true, isDraft: true, updatedAt: new Date().toISOString() })),
@@ -189,7 +191,7 @@ function sampleOrders(): MockOrder[] {
 
 /** Six sample products with variants and local placeholder photos (mock mode only). */
 function sampleCatalog() {
-  const cat = (slug: string, ar: string, fr: string, en: string) => ({ id: `c_${slug}`, slug, name: { ar, fr, en }, imageUrl: null, isActive: true });
+  const cat = (slug: string, ar: string, fr: string, en: string) => ({ id: `c_${slug}`, slug, name: { ar, fr, en }, imageUrl: null, isActive: true, parentId: null as string | null });
   const categories = [cat("outerwear", "ملابس خارجية", "Vestes & manteaux", "Outerwear"), cat("tops", "قمصان وتيشرتات", "Hauts", "Tops"), cat("footwear", "أحذية", "Chaussures", "Footwear"), cat("bottoms", "سراويل", "Bas", "Bottoms")];
   const p = (slug: string, ar: string, fr: string, en: string, categoryId: string, art: string, price: number, compare: number | null, sizes: string[], pub = true): AdminProduct => ({
     id: `p_${slug}`, slug, name: { ar, fr, en }, description: { ar: "", fr: "", en: "" }, categoryId, brandId: null, isPublished: pub, isNew: false, audience: "unisex",
@@ -360,6 +362,12 @@ export const mockApi: AdminApi = {
     for (const p of db().products) if (ids.includes(p.id)) { p.audience = audience; n++; }
     return n;
   },
+  async getKidsPage() {
+    return db().kidsPage;
+  },
+  async saveKidsPage(_t, input) {
+    db().kidsPage = input;
+  },
   async getMenPage() {
     return db().menPage;
   },
@@ -374,24 +382,42 @@ export const mockApi: AdminApi = {
   },
   async listCategories() {
     const d = db();
-    return d.categories.map((c) => ({ ...c, productCount: d.products.filter((p) => p.categoryId === c.id).length }));
+    const out: AdminCategory[] = [];
+    const walk = (parent: string | null, depth: number) => {
+      for (const c of d.categories.filter((x) => x.parentId === parent)) {
+        out.push({ ...c, depth, productCount: d.products.filter((p) => p.categoryId === c.id).length });
+        walk(c.id, depth + 1);
+      }
+    };
+    walk(null, 0);
+    return out;
   },
   async saveCategory(_t, id, input) {
     const d = db();
-    const base = { name: { ...input.name }, imageUrl: input.imageUrl ?? null, isActive: input.isActive ?? true };
     const existing = id ? d.categories.find((c) => c.id === id) : undefined;
     if (id && !existing) throw fail(404, "Category not found");
+    const parentId = input.parentId === undefined ? (existing?.parentId ?? null) : input.parentId;
+    for (let cur = parentId; cur; cur = d.categories.find((c) => c.id === cur)?.parentId ?? null) if (cur === id) throw Object.assign(fail(422, "A category cannot be placed under itself"), { code: "category_cycle" });
+    const base = { name: { ...input.name }, imageUrl: input.imageUrl ?? null, isActive: input.isActive ?? true, parentId };
     const cat = existing ? Object.assign(existing, base) : { id: newId("c"), slug: slugOf(input.name, "category"), ...base };
     if (!existing) d.categories.push(cat);
-    return { ...cat, productCount: d.products.filter((p) => p.categoryId === cat.id).length };
+    return (await mockApi.listCategories("")).find((c) => c.id === cat.id)!;
   },
   async deleteCategory(_t, id) {
     const d = db();
     if (d.products.some((p) => p.categoryId === id)) throw fail(409, "Move or delete the category's products first");
+    if (d.categories.some((c) => c.parentId === id)) throw Object.assign(fail(409, "Move or delete its sub-categories first"), { code: "category_has_children" });
     d.categories = d.categories.filter((c) => c.id !== id);
   },
   async moveCategory(_t, id, direction) {
-    move(db().categories, id, direction);
+    const d = db();
+    const me = d.categories.find((c) => c.id === id);
+    if (!me) return;
+    const sisters = d.categories.filter((c) => c.parentId === me.parentId);
+    const j = sisters.indexOf(me) + direction;
+    if (j < 0 || j >= sisters.length) return;
+    const a = d.categories.indexOf(me), b = d.categories.indexOf(sisters[j]!);
+    [d.categories[a], d.categories[b]] = [d.categories[b]!, d.categories[a]!];
   },
   async listCollections() {
     return db().collections;

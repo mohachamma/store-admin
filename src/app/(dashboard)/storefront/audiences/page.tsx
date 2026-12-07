@@ -9,14 +9,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav"))("audiences") };
 }
 
-async function AudienceSection({ kind, token }: { kind: "women" | "men"; token: string }) {
-  return <AudiencePageForm kind={kind} value={kind === "women" ? await api.getWomenPage(token) : await api.getMenPage(token)} />;
+async function AudienceSection({ kind, token }: { kind: "women" | "men" | "kids"; token: string }) {
+  return <AudiencePageForm kind={kind} value={kind === "women" ? await api.getWomenPage(token) : kind === "men" ? await api.getMenPage(token) : await api.getKidsPage(token)} />;
 }
 
 export default async function AudiencesPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const token = await requireSession();
   const { open } = await searchParams;
-  const [t, tw, tm] = await Promise.all([getTranslations("audiencesPage"), getTranslations("womenPage"), getTranslations("menPage")]);
+  const [t, tw, tm, tk] = await Promise.all([getTranslations("audiencesPage"), getTranslations("womenPage"), getTranslations("menPage"), getTranslations("kidsPage")]);
   const base = "/storefront/audiences";
   return (
     <div className="space-y-4">
@@ -29,6 +29,9 @@ export default async function AudiencesPage({ searchParams }: { searchParams: Pr
       </LazySection>
       <LazySection id="men" basePath={base} open={open} title={tm("title")} hint={tm("hint")}>
         <AudienceSection kind="men" token={token} />
+      </LazySection>
+      <LazySection id="kids" basePath={base} open={open} title={tk("title")} hint={tk("hint")}>
+        <AudienceSection kind="kids" token={token} />
       </LazySection>
     </div>
   );

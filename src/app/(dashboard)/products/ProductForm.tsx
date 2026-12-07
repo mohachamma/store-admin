@@ -12,10 +12,11 @@ import { I18nFields, readI18n, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import type { AdminBrand, AdminCategory, AdminProduct, ProductInput } from "@/lib/api/types";
+import type { Audience, AdminBrand, AdminCategory, AdminProduct, ProductInput } from "@/lib/api/types";
 import { optimizeImage } from "@/lib/image-optimize";
 import { cn } from "@/lib/utils";
 import { deleteProductAction, saveProductAction, uploadProductImageAction } from "./actions";
+import { AUDIENCES, AudienceOptions } from "./AudienceSelect";
 
 interface Row {
   key: string;
@@ -131,7 +132,7 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
     setError(null);
     start(async () => {
       const r = await saveProductAction(product?.id ?? null, {
-        name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", audience: (["women", "men"].includes(String(f.get("audience"))) ? String(f.get("audience")) : "unisex") as "women" | "men" | "unisex", images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
+        name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", audience: (AUDIENCES.includes(String(f.get("audience")) as Audience) ? String(f.get("audience")) : "unisex") as Audience, images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
       });
       if (r.ok) return router.push("/products");
       setError(r.code === "conflict" ? t("errors.sku") : `${t("errors.generic")}${r.message ? ` (${r.message})` : ""}`);
@@ -154,7 +155,7 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
               <select name="categoryId" defaultValue={product?.categoryId ?? ""} required className={select}>
                 <option value="">{t("chooseCategory")}</option>
                 {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name.ar}{c.name.fr ? ` · ${c.name.fr}` : ""}</option>
+                  <option key={c.id} value={c.id}>{"— ".repeat(c.depth)}{c.name.ar}{c.name.fr ? ` · ${c.name.fr}` : ""}</option>
                 ))}
               </select>
             </label>
@@ -304,9 +305,7 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
           <div className="space-y-2">
             <label htmlFor="audience" className="text-xs font-semibold text-foreground/80">{t("audience")}</label>
             <select id="audience" name="audience" defaultValue={product?.audience ?? "unisex"} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
-              <option value="unisex">{t("audienceUnisex")}</option>
-              <option value="women">{t("audienceWomen")}</option>
-              <option value="men">{t("audienceMen")}</option>
+              <AudienceOptions />
             </select>
             <p className="text-[11px] text-muted-foreground">{t("audienceHint")}</p>
           </div>

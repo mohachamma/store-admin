@@ -7,12 +7,12 @@ import { I18nFields, SwitchField } from "@/components/form/fields";
 import { ImageField } from "@/components/form/ImageField";
 import { Button } from "@/components/ui/button";
 import type { AdminWomenPage } from "@/lib/api/types";
-import { saveMenPageAction, saveWomenPageAction } from "../home/home-actions";
+import { saveKidsPageAction, saveMenPageAction, saveWomenPageAction } from "../home/home-actions";
 
-/** Settings of the Women's or Men's page: visibility, title, subtitle, cover image. */
-export function AudiencePageForm({ kind, value }: { kind: "women" | "men"; value: AdminWomenPage }) {
-  const t = useTranslations(kind === "women" ? "womenPage" : "menPage");
-  const [state, action, pending] = useActionState(kind === "women" ? saveWomenPageAction : saveMenPageAction, {});
+/** Settings of the Women's, Men's or Kids' page: visibility, title, subtitle, cover image. */
+export function AudiencePageForm({ kind, value }: { kind: "women" | "men" | "kids"; value: AdminWomenPage }) {
+  const t = useTranslations(kind === "women" ? "womenPage" : kind === "men" ? "menPage" : "kidsPage");
+  const [state, action, pending] = useActionState(kind === "women" ? saveWomenPageAction : kind === "men" ? saveMenPageAction : saveKidsPageAction, {});
   return (
     <form action={action} className="space-y-5">
       <SwitchField name="enabled" label={t("show")} defaultChecked={value.enabled} />
