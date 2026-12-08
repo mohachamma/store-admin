@@ -469,6 +469,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalog/looks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A look with its pieces (sizes, colors, stock) for the "shop the look" sheet */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LookDetail"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog/products/{slug}/related": {
         parameters: {
             query?: never;
@@ -868,6 +918,12 @@ export interface paths {
                         /** @enum {string} */
                         deliveryType: "home" | "desk";
                         discountCode?: string | null;
+                        /**
+                         * @description Language of names and descriptions. Falls back to Arabic when a translation is missing.
+                         * @default ar
+                         * @enum {string}
+                         */
+                        locale?: "ar" | "fr" | "en";
                     };
                 };
             };
@@ -10026,6 +10082,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             image: components["schemas"]["Image"];
+            name: string | null;
+            discountPercent: number | null;
             productSlugs: string[];
         };
         CategoryRow: {
@@ -10156,6 +10214,17 @@ export interface components {
             price: number;
             compareAtPrice: number | null;
         };
+        LookDetail: {
+            /** Format: uuid */
+            id: string;
+            image: components["schemas"]["Image"];
+            name: string | null;
+            discountPercent: number | null;
+            items: (components["schemas"]["ProductSummary"] & {
+                variants: components["schemas"]["Variant"][];
+                lookColor: string | null;
+            })[];
+        };
         Sale: {
             enabled: boolean;
             title: string;
@@ -10213,7 +10282,18 @@ export interface components {
                 code: string;
                 amount: number;
             } | null;
+            looks: components["schemas"]["LookBundle"][];
+            lookDiscount: number;
+            discountCodeIgnored: boolean;
             total: number;
+        };
+        LookBundle: {
+            /** Format: uuid */
+            id: string;
+            name: string | null;
+            percent: number;
+            sets: number;
+            amount: number;
         };
         OrderCreated: {
             orderNumber: number;
@@ -10239,6 +10319,12 @@ export interface components {
             /** @enum {string} */
             deliveryType: "home" | "desk";
             discountCode?: string | null;
+            /**
+             * @description Language of names and descriptions. Falls back to Arabic when a translation is missing.
+             * @default ar
+             * @enum {string}
+             */
+            locale: "ar" | "fr" | "en";
             customer: {
                 name: string;
                 phone: string;
@@ -10250,12 +10336,6 @@ export interface components {
              * @enum {string}
              */
             paymentMethod: "cod" | "chargily";
-            /**
-             * @description Language of names and descriptions. Falls back to Arabic when a translation is missing.
-             * @default ar
-             * @enum {string}
-             */
-            locale: "ar" | "fr" | "en";
             attribution?: components["schemas"]["Attribution"];
         };
         Attribution: {
@@ -10278,6 +10358,7 @@ export interface components {
             subtotal: number;
             shippingFee: number;
             discountTotal: number;
+            lookDiscount: number;
             total: number;
             trackingNumber: string | null;
             deliveryStatus: string | null;
@@ -10532,6 +10613,13 @@ export interface components {
             subtotal: number;
             shippingFee: number;
             discountTotal: number;
+            lookDiscount: number;
+            looks: {
+                name: string | null;
+                percent: number;
+                sets: number;
+                amount: number;
+            }[];
             discountCode: string | null;
             deliveryCompany: string | null;
             deliveryStatus: string | null;
@@ -11193,14 +11281,20 @@ export interface components {
             id: string;
             imageUrl: string;
             alt: components["schemas"]["OptionalI18n"];
+            name: components["schemas"]["OptionalI18n"];
+            discountPercent: number | null;
             /** Format: uuid */
             collectionId: string | null;
             productIds: string[];
+            productColors: (string | null)[];
+            piecesTotal: number;
             isPublished: boolean;
         };
         LookInput: {
             imageUrl: string;
             alt?: components["schemas"]["OptionalI18n"];
+            name?: components["schemas"]["OptionalI18n"];
+            discountPercent?: number | null;
             /**
              * Format: uuid
              * @default null
@@ -11208,6 +11302,7 @@ export interface components {
             collectionId: string | null;
             /** @default [] */
             productIds: string[];
+            productColors?: (string | null)[];
             /** @default true */
             isPublished: boolean;
         };

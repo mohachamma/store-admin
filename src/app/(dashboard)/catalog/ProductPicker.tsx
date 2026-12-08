@@ -6,10 +6,14 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** Tap products to add / remove them; the order of selection is the order in the collection (posted as repeated `productIds`). */
-export function ProductPicker({ products, selected, legend, hint, max }: { products: { id: string; name: string; image: string | null }[]; selected: string[]; legend?: string; hint?: string; max?: number }) {
+export function ProductPicker({ products, selected, legend, hint, max, onChange }: { products: { id: string; name: string; image: string | null }[]; selected: string[]; legend?: string; hint?: string; max?: number; /** Called with the new selection (in order) after each tap. */ onChange?: (ids: string[]) => void }) {
   const t = useTranslations("catalog");
   const [ids, setIds] = useState<string[]>(selected);
-  const toggle = (id: string) => setIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : max && l.length >= max ? l : [...l, id]));
+  const toggle = (id: string) => {
+    const next = ids.includes(id) ? ids.filter((x) => x !== id) : max && ids.length >= max ? ids : [...ids, id];
+    setIds(next);
+    onChange?.(next);
+  };
   return (
     <fieldset className="space-y-2">
       <legend className="text-xs font-semibold text-foreground/80">{legend ?? t("pickProducts")} ({ids.length})</legend>

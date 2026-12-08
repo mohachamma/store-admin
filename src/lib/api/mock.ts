@@ -133,8 +133,8 @@ const db = (): MockDb =>
       { icon: "card", title: { ar: "ادفع عند الاستلام", fr: "Paiement à la livraison", en: "Pay on delivery" }, text: { ar: "", fr: "", en: "" } },
     ] },
     looks: [
-      { id: "lk_1", imageUrl: "/placeholders/hoodie-stone.svg", alt: { ar: "إطلالة شتوية", fr: "", en: "" }, collectionId: "col_winter", productIds: ["p_nylon-zip-hoodie"], isPublished: true },
-      { id: "lk_2", imageUrl: "/placeholders/tee-cream-1.svg", alt: { ar: "", fr: "", en: "" }, collectionId: null, productIds: [], isPublished: false },
+      { id: "lk_1", imageUrl: "/placeholders/hoodie-stone.svg", alt: { ar: "إطلالة شتوية", fr: "", en: "" }, name: { ar: "ستايل الشتاء", fr: "Style hiver", en: "" }, discountPercent: 10, collectionId: "col_winter", productIds: ["p_nylon-zip-hoodie", "p_slim-denim-jean"], productColors: [null, "blue"], piecesTotal: 13300, isPublished: true },
+      { id: "lk_2", imageUrl: "/placeholders/tee-cream-1.svg", alt: { ar: "", fr: "", en: "" }, name: { ar: "", fr: "", en: "" }, discountPercent: null, collectionId: null, productIds: [], productColors: [], piecesTotal: 0, isPublished: false },
     ],
     homeCards: [
       { id: "hc_men", title: { ar: "رجال", fr: "Homme", en: "Men" }, subtitle: { ar: "أحدث الموديلات", fr: "", en: "" }, imageUrl: "/placeholders/hoodie-black-1.svg", href: "/search?category=outerwear", isActive: true },
@@ -232,7 +232,7 @@ const rowOf = (o: MockOrder): AdminOrderRow => ({
   wilaya: o.wilaya, total: o.total, itemCount: o.itemCount, trackingNumber: o.trackingNumber, createdAt: o.createdAt, customerName: o.customerName, customerPhone: o.customerPhone, ad: o.ad, buyerRisk: o.buyerRisk,
 });
 const detailOf = (o: MockOrder): AdminOrderDetail => ({
-  ...rowOf(o), subtotal: o.subtotal, shippingFee: o.shippingFee, discountTotal: o.discountTotal, discountCode: o.discountCode, deliveryCompany: o.deliveryCompany,
+  ...rowOf(o), subtotal: o.subtotal, shippingFee: o.shippingFee, discountTotal: o.discountTotal, lookDiscount: 0, looks: [], discountCode: o.discountCode, deliveryCompany: o.deliveryCompany,
   deliveryStatus: o.deliveryStatus, carrierTrackingUrl: null, confirmedAt: o.confirmedAt, items: o.items,
   customer: o.contact ? { ...o.contact, whatsappUrl: `https://wa.me/213${o.contact.phone.slice(1)}`, whatsappAskUrl: `https://wa.me/213${o.contact.phone.slice(1)}?text=${encodeURIComponent(`مرحباً ${o.contact.name}، هل تؤكد طلبك رقم #${o.orderNumber}؟`)}`, telUrl: `tel:${o.contact.phone}` } : null,
   buyer: o.buyerRisk ? { code: "7D20-9E41", previousOrders: o.buyerRisk === "high" ? 3 : o.buyerRisk === "watch" ? 2 : 5, delivered: o.buyerRisk === "loyal" ? 5 : 1, returned: o.buyerRisk === "high" ? 2 : o.buyerRisk === "watch" ? 1 : 0, cancelled: 0, risk: o.buyerRisk, sameConnectionOthers: o.buyerRisk === "high" ? 2 : 0 } : null,
@@ -693,9 +693,17 @@ export const mockApi: AdminApi = {
   async saveLook(_t, id, input) {
     const d = db();
     const t = (v?: { ar?: string; fr?: string; en?: string }) => ({ ar: v?.ar ?? "", fr: v?.fr ?? "", en: v?.en ?? "" });
-    const base = { imageUrl: input.imageUrl, alt: t(input.alt), collectionId: input.collectionId ?? null, productIds: input.productIds ?? [], isPublished: input.isPublished ?? true };
+    const productIds = input.productIds ?? [];
+    const priceOf = (pid: string) => Math.min(...(d.products.find((p) => p.id === pid)?.variants.map((v) => v.price) ?? [0]));
     const existing = id ? d.looks.find((l) => l.id === id) : undefined;
     if (id && !existing) throw fail(404, "Look not found");
+    const base = {
+      imageUrl: input.imageUrl, alt: t(input.alt), collectionId: input.collectionId ?? null, productIds, isPublished: input.isPublished ?? true,
+      name: input.name !== undefined ? t(input.name) : existing?.name ?? t(),
+      discountPercent: input.discountPercent !== undefined ? input.discountPercent : existing?.discountPercent ?? null,
+      productColors: productIds.map((_, i) => input.productColors?.[i] ?? null),
+      piecesTotal: productIds.reduce((n, pid) => n + priceOf(pid), 0),
+    };
     const row = existing ? Object.assign(existing, base) : { id: newId("lk"), ...base };
     if (!existing) d.looks.push(row);
     return row;

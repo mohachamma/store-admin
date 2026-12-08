@@ -274,7 +274,8 @@
     "deleteHintStock": "La commande est effacée de la base de données sans retour possible, et ses articles reviennent en stock.",
     "deleteHintNoStock": "La commande est effacée de la base de données sans retour possible. Le stock ne change pas.",
     "deleteHintParcel": "Le colis chez le transporteur n'est pas annulé : annulez-le dans son espace si besoin.",
-    "confirmDelete": "Supprimer définitivement la commande #{number} ? Action irréversible."
+    "confirmDelete": "Supprimer définitivement la commande #{number} ? Action irréversible.",
+    "lookDiscount": "Remise look"
   },
   "notifications": {
     "title": "Notifications",
@@ -926,7 +927,7 @@
   },
   "looks": {
     "title": "Looks",
-    "hint": "Photos de tenues en ligne sur l'accueil (et sur la page de leur collection). Un appui ouvre le premier produit choisi.",
+    "hint": "Photos de tenues en rangée sur l'accueil (et sur la page de leur collection). Un appui ouvre « Shopper le look » avec toutes les pièces.",
     "add": "Ajouter un look",
     "edit": "Modifier le look",
     "empty": "Aucun look : la ligne est masquée dans la boutique.",
@@ -935,7 +936,7 @@
     "collection": "Collection",
     "collectionHint": "Tous les looks publiés apparaissent sur l'accueil ; choisissez une collection pour l'afficher aussi sur sa page.",
     "homeOnly": "Accueil seulement",
-    "productsHint": "Choisissez les produits visibles sur la photo ; le premier s'ouvre au toucher (12 max).",
+    "productsHint": "Choisissez les pièces visibles sur la photo, dans l'ordre (12 max).",
     "published": "Publié",
     "hidden": "Masqué",
     "product": "Produit",
@@ -943,7 +944,19 @@
     "products": "{n} produits",
     "imageRequired": "Choisissez une photo.",
     "arabicNeeded": "Écrivez d'abord la description en arabe.",
-    "pickLegend": "Produits du look"
+    "pickLegend": "Produits du look",
+    "name": "Nom du look (facultatif)",
+    "colorsLegend": "Couleur de chaque pièce sur la photo",
+    "colorsHint": "Facultatif : cette couleur est présélectionnée pour le client (ex. noir, beige). Vide = première couleur en stock.",
+    "colorPlaceholder": "Couleur",
+    "bundleLegend": "Prix du look complet",
+    "percentLabel": "Remise si toutes les pièces",
+    "percentHint": "Appliquée seulement si le client prend toutes les pièces (toute taille ou couleur). S'il en manque une, chaque pièce revient à son prix normal. Vide = pas de remise. Non cumulable avec un code promo : le client obtient la plus grande remise.",
+    "piecesTotal": "Total des pièces ({n})",
+    "lookPrice": "Prix du look",
+    "customerSaves": "Le client économise",
+    "needTwo": "Il faut au moins 2 pièces pour un prix de look.",
+    "percentInvalid": "Saisissez un pourcentage entre 1 et 90."
   },
   "storeSales": {
     "title": "Ventes en boutique",

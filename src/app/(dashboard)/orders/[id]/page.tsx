@@ -90,7 +90,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <dl className="mt-3 space-y-2 border-t border-border pt-4 text-sm">
                 <Line k={t("subtotal")} v={money(o.subtotal)} />
                 <Line k={t("shipping")} v={o.shippingFee === 0 ? t("free") : money(o.shippingFee)} />
-                {o.discountTotal > 0 ? <Line k={`${t("discount")}${o.discountCode ? ` (${o.discountCode})` : ""}`} v={`-${money(o.discountTotal)}`} /> : null}
+                {o.looks.map((b, i) => (
+                  <Line key={i} k={`${t("lookDiscount")}${b.name ? ` «${b.name}»` : ""} (${b.percent}%)${b.sets > 1 ? ` ×${b.sets}` : ""}`} v={`-${money(b.amount)}`} />
+                ))}
+                {o.discountTotal - o.lookDiscount > 0 ? <Line k={`${t("discount")}${o.discountCode ? ` (${o.discountCode})` : ""}`} v={`-${money(o.discountTotal - o.lookDiscount)}`} /> : null}
                 <div className="flex items-center justify-between border-t border-border pt-3 text-base font-semibold"><dt>{t("total")}</dt><dd>{money(o.total)}</dd></div>
                 <Line k={t("payment")} v={`${t(o.paymentMethod)} · ${t(o.paymentStatus)}`} />
                 <Line k={t("adFrom")} v={o.ad ? [o.ad.source, o.ad.campaign, o.ad.content].filter(Boolean).join(" · ") || o.ad.medium : t("noAd")} />

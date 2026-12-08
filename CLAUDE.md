@@ -104,6 +104,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Category tree + kids** (2026-12-07): Catalog → each category can sit under another one ("Under which category?" in its form; ≤4 levels; the list is shown as an indented tree, arrows reorder among sister categories; deleting a category with sub-categories is refused with a clear message). Product form category list is indented; "Who is this for?" (form + one-tap select on each row) gains Kids: Garçon / Fille / both. Storefront → "Women, Men, Kids" gets a Kids' page section (show/hide, title, subtitle, cover). The storefront builds the breadcrumbs (Accueil › Homme › Vestes › Doudounes) from this (API 0.31.0).
 
+- [x] **Shop the look + look price** (2026-12-08): Storefront → Home → Looks: each look gets a name (ar/fr/en), the color of each piece as worn in the photo (typed in any language, stored by its common key like products) and a "discount when every piece is bought" percent with a live preview (pieces total → look price → customer saves); the list shows the name and "-10% · look price". The order page shows the look discount line apart from the promo code (API 0.32.0). `ProductPicker` gains `onChange`; `LookPieces` (client) holds the pieces, colors and percent.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

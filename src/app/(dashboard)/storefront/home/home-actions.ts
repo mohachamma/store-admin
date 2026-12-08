@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { readI18n } from "@/components/form/fields";
+import { colorKeyFromAnyLanguage } from "@/lib/color-lookup";
 import type { FormState } from "@/components/form/FormSheet";
 import { api } from "@/lib/api";
 import type { AdminWhyUs } from "@/lib/api/types";
@@ -83,7 +84,16 @@ export async function saveLookAction(_prev: FormState, form: FormData): Promise<
   const t = await getTranslations("looks");
   const tf = await getTranslations("form");
   const alt = readI18n(form, "alt");
-  if (arabicMissing(alt)) return { error: t("arabicNeeded") };
+  const name = readI18n(form, "name");
+  if (arabicMissing(alt) || arabicMissing(name)) return { error: t("arabicNeeded") };
+  const pctRaw = String(form.get("discountPercent") ?? "").trim();
+  const pct = pctRaw ? Number(pctRaw) : null;
+  if (pct !== null && !(Number.isInteger(pct) && pct >= 1 && pct <= 90)) return { error: t("percentInvalid") };
+  // A color typed in Arabic, French or English is stored by its common key ("أسود" → black), like on products.
+  const colors = form.getAll("productColors").map((v) => {
+    const typed = String(v).trim();
+    return typed ? colorKeyFromAnyLanguage(typed) ?? typed : null;
+  });
   try {
     let imageUrl = String(form.get("imageUrl") ?? "");
     const file = form.get("image");
@@ -97,6 +107,9 @@ export async function saveLookAction(_prev: FormState, form: FormData): Promise<
       alt,
       collectionId: String(form.get("collectionId") ?? "") || null,
       productIds: form.getAll("productIds").map(String).slice(0, 12),
+      productColors: colors.slice(0, 12),
+      name,
+      discountPercent: pct,
       isPublished: form.get("isPublished") === "on",
     });
   } catch {
