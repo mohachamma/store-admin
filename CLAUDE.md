@@ -108,6 +108,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Automatic background removal for looks** (2026-12-09): the look photo field has "Remove the background automatically" (on by default). The photo is cut out in the owner's browser with MODNet (human matting, Apache-2.0, ~7 MB, loaded once then cached by the browser) through `@huggingface/transformers` (`src/lib/remove-background.ts`), trimmed around the person and saved as a transparent WebP (PNG on Safari, `optimizeImage({keepAlpha})`), so models stand cleanly on the storefront's look stage. Unticking redoes the photo without cutting; if it fails (no connection, no person found) the photo is kept as it was. `ImageField` gains `cutout`. No API change.
 
+- [x] **Background removal for product photos** (2026-12-09): the product form's photo card has "Remove the background of new photos" (off by default), using the same MODNet cut-out as looks (`removeBackground`): photos of a model wearing the piece become transparent; photos of the piece alone (no person) are kept as they were, with a note counting them. No new library, no API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

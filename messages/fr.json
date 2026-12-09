@@ -371,7 +371,11 @@
     "audienceKidsGroup": "Enfant",
     "audienceBoys": "Garçon",
     "audienceGirls": "Fille",
-    "audienceKids": "Enfant — garçon et fille"
+    "audienceKids": "Enfant — garçon et fille",
+    "cutout": "Supprimer le fond des nouvelles photos",
+    "cutoutHint": "Pour les photos où un mannequin porte la pièce : la personne reste avec ses vêtements, sur fond transparent. Les photos de la pièce seule (sans personne) restent telles quelles.",
+    "cutting": "Suppression du fond et envoi des photos… (la première fois peut prendre une minute)",
+    "cutoutKept": "{count, plural, one {# photo gardée telle quelle} other {# photos gardées telles quelles}} (aucune personne trouvée ou pas de connexion)."
   },
   "inventory": {
     "costPlaceholder": "Coût",
