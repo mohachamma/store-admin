@@ -181,3 +181,10 @@ body {
     animation: none !important;
   }
 }
+
+/* Behind a transparent picture (a cut-out model), so the owner sees what was removed. */
+.checkerboard {
+  background-color: #fff;
+  background-image: conic-gradient(#e5e5e5 25%, transparent 0 50%, #e5e5e5 0 75%, transparent 0);
+  background-size: 12px 12px;
+}

@@ -11,7 +11,7 @@ export async function LookForm({ look, collections, products }: { look?: AdminLo
   return (
     <>
       {look ? <input type="hidden" name="id" value={look.id} /> : null}
-      <ImageField name="image" label={t("image")} currentUrl={look?.imageUrl ?? null} maxSize={1200} />
+      <ImageField name="image" label={t("image")} currentUrl={look?.imageUrl ?? null} maxSize={1200} cutout />
       <I18nFields name="name" label={t("name")} defaults={look?.name} />
       <I18nFields name="alt" label={t("alt")} defaults={look?.alt} />
       <Field label={t("collection")} htmlFor="look-collection" hint={t("collectionHint")}>

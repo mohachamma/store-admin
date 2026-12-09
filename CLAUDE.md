@@ -106,6 +106,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Shop the look + look price** (2026-12-08): Storefront → Home → Looks: each look gets a name (ar/fr/en), the color of each piece as worn in the photo (typed in any language, stored by its common key like products) and a "discount when every piece is bought" percent with a live preview (pieces total → look price → customer saves); the list shows the name and "-10% · look price". The order page shows the look discount line apart from the promo code (API 0.32.0). `ProductPicker` gains `onChange`; `LookPieces` (client) holds the pieces, colors and percent.
 
+- [x] **Automatic background removal for looks** (2026-12-09): the look photo field has "Remove the background automatically" (on by default). The photo is cut out in the owner's browser with MODNet (human matting, Apache-2.0, ~7 MB, loaded once then cached by the browser) through `@huggingface/transformers` (`src/lib/remove-background.ts`), trimmed around the person and saved as a transparent WebP (PNG on Safari, `optimizeImage({keepAlpha})`), so models stand cleanly on the storefront's look stage. Unticking redoes the photo without cutting; if it fails (no connection, no person found) the photo is kept as it was. `ImageField` gains `cutout`. No API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`
