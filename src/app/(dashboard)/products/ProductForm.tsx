@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Audience, AdminBrand, AdminCategory, AdminProduct, ProductInput } from "@/lib/api/types";
 import { optimizeImage } from "@/lib/image-optimize";
+import { removeBackground } from "@/lib/remove-background";
 import { cn } from "@/lib/utils";
 import { deleteProductAction, saveProductAction, uploadProductImageAction } from "./actions";
 import { AUDIENCES, AudienceOptions } from "./AudienceSelect";
@@ -59,6 +60,9 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
   const [images, setImages] = useState<{ url: string; color: string }[]>(product?.images.map((i) => ({ url: i.url, color: i.color ?? "" })) ?? []);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState(false);
+  // Off by default: most product photos are already clean. Uses the "precise" engine (any object, not only people).
+  const [cutout, setCutout] = useState(false);
+  const [cutKept, setCutKept] = useState(0);
   const [rows, setRows] = useState<Row[]>(product?.variants.map(toRow) ?? []);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,11 +80,21 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
     setImageError(false);
+    setCutKept(0);
     setUploading(true);
     const urls: string[] = [];
     for (const file of Array.from(files).slice(0, MAX_IMAGES - images.length)) {
       try {
-        const { file: small } = await optimizeImage(file, { maxSize: 1600 }); // resized + WebP in the browser first
+        let source = file;
+        if (cutout) {
+          try {
+            source = await removeBackground(file, { engine: "precise", trim: false }); // keeps the photo's framing
+          } catch (e) {
+            console.warn("background removal failed", e);
+            setCutKept((n) => n + 1); // nothing found in front or no connection: the photo is kept as it was
+          }
+        }
+        const { file: small } = await optimizeImage(source, { maxSize: 1600, keepAlpha: source !== file }); // resized + WebP in the browser first
         const form = new FormData();
         form.append("file", small);
         const r = await uploadProductImageAction(form);
@@ -183,6 +197,15 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
           </Button>
         </CardHeader>
         <CardContent className="space-y-3">
+          <label className="flex cursor-pointer items-start gap-2 text-xs text-foreground/80">
+            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--ink)]" checked={cutout} disabled={uploading} onChange={(e) => setCutout(e.target.checked)} />
+            <span>
+              {t("cutout")}
+              <span className="block text-[11px] text-muted-foreground">{t("cutoutHint")}</span>
+            </span>
+          </label>
+          {uploading && cutout ? <p className="text-[11px] text-muted-foreground">{t("cutting")}</p> : null}
+          {cutKept > 0 && !uploading ? <p role="status" className="text-[11px] text-amber-400 light:text-amber-700">{t("cutoutKept", { count: cutKept })}</p> : null}
           <input ref={fileInput} type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} onChange={(e) => void onFiles(e.target.files)} />
           {images.length === 0 && !uploading ? (
             <button type="button" onClick={() => fileInput.current?.click()} className="grid w-full place-items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-sm text-muted-foreground">

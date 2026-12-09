@@ -120,7 +120,13 @@
     "cutting": "Suppression du fond… (la première fois peut prendre une minute)",
     "cutoutDone": "Fond supprimé.",
     "cutoutNoPerson": "Aucune personne trouvée sur la photo : elle est gardée telle quelle.",
-    "cutoutFailed": "Impossible de supprimer le fond (vérifiez la connexion) : la photo est gardée telle quelle."
+    "cutoutFailed": "Impossible de supprimer le fond (vérifiez la connexion) : la photo est gardée telle quelle.",
+    "cutoutEngine": "Méthode de détourage",
+    "cutoutFast": "Rapide",
+    "cutoutFastHint": "Mannequin seul, marche sur téléphone",
+    "cutoutPrecise": "Précis",
+    "cutoutPreciseHint": "Garde le sac et les détails, sur ordinateur",
+    "cuttingPrecise": "Détourage précis… (la première fois l'outil se télécharge, environ 100 Mo, cela peut prendre quelques minutes)"
   },
   "brands": {
     "title": "Marques",
@@ -371,7 +377,11 @@
     "audienceKidsGroup": "Enfant",
     "audienceBoys": "Garçon",
     "audienceGirls": "Fille",
-    "audienceKids": "Enfant — garçon et fille"
+    "audienceKids": "Enfant — garçon et fille",
+    "cutout": "Supprimer le fond des nouvelles photos (précis)",
+    "cutoutHint": "Détoure n'importe quelle pièce : vêtement seul, chaussure, sac ou mannequin. Plus lent (20 à 60 s par photo), de préférence sur ordinateur. La première fois, l'outil se télécharge (environ 100 Mo) et reste dans votre navigateur.",
+    "cutting": "Suppression du fond et envoi des photos… (la première fois peut prendre quelques minutes)",
+    "cutoutKept": "{count, plural, one {# photo gardée telle quelle} other {# photos gardées telles quelles}} (rien trouvé au premier plan, pas de connexion ou appareil trop limité)."
   },
   "inventory": {
     "costPlaceholder": "Coût",

@@ -110,6 +110,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Background removal for product photos — removed** (2026-12-09): MODNet (made for people) punched holes into a jacket photographed alone, so the option was taken out of the product form; product photos are uploaded as they are. Looks keep the cut-out. A general cut-out model (BiRefNet) may come later.
 
+- [x] **Precise cut-out (BiRefNet)** (2026-12-09): `removeBackground(file, {engine, trim})` has two engines: `fast` = MODNet (people only, phone-friendly) and `precise` = BiRefNet lite 512 (`studioludens/birefnet-lite-512`, MIT, fp16 ~100 MB, revision pinned; any foreground object: garment alone, bag, shoes). Precise uses WebGPU when the GPU supports fp16 (`shader-f16`), else WASM (~15–35 s per photo on a CPU). Look photo field: "Fast / Precise" choice under "Remove the background" (fast by default; switching redoes the photo). Product form: "Remove the background of new photos (precise)" back, off by default, keeps the photo's framing (`trim: false`). Failures keep the original photo and log a console warning. No API change.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

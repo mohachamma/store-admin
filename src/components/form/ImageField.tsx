@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatBytes, optimizeImage } from "@/lib/image-optimize";
-import { removeBackground } from "@/lib/remove-background";
+import { type CutoutEngine, removeBackground } from "@/lib/remove-background";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
  * then posted as `${name}` (a File) with the current URL as `${name}Url` (empty string = removed).
  *
  * maxSize: longest side in px — logos ~600, offer/banner images ~1400, product photos ~1600.
- * cutout: offer "remove the background automatically" (on by default) — for look photos of a model; the result is a
+ * cutout: offer "remove the background automatically" (on by default, "fast" engine; "precise" for bags and fine
+ * edges, better on a computer) — for look photos of a model; the result is a
  * transparent picture trimmed around the person. If it fails, the photo is kept as it was.
  */
 export function ImageField({
@@ -39,11 +40,12 @@ export function ImageField({
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cut, setCut] = useState(cutout);
+  const [engine, setEngine] = useState<CutoutEngine>("fast");
   const [step, setStep] = useState<"optimizing" | "cutting">("optimizing");
   const [isCut, setIsCut] = useState(false);
   const original = useRef<File | null>(null);
 
-  async function onPick(file: File | undefined, removeBg = cut) {
+  async function onPick(file: File | undefined, removeBg = cut, using = engine) {
     const el = input.current;
     if (!file || !el) return;
     original.current = file;
@@ -58,9 +60,10 @@ export function ImageField({
       if (removeBg) {
         setStep("cutting");
         try {
-          source = await removeBackground(file);
+          source = await removeBackground(file, { engine: using });
           setIsCut(true);
         } catch (e) {
+          console.warn("background removal failed", e);
           note = e instanceof Error && e.message === "no_subject" ? t("cutoutNoPerson") : t("cutoutFailed");
         }
       }
@@ -140,7 +143,32 @@ export function ImageField({
           </span>
         </label>
       ) : null}
-      {busy ? <p className="text-[11px] text-muted-foreground">{step === "cutting" ? t("cutting") : t("optimizing")}</p> : null}
+      {cutout && cut ? (
+        <div role="radiogroup" aria-label={t("cutoutEngine")} className="flex flex-wrap gap-2 ps-6">
+          {(["fast", "precise"] as const).map((e) => (
+            <button
+              key={e}
+              type="button"
+              role="radio"
+              aria-checked={engine === e}
+              disabled={busy}
+              onClick={() => {
+                if (engine === e) return;
+                setEngine(e);
+                if (original.current) void onPick(original.current, true, e);
+              }}
+              className={cn(
+                "rounded-full border px-3 py-1.5 text-start text-[11px] transition",
+                engine === e ? "border-ink bg-ink/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span className="block font-semibold">{t(e === "fast" ? "cutoutFast" : "cutoutPrecise")}</span>
+              <span className="block text-[10px] opacity-80">{t(e === "fast" ? "cutoutFastHint" : "cutoutPreciseHint")}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {busy ? <p className="text-[11px] text-muted-foreground">{step === "cutting" ? t(engine === "precise" ? "cuttingPrecise" : "cutting") : t("optimizing")}</p> : null}
       {info ? <p className="text-[11px] text-emerald-400 light:text-emerald-700">{info}</p> : null}
       {error ? (
         <p role="alert" className="text-[11px] text-destructive">
