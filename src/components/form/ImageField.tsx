@@ -7,15 +7,16 @@ import { Button } from "@/components/ui/button";
 import { formatBytes, optimizeImage } from "@/lib/image-optimize";
 import { type CutoutEngine, removeBackground } from "@/lib/remove-background";
 import { cn } from "@/lib/utils";
+import { CutoutChoice } from "./CutoutChoice";
 
 /**
  * Image picker (gallery or camera on a phone). The picked picture is resized and converted to WebP in the browser,
  * then posted as `${name}` (a File) with the current URL as `${name}Url` (empty string = removed).
  *
  * maxSize: longest side in px — logos ~600, offer/banner images ~1400, product photos ~1600.
- * cutout: offer "remove the background automatically" (on by default, "fast" engine; "precise" for bags and fine
- * edges, better on a computer) — for look photos of a model; the result is a
- * transparent picture trimmed around the person. If it fails, the photo is kept as it was.
+ * Every image field offers "remove the background" (Fast / Precise, see CutoutChoice); if it fails the photo is kept.
+ * cutout: the option starts ticked (look photos of a model). trim: cut the picture down around the subject (looks),
+ * otherwise the photo keeps its framing (banners, covers, logos).
  */
 export function ImageField({
   name,
@@ -24,6 +25,7 @@ export function ImageField({
   contain = false,
   maxSize = 1400,
   cutout = false,
+  trim = false,
 }: {
   name: string;
   label: string;
@@ -31,6 +33,7 @@ export function ImageField({
   contain?: boolean;
   maxSize?: number;
   cutout?: boolean;
+  trim?: boolean;
 }) {
   const t = useTranslations("form");
   const input = useRef<HTMLInputElement>(null);
@@ -40,7 +43,8 @@ export function ImageField({
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cut, setCut] = useState(cutout);
-  const [engine, setEngine] = useState<CutoutEngine>("fast");
+  // Looks (people) start on the fast engine; logos, banners and covers are usually objects: precise.
+  const [engine, setEngine] = useState<CutoutEngine>(cutout ? "fast" : "precise");
   const [step, setStep] = useState<"optimizing" | "cutting">("optimizing");
   const [isCut, setIsCut] = useState(false);
   const original = useRef<File | null>(null);
@@ -60,7 +64,7 @@ export function ImageField({
       if (removeBg) {
         setStep("cutting");
         try {
-          source = await removeBackground(file, { engine: using });
+          source = await removeBackground(file, { engine: using, trim });
           setIsCut(true);
         } catch (e) {
           console.warn("background removal failed", e);
@@ -124,50 +128,17 @@ export function ImageField({
           ) : null}
         </div>
       </div>
-      {cutout ? (
-        <label className="flex cursor-pointer items-start gap-2 text-xs text-foreground/80">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 accent-[var(--ink)]"
-            checked={cut}
-            disabled={busy}
-            onChange={(e) => {
-              setCut(e.target.checked);
-              // Already picked a photo: redo it with the new choice.
-              if (original.current) void onPick(original.current, e.target.checked);
-            }}
-          />
-          <span>
-            {t("cutout")}
-            <span className="block text-[11px] text-muted-foreground">{t("cutoutHint")}</span>
-          </span>
-        </label>
-      ) : null}
-      {cutout && cut ? (
-        <div role="radiogroup" aria-label={t("cutoutEngine")} className="flex flex-wrap gap-2 ps-6">
-          {(["fast", "precise"] as const).map((e) => (
-            <button
-              key={e}
-              type="button"
-              role="radio"
-              aria-checked={engine === e}
-              disabled={busy}
-              onClick={() => {
-                if (engine === e) return;
-                setEngine(e);
-                if (original.current) void onPick(original.current, true, e);
-              }}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-start text-[11px] transition",
-                engine === e ? "border-ink bg-ink/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span className="block font-semibold">{t(e === "fast" ? "cutoutFast" : "cutoutPrecise")}</span>
-              <span className="block text-[10px] opacity-80">{t(e === "fast" ? "cutoutFastHint" : "cutoutPreciseHint")}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <CutoutChoice
+        enabled={cut}
+        engine={engine}
+        disabled={busy}
+        onChange={(on, e) => {
+          setCut(on);
+          setEngine(e);
+          // Already picked a photo: redo it with the new choice.
+          if (original.current) void onPick(original.current, on, e);
+        }}
+      />
       {busy ? <p className="text-[11px] text-muted-foreground">{step === "cutting" ? t(engine === "precise" ? "cuttingPrecise" : "cutting") : t("optimizing")}</p> : null}
       {info ? <p className="text-[11px] text-emerald-400 light:text-emerald-700">{info}</p> : null}
       {error ? (
