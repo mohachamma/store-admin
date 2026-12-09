@@ -114,7 +114,13 @@
     "optional": "Facultatif",
     "optimizing": "Optimisation de l'image…",
     "optimized": "Image réduite de {before} à {after} ({size}) pour un chargement plus rapide.",
-    "imageError": "Impossible de lire cette image. Essayez-en une autre (PNG, JPG ou WebP)."
+    "imageError": "Impossible de lire cette image. Essayez-en une autre (PNG, JPG ou WebP).",
+    "cutout": "Supprimer le fond automatiquement",
+    "cutoutHint": "Seul le mannequin reste, sur fond transparent, pour se tenir sur le sol des looks de la boutique. La première fois, l'outil se télécharge (environ 7 Mo), ensuite c'est plus rapide.",
+    "cutting": "Suppression du fond… (la première fois peut prendre une minute)",
+    "cutoutDone": "Fond supprimé.",
+    "cutoutNoPerson": "Aucune personne trouvée sur la photo : elle est gardée telle quelle.",
+    "cutoutFailed": "Impossible de supprimer le fond (vérifiez la connexion) : la photo est gardée telle quelle."
   },
   "brands": {
     "title": "Marques",

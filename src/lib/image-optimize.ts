@@ -9,6 +9,8 @@ export interface OptimizeOptions {
   maxSize: number;
   /** WebP quality 0–1. */
   quality?: number;
+  /** The picture has a transparent background that must survive (a cut-out model): never flatten it on white. */
+  keepAlpha?: boolean;
 }
 
 export interface OptimizeResult {
@@ -43,7 +45,7 @@ const load = (url: string) =>
     img.src = url;
   });
 
-export async function optimizeImage(file: File, { maxSize, quality = 0.82 }: OptimizeOptions): Promise<OptimizeResult> {
+export async function optimizeImage(file: File, { maxSize, quality = 0.82, keepAlpha = false }: OptimizeOptions): Promise<OptimizeResult> {
   if (!file.type.startsWith("image/") || file.type === "image/svg+xml") throw new Error("unsupported");
 
   const url = URL.createObjectURL(file);
@@ -65,7 +67,7 @@ export async function optimizeImage(file: File, { maxSize, quality = 0.82 }: Opt
     let blob = await toBlob(canvas, "image/webp", quality);
     let ext = "webp";
     if (!blob || blob.type !== "image/webp") {
-      const mayHaveAlpha = file.type !== "image/jpeg" && maxSize <= 700;
+      const mayHaveAlpha = keepAlpha || (file.type !== "image/jpeg" && maxSize <= 700);
       blob = mayHaveAlpha ? await toBlob(canvas, "image/png", quality) : null;
       ext = "png";
       if (!blob || blob.type !== "image/png") {

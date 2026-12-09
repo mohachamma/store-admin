@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatBytes, optimizeImage } from "@/lib/image-optimize";
+import { removeBackground } from "@/lib/remove-background";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils";
  * then posted as `${name}` (a File) with the current URL as `${name}Url` (empty string = removed).
  *
  * maxSize: longest side in px — logos ~600, offer/banner images ~1400, product photos ~1600.
+ * cutout: offer "remove the background automatically" (on by default) — for look photos of a model; the result is a
+ * transparent picture trimmed around the person. If it fails, the photo is kept as it was.
  */
 export function ImageField({
   name,
@@ -19,12 +22,14 @@ export function ImageField({
   currentUrl,
   contain = false,
   maxSize = 1400,
+  cutout = false,
 }: {
   name: string;
   label: string;
   currentUrl: string | null;
   contain?: boolean;
   maxSize?: number;
+  cutout?: boolean;
 }) {
   const t = useTranslations("form");
   const input = useRef<HTMLInputElement>(null);
@@ -33,23 +38,42 @@ export function ImageField({
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cut, setCut] = useState(cutout);
+  const [step, setStep] = useState<"optimizing" | "cutting">("optimizing");
+  const [isCut, setIsCut] = useState(false);
+  const original = useRef<File | null>(null);
 
-  async function onPick(file: File | undefined) {
+  async function onPick(file: File | undefined, removeBg = cut) {
     const el = input.current;
     if (!file || !el) return;
+    original.current = file;
     setError(null);
     setInfo(null);
     setBusy(true);
     el.setCustomValidity(t("optimizing")); // blocks submitting until the optimised file is ready
     try {
-      const r = await optimizeImage(file, { maxSize });
+      let source = file;
+      let note: string | null = null;
+      setIsCut(false);
+      if (removeBg) {
+        setStep("cutting");
+        try {
+          source = await removeBackground(file);
+          setIsCut(true);
+        } catch (e) {
+          note = e instanceof Error && e.message === "no_subject" ? t("cutoutNoPerson") : t("cutoutFailed");
+        }
+      }
+      setStep("optimizing");
+      const r = await optimizeImage(source, { maxSize, keepAlpha: source !== file });
+      if (note) setError(note);
       // Swap the picked file for the optimised one, so the form posts the small version.
       const dt = new DataTransfer();
       dt.items.add(r.file);
       el.files = dt.files;
       setPreview(URL.createObjectURL(r.file));
       setRemoved(false);
-      setInfo(t("optimized", { before: formatBytes(r.originalBytes), after: formatBytes(r.file.size), size: `${r.width}×${r.height}` }));
+      setInfo((source !== file ? t("cutoutDone") + " " : "") + t("optimized", { before: formatBytes(file.size), after: formatBytes(r.file.size), size: `${r.width}×${r.height}` }));
     } catch {
       el.value = "";
       setError(t("imageError"));
@@ -63,12 +87,12 @@ export function ImageField({
     <div className="space-y-2">
       <p className="text-xs font-semibold text-foreground/80">{label}</p>
       <div className="flex items-center gap-3">
-        <div className={cn("grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-secondary", contain && "p-2")}>
+        <div className={cn("grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-secondary", contain && "p-2", isCut && !busy && "checkerboard")}>
           {busy ? (
             <Loader2 className="size-5 animate-spin text-muted-foreground" />
           ) : preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- local preview / admin-uploaded URL
-            <img src={preview} alt="" className={cn("size-full", contain ? "object-contain" : "object-cover")} />
+            <img src={preview} alt="" className={cn("size-full", contain || isCut ? "object-contain" : "object-cover")} />
           ) : (
             <ImagePlus className="size-6 text-muted-foreground" strokeWidth={1.5} />
           )}
@@ -87,6 +111,8 @@ export function ImageField({
                 setPreview(null);
                 setRemoved(true);
                 setInfo(null);
+                setIsCut(false);
+                original.current = null;
                 if (input.current) input.current.value = "";
               }}
             >
@@ -95,7 +121,26 @@ export function ImageField({
           ) : null}
         </div>
       </div>
-      {busy ? <p className="text-[11px] text-muted-foreground">{t("optimizing")}</p> : null}
+      {cutout ? (
+        <label className="flex cursor-pointer items-start gap-2 text-xs text-foreground/80">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-[var(--ink)]"
+            checked={cut}
+            disabled={busy}
+            onChange={(e) => {
+              setCut(e.target.checked);
+              // Already picked a photo: redo it with the new choice.
+              if (original.current) void onPick(original.current, e.target.checked);
+            }}
+          />
+          <span>
+            {t("cutout")}
+            <span className="block text-[11px] text-muted-foreground">{t("cutoutHint")}</span>
+          </span>
+        </label>
+      ) : null}
+      {busy ? <p className="text-[11px] text-muted-foreground">{step === "cutting" ? t("cutting") : t("optimizing")}</p> : null}
       {info ? <p className="text-[11px] text-emerald-400 light:text-emerald-700">{info}</p> : null}
       {error ? (
         <p role="alert" className="text-[11px] text-destructive">
