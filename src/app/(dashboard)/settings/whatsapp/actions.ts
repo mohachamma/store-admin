@@ -12,7 +12,7 @@ export async function saveWhatsappMessagesAction(_prev: FormState, form: FormDat
   const text = (k: string, l: string) => String(form.get(`${k}_${l}`) ?? "").trim();
   const group = (k: string) => ({ ar: text(k, "ar"), fr: text(k, "fr"), en: text(k, "en") });
   try {
-    await api.saveWhatsappMessages(token, { ask: group("ask"), confirm: group("confirm"), tracking: group("tracking") });
+    await api.saveWhatsappMessages(token, { ask: group("ask"), confirm: group("confirm"), tracking: group("tracking"), backInStock: group("backInStock") });
   } catch {
     return { error: t("errors.generic") };
   }

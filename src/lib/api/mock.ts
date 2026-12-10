@@ -58,6 +58,7 @@ interface MockDb {
   whatsapp: WhatsappMessages;
   team: TeamMember[];
   storeSales: (StoreSale & { variantId: string })[];
+  stockAlerts?: { id: string; variantId: string; phone: string | null; locale: "ar" | "fr" | "en"; createdAt: string; notifiedAt: string | null }[];
   customers: (AdminCustomerRow & { note: string; favorites: number; phone: string | null })[];
 }
 /** An order as the dashboard shows it, with the customer's contact details kept only while it is pending (like the real API). */
@@ -122,6 +123,7 @@ const db = (): MockDb =>
       ask: { ar: "مرحباً {name} 👋\nاستلمنا طلبك رقم #{number} بقيمة {total}.\nهل تؤكد الطلب؟ أجبنا بـ «نعم» ليتم شحنه إليك.", fr: "Bonjour {name}, confirmez-vous la commande n°{number} ({total}) ?", en: "Hello {name}, do you confirm order #{number} ({total})?" },
       confirm: { ar: "مرحباً، أؤكد طلبي رقم #{number} ✅", fr: "Bonjour, je confirme ma commande n°{number} ✅", en: "Hello, I confirm my order #{number} ✅" },
       tracking: { ar: "تم تأكيد طلبك رقم #{number} ✅\nرقم التتبع: {tracking}\nتابع طلبك: {link}", fr: "Commande n°{number} confirmée ✅ Suivi : {tracking} {link}", en: "Order #{number} confirmed ✅ Tracking: {tracking} {link}" },
+      backInStock: { ar: "مرحباً 👋\nالمقاس الذي طلبته عاد إلى المخزون: {product} — المقاس {size} {color}\nالكمية محدودة، اطلبه من هنا: {link}", fr: "Bonjour 👋\nLa taille demandée est de retour : {product} — taille {size} {color}\nStock limité, commandez ici : {link}", en: "Hello 👋\nThe size you asked for is back: {product} — size {size} {color}\nLimited stock, order here: {link}" },
     },
     freeShippingOver: 10000,
     sizeGuides: [
@@ -299,6 +301,48 @@ export const mockApi: AdminApi = {
     const v = db().products.flatMap((p) => p.variants).find((x) => x.id === s.variantId);
     if (v) v.stock += s.quantity;
     return { ok: true as const, stockRestored: Boolean(v) };
+  },
+  async listStockAlerts(_t, locale) {
+    const lang = (locale === "fr" ? "fr" : "ar") as "ar" | "fr";
+    const all = db().products.flatMap((p) => p.variants.map((v) => ({ p, v })));
+    // Sample requests the first time: one size back in stock, one still sold out.
+    db().stockAlerts ??= all.slice(0, 2).flatMap(({ v }, i) => {
+      if (i === 1) v.stock = 0;
+      return ["0550123456", "0661987654", "0770112233"].slice(0, 3 - i).map((phone, j) => ({ id: newId("sa"), variantId: v.id, phone, locale: "ar" as const, createdAt: new Date(Date.now() - (j + 1) * 3 * 864e5).toISOString(), notifiedAt: null }));
+    });
+    const alerts = db().stockAlerts!;
+    const groups = all
+      .map(({ p, v }) => {
+        const mine = alerts.filter((a) => a.variantId === v.id);
+        const waiting = mine.filter((a) => !a.notifiedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        const text = db().whatsapp.backInStock.ar.replace("{product}", p.name.ar).replace("{size}", v.size).replace("{color}", `(${v.color})`).replace("{link}", `https://shop.example/ar/products/${p.slug}`);
+        return {
+          variantId: v.id, productId: p.id, productName: p.name[lang] || p.name.ar, image: p.images[0]?.url ?? null, color: v.color, size: v.size, stock: v.stock,
+          ready: v.stock > 0, waiting: waiting.length, notified: mine.length - waiting.length,
+          requests: waiting.map((a) => ({ id: a.id, createdAt: a.createdAt, phone: `${a.phone!.slice(0, 4)} •• •• ${a.phone!.slice(-2)}`, whatsappUrl: `https://wa.me/213${a.phone!.slice(1)}?text=${encodeURIComponent(text)}` })),
+        };
+      })
+      .filter((g) => g.waiting > 0)
+      .sort((a, b) => Number(b.ready) - Number(a.ready) || b.waiting - a.waiting);
+    const month = Date.now() - 30 * 864e5;
+    return {
+      groups,
+      totals: { waiting: groups.reduce((n, g) => n + g.waiting, 0), ready: groups.filter((g) => g.ready).reduce((n, g) => n + g.waiting, 0), notified30d: alerts.filter((a) => a.notifiedAt && Date.parse(a.notifiedAt) > month).length },
+    };
+  },
+  async markStockAlertsNotified(_t, ids) {
+    let n = 0;
+    for (const a of db().stockAlerts ?? []) {
+      if (!ids.includes(a.id) || a.notifiedAt) continue;
+      Object.assign(a, { notifiedAt: new Date().toISOString(), phone: null });
+      n++;
+    }
+    return n;
+  },
+  async deleteStockAlerts(_t, ids) {
+    const before = db().stockAlerts?.length ?? 0;
+    db().stockAlerts = (db().stockAlerts ?? []).filter((a) => !ids.includes(a.id));
+    return before - db().stockAlerts!.length;
   },
   async deleteOrder(_t, id) {
     const o = orderById(id);

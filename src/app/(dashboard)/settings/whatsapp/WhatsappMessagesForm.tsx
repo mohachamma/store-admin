@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { WhatsappMessages } from "@/lib/api/types";
 import { saveWhatsappMessagesAction } from "./actions";
 
-const KEYS = ["ask", "confirm", "tracking"] as const;
+const KEYS = ["ask", "confirm", "tracking", "backInStock"] as const;
 const LANGS = ["ar", "fr", "en"] as const;
 
 /** The three WhatsApp message texts, in the three languages. {name} {number} {total} {tracking} {link} are filled in automatically. */

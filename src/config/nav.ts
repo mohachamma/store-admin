@@ -1,6 +1,7 @@
 import {
   Award,
   BadgePercent,
+  BellRing,
   Crosshair,
   FileText,
   FolderTree,
@@ -28,7 +29,7 @@ export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "market
 
 export type NavKey =
   | "overview"
-  | "orders" | "storeSales" | "customers" | "discounts"
+  | "orders" | "storeSales" | "stockAlerts" | "customers" | "discounts"
   | "products" | "catalog" | "sizeGuides" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "ads" | "tracking" | "profit"
@@ -55,6 +56,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { key: "orders", href: "/orders", icon: Package, primary: true },
       { key: "storeSales", href: "/store-sales", icon: ShoppingBag },
+      { key: "stockAlerts", href: "/stock-alerts", icon: BellRing },
       { key: "customers", href: "/customers", icon: Users },
       { key: "discounts", href: "/discounts", icon: TicketPercent },
     ],
