@@ -1,4 +1,4 @@
-import type { AdminApi, AdminSizeGuide, AdminTracking, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale } from "./types";
+import type { AdminApi, AdminSizeGuide, AdminTracking, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale, AdminReview, ReviewSettings } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -58,6 +58,8 @@ interface MockDb {
   whatsapp: WhatsappMessages;
   team: TeamMember[];
   storeSales: (StoreSale & { variantId: string })[];
+  reviews?: AdminReview[];
+  reviewSettings?: ReviewSettings;
   stockAlerts?: { id: string; variantId: string; phone: string | null; locale: "ar" | "fr" | "en"; createdAt: string; notifiedAt: string | null }[];
   customers: (AdminCustomerRow & { note: string; favorites: number; phone: string | null })[];
 }
@@ -301,6 +303,36 @@ export const mockApi: AdminApi = {
     const v = db().products.flatMap((p) => p.variants).find((x) => x.id === s.variantId);
     if (v) v.stock += s.quantity;
     return { ok: true as const, stockRestored: Boolean(v) };
+  },
+  async listReviews(_t, query, locale) {
+    const lang = (locale === "fr" ? "fr" : "ar") as "ar" | "fr";
+    db().reviews ??= db().products.slice(0, 4).map((p, i) => ({
+      id: newId("rv"), rating: [5, 4, 2, 5][i]!, body: ["قماش ممتاز والمقاس مضبوط، أنصح به.", "Très belle qualité, taille un peu grand.", "اللون مختلف قليلاً عن الصورة.", ""][i]!,
+      name: ["أمينة ب.", "Karim", "سارة", "Yacine"][i]!, size: p.variants[0]?.size ?? "M", color: p.variants[0]?.color ?? "", photos: i === 0 ? [p.images[0]?.url ?? ""].filter(Boolean) : [],
+      createdAt: new Date(Date.now() - (i + 1) * 2 * 864e5).toISOString(), reply: i === 1 ? { text: "Merci Karim !", at: new Date().toISOString() } : null,
+      status: (["pending", "published", "pending", "hidden"] as const)[i]!, locale: (["ar", "fr", "ar", "fr"] as const)[i]!, productId: p.id, productName: p.name[lang] || p.name.ar, productSlug: p.slug, image: p.images[0]?.url ?? null, orderNumber: 1001 + i,
+    }));
+    const all = db().reviews!;
+    const items = all.filter((r) => !query.status || r.status === query.status);
+    const off = query.offset ?? 0;
+    const n = (s: string) => all.filter((r) => r.status === s).length;
+    return { items: items.slice(off, off + (query.limit ?? 30)), total: items.length, counts: { pending: n("pending"), published: n("published"), hidden: n("hidden") } };
+  },
+  async updateReview(_t, id, input) {
+    const r = db().reviews?.find((x) => x.id === id);
+    if (!r) throw fail(404, "Review not found");
+    if (input.status) r.status = input.status;
+    if (input.reply !== undefined) r.reply = input.reply ? { text: input.reply, at: new Date().toISOString() } : null;
+    return r;
+  },
+  async deleteReview(_t, id) {
+    db().reviews = (db().reviews ?? []).filter((x) => x.id !== id);
+  },
+  async getReviewSettings() {
+    return (db().reviewSettings ??= { enabled: true, autoPublish: false });
+  },
+  async saveReviewSettings(_t, input) {
+    db().reviewSettings = input;
   },
   async listStockAlerts(_t, locale) {
     const lang = (locale === "fr" ? "fr" : "ar") as "ar" | "fr";

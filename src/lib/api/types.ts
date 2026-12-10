@@ -23,6 +23,10 @@ export type StoreSaleDay = S["StoreSaleDay"];
 export type StoreSaleInput = S["StoreSaleInput"];
 export type StockAlertList = S["StockAlertList"];
 export type StockAlertGroup = S["StockAlertGroup"];
+export type AdminReview = S["AdminReview"];
+export type AdminReviewList = S["AdminReviewList"];
+export type ReviewSettings = S["ReviewSettings"];
+export type ReviewStatus = AdminReview["status"];
 export type TopProduct = S["AdminTopProduct"];
 export type LowStockProduct = S["AdminLowStockProduct"];
 export type StockLeft = S["AdminStockLeft"];
@@ -165,6 +169,14 @@ export interface AdminApi {
   /** Marks requests as told on WhatsApp: their phone numbers are erased. */
   markStockAlertsNotified(token: string, ids: string[]): Promise<number>;
   deleteStockAlerts(token: string, ids: string[]): Promise<number>;
+
+  /** Verified reviews (from delivered orders): to approve, published, hidden. */
+  listReviews(token: string, query: { status?: ReviewStatus; limit?: number; offset?: number }, locale: string): Promise<AdminReviewList>;
+  /** Publish / hide and/or answer publicly (reply null removes the answer). */
+  updateReview(token: string, id: string, input: { status?: "published" | "hidden"; reply?: string | null }, locale: string): Promise<AdminReview>;
+  deleteReview(token: string, id: string): Promise<void>;
+  getReviewSettings(token: string): Promise<ReviewSettings>;
+  saveReviewSettings(token: string, input: ReviewSettings): Promise<void>;
   listProducts(token: string, filters: ProductFilters, locale: string): Promise<AdminProductList>;
   getProduct(token: string, id: string): Promise<AdminProduct>;
   /** id = null creates; otherwise edits (images and variants are synchronised with the given lists). */
