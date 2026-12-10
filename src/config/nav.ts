@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Shirt,
+  Star,
   Store,
   TicketPercent,
   Truck,
@@ -30,7 +31,7 @@ export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "market
 export type NavKey =
   | "overview"
   | "orders" | "storeSales" | "stockAlerts" | "customers" | "discounts"
-  | "products" | "catalog" | "sizeGuides" | "brands"
+  | "products" | "catalog" | "sizeGuides" | "reviews" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "ads" | "tracking" | "profit"
   | "identity" | "store" | "shipping" | "whatsapp" | "team" | "account";
@@ -67,6 +68,7 @@ export const navGroups: NavGroup[] = [
       { key: "products", href: "/products", icon: Shirt, primary: true },
       { key: "catalog", href: "/catalog", icon: FolderTree },
       { key: "sizeGuides", href: "/size-guides", icon: Ruler },
+      { key: "reviews", href: "/reviews", icon: Star },
       { key: "brands", href: "/brands", icon: Award },
     ],
   },

@@ -38,7 +38,8 @@
     "storeSales": "Ventes en boutique",
     "sizeGuides": "Guides des tailles",
     "tracking": "Pixels Facebook & TikTok",
-    "stockAlerts": "Alertes de retour"
+    "stockAlerts": "Alertes de retour",
+    "reviews": "Avis"
   },
   "login": {
     "title": "Connexion",
@@ -1213,5 +1214,50 @@
     "delete": "Supprimer",
     "restock": "Modifier le stock dans la fiche produit",
     "privacy": "Le numéro du client est effacé dès que vous touchez « Envoyé » ou supprimez la demande ; les demandes sans réponse sont supprimées après 90 jours. Seul le nombre reste, pour connaître la demande par taille."
+  },
+  "reviews": {
+    "title": "Avis clients",
+    "subtitle": "Chaque avis vient d'une commande livrée : le client note chaque article depuis la page de sa commande, avec des photos s'il veut.",
+    "tabs": {
+      "pending": "À valider",
+      "published": "Publiés",
+      "hidden": "Masqués"
+    },
+    "empty": {
+      "pending": "Aucun avis à valider.",
+      "published": "Aucun avis publié pour l'instant.",
+      "hidden": "Aucun avis masqué."
+    },
+    "howItWorks": "Dès qu'une commande est livrée, le client voit « Notez vos articles » sur la page de sa commande (le lien envoyé avec le numéro de suivi).",
+    "size": "Taille {size}",
+    "stars": "{count} sur 5 étoiles",
+    "verified": "Achat vérifié",
+    "noText": "(note sans texte)",
+    "photo": "Photo du client",
+    "yourReply": "Votre réponse",
+    "reply": "Répondre",
+    "editReply": "Modifier la réponse",
+    "replyPlaceholder": "Merci pour votre avis…",
+    "replyHint": "Votre réponse s'affiche sous l'avis sur la boutique. Videz et enregistrez pour la supprimer.",
+    "close": "Fermer",
+    "publish": "Publier",
+    "hide": "Masquer",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer définitivement cet avis ? Le client pourra le réécrire.",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "settings": {
+      "title": "Réglages des avis",
+      "enabled": "Activer les avis",
+      "enabledHint": "Étoiles et avis sur la boutique, et le formulaire sur la page de commande.",
+      "autoPublish": "Publier sans validation",
+      "autoPublishHint": "Désactivé : chaque nouvel avis attend votre validation.",
+      "stateAuto": "Activés · publiés directement",
+      "stateManual": "Activés · à valider",
+      "stateOff": "Désactivés"
+    },
+    "errors": {
+      "generic": "Impossible d'enregistrer, réessayez."
+    }
   }
 }

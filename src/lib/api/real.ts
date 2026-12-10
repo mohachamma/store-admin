@@ -65,6 +65,15 @@ export const realApi: AdminApi = {
   listStoreSales: (token, date, locale) => call(`/admin/store-sales?locale=${locale}${date ? `&date=${date}` : ""}`, { token }),
   addStoreSale: (token, input, locale) => call(`/admin/store-sales?locale=${locale}`, { token, method: "POST", body: JSON.stringify(input) }),
   deleteStoreSale: (token, id) => call(`/admin/store-sales/${id}`, { token, method: "DELETE" }),
+  listReviews: (token, query, locale) => {
+    const u = new URLSearchParams({ locale, limit: String(query.limit ?? 30), offset: String(query.offset ?? 0) });
+    if (query.status) u.set("status", query.status);
+    return call(`/admin/reviews?${u}`, { token });
+  },
+  updateReview: (token, id, input, locale) => call(`/admin/reviews/${id}?locale=${locale}`, { token, method: "PUT", body: JSON.stringify(input) }),
+  deleteReview: async (token, id) => void (await call(`/admin/reviews/${id}`, { token, method: "DELETE" })),
+  getReviewSettings: (token) => call("/admin/reviews-settings", { token }),
+  saveReviewSettings: async (token, input) => void (await call("/admin/reviews-settings", { token, method: "PUT", body: JSON.stringify(input) })),
   listStockAlerts: (token, locale) => call(`/admin/stock-alerts?locale=${locale}`, { token }),
   markStockAlertsNotified: async (token, ids) => (await call<{ updated: number }>("/admin/stock-alerts/notified", { token, method: "POST", body: JSON.stringify({ ids }) })).updated,
   deleteStockAlerts: async (token, ids) => (await call<{ deleted: number }>("/admin/stock-alerts/delete", { token, method: "POST", body: JSON.stringify({ ids }) })).deleted,
