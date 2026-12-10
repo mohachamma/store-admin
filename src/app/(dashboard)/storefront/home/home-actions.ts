@@ -90,11 +90,24 @@ export async function saveLookAction(_prev: FormState, form: FormData): Promise<
   const pct = pctRaw ? Number(pctRaw) : null;
   if (pct !== null && !(Number.isInteger(pct) && pct >= 1 && pct <= 90)) return { error: t("percentInvalid") };
   // A color typed in Arabic, French or English is stored by its common key ("أسود" → black), like on products.
-  const colors = form.getAll("productColors").map((v) => {
+  const colorKey = (v: FormDataEntryValue) => {
     const typed = String(v).trim();
     return typed ? colorKeyFromAnyLanguage(typed) ?? typed : null;
-  });
+  };
+  const colors = form.getAll("productColors").map(colorKey);
   try {
+    // Color versions: other photos of the same model; rows without a photo are skipped.
+    const versions: { imageUrl: string; colors: (string | null)[] }[] = [];
+    for (const key of form.getAll("versionKeys").map(String).slice(0, 12)) {
+      let url = String(form.get(`v_${key}Url`) ?? "");
+      const vf = form.get(`v_${key}`);
+      if (vf instanceof File && vf.size > 0) {
+        if (!vf.type.startsWith("image/") || vf.size > MAX_IMAGE) return { error: tf("uploadFailed") };
+        url = await api.uploadImage(token, vf);
+      }
+      // An empty color = this piece is worn as in the main photo.
+      if (url) versions.push({ imageUrl: url, colors: form.getAll(`v_${key}_colors`).map((v, k) => colorKey(v) ?? colors[k] ?? null).slice(0, 12) });
+    }
     let imageUrl = String(form.get("imageUrl") ?? "");
     const file = form.get("image");
     if (file instanceof File && file.size > 0) {
@@ -110,6 +123,7 @@ export async function saveLookAction(_prev: FormState, form: FormData): Promise<
       productColors: colors.slice(0, 12),
       name,
       discountPercent: pct,
+      versions,
       isPublished: form.get("isPublished") === "on",
     });
   } catch {

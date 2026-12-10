@@ -133,8 +133,8 @@ const db = (): MockDb =>
       { icon: "card", title: { ar: "ادفع عند الاستلام", fr: "Paiement à la livraison", en: "Pay on delivery" }, text: { ar: "", fr: "", en: "" } },
     ] },
     looks: [
-      { id: "lk_1", imageUrl: "/placeholders/hoodie-stone.svg", alt: { ar: "إطلالة شتوية", fr: "", en: "" }, name: { ar: "ستايل الشتاء", fr: "Style hiver", en: "" }, discountPercent: 10, collectionId: "col_winter", productIds: ["p_nylon-zip-hoodie", "p_slim-denim-jean"], productColors: [null, "blue"], piecesTotal: 13300, isPublished: true },
-      { id: "lk_2", imageUrl: "/placeholders/tee-cream-1.svg", alt: { ar: "", fr: "", en: "" }, name: { ar: "", fr: "", en: "" }, discountPercent: null, collectionId: null, productIds: [], productColors: [], piecesTotal: 0, isPublished: false },
+      { id: "lk_1", imageUrl: "/placeholders/hoodie-stone.svg", alt: { ar: "إطلالة شتوية", fr: "", en: "" }, name: { ar: "ستايل الشتاء", fr: "Style hiver", en: "" }, discountPercent: 10, collectionId: "col_winter", productIds: ["p_nylon-zip-hoodie", "p_slim-denim-jean"], productColors: [null, "blue"], piecesTotal: 13300, versions: [{ id: "lkv_1", imageUrl: "/placeholders/hoodie-black.svg", colors: ["black", null] }], isPublished: true },
+      { id: "lk_2", imageUrl: "/placeholders/tee-cream-1.svg", alt: { ar: "", fr: "", en: "" }, name: { ar: "", fr: "", en: "" }, discountPercent: null, collectionId: null, productIds: [], productColors: [], piecesTotal: 0, versions: [], isPublished: false },
     ],
     homeCards: [
       { id: "hc_men", title: { ar: "رجال", fr: "Homme", en: "Men" }, subtitle: { ar: "أحدث الموديلات", fr: "", en: "" }, imageUrl: "/placeholders/hoodie-black-1.svg", href: "/search?category=outerwear", isActive: true },
@@ -703,6 +703,9 @@ export const mockApi: AdminApi = {
       discountPercent: input.discountPercent !== undefined ? input.discountPercent : existing?.discountPercent ?? null,
       productColors: productIds.map((_, i) => input.productColors?.[i] ?? null),
       piecesTotal: productIds.reduce((n, pid) => n + priceOf(pid), 0),
+      versions: input.versions
+        ? input.versions.map((v, i) => ({ id: `${id ?? "lk"}_v${i}`, imageUrl: v.imageUrl, colors: productIds.map((_, k) => v.colors?.[k] ?? null) }))
+        : existing?.versions ?? [],
     };
     const row = existing ? Object.assign(existing, base) : { id: newId("lk"), ...base };
     if (!existing) d.looks.push(row);

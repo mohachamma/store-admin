@@ -971,7 +971,12 @@
     "lookPrice": "Prix du look",
     "customerSaves": "Le client économise",
     "needTwo": "Il faut au moins 2 pièces pour un prix de look.",
-    "percentInvalid": "Saisissez un pourcentage entre 1 et 90."
+    "percentInvalid": "Saisissez un pourcentage entre 1 et 90.",
+    "versionsLegend": "Le même look en d'autres couleurs",
+    "versionsHint": "Ajoutez des photos du même modèle avec les pièces en d'autres couleurs (par ex. la veste en noir). Indiquez la couleur de chaque pièce sur la photo : quand le client choisit ces couleurs sur la boutique, la photo change. Laissez vide si la pièce ne change pas. Ajoutez deux ou trois photos par enregistrement.",
+    "versionImage": "Photo {n}",
+    "versionRemove": "Supprimer la photo {n}",
+    "versionAdd": "Ajouter une photo d'une autre couleur"
   },
   "storeSales": {
     "title": "Ventes en boutique",

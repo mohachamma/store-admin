@@ -10085,6 +10085,19 @@ export interface components {
             name: string | null;
             discountPercent: number | null;
             productSlugs: string[];
+            pieceColors: components["schemas"]["LookPieceColor"][];
+            versions: components["schemas"]["LookVersion"][];
+        };
+        LookPieceColor: {
+            slug: string;
+            color: string;
+            hex: string | null;
+        };
+        LookVersion: {
+            /** Format: uuid */
+            id: string;
+            image: components["schemas"]["Image"];
+            colors: components["schemas"]["LookPieceColor"][];
         };
         CategoryRow: {
             category: components["schemas"]["CategoryRef"];
@@ -10224,6 +10237,8 @@ export interface components {
                 variants: components["schemas"]["Variant"][];
                 lookColor: string | null;
             })[];
+            pieceColors: components["schemas"]["LookPieceColor"][];
+            versions: components["schemas"]["LookVersion"][];
         };
         Sale: {
             enabled: boolean;
@@ -11288,6 +11303,12 @@ export interface components {
             productIds: string[];
             productColors: (string | null)[];
             piecesTotal: number;
+            versions: {
+                /** Format: uuid */
+                id: string;
+                imageUrl: string;
+                colors: (string | null)[];
+            }[];
             isPublished: boolean;
         };
         LookInput: {
@@ -11303,6 +11324,11 @@ export interface components {
             /** @default [] */
             productIds: string[];
             productColors?: (string | null)[];
+            versions?: {
+                imageUrl: string;
+                /** @default [] */
+                colors: (string | null)[];
+            }[];
             /** @default true */
             isPublished: boolean;
         };

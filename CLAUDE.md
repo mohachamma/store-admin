@@ -114,6 +114,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Cut-out on every image upload** (2026-12-09): `CutoutChoice` (`src/components/form/CutoutChoice.tsx`: "Remove the background" + Fast / Precise) is in every `ImageField` (logo, app icon, slides, offers, category cards, page covers, looks…) and in the product photos card. Off by default everywhere except looks; looks start on Fast and are trimmed (`trim`), other fields start on Precise and keep their framing. No API change.
 
+- [x] **Look color versions** (2026-12-10): Storefront → Home → Looks → "The same look in other colors": extra photos of the same model (cut-out like the main photo) with the color of each piece in that photo (typed in any language; empty = as in the main photo). The storefront swaps the model photo when the customer picks those colors (API 0.33.0 `versions`). Server-action body limit raised to 4 MB (Vercel's limit is 4.5 MB) so a few photos fit in one save.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

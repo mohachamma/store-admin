@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
-  // Images are resized in the browser before upload (≈100–300 KB); this leaves room for the form's other fields.
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  // Images are resized in the browser before upload (≈100–300 KB); a look with a few color photos fits.
+  // Vercel refuses request bodies over 4.5 MB, so stay under it.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   turbopack: {
     rules: {
       "*.css": {
