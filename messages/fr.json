@@ -37,7 +37,8 @@
     "storefrontTabs": "Sections de la vitrine",
     "storeSales": "Ventes en boutique",
     "sizeGuides": "Guides des tailles",
-    "tracking": "Pixels Facebook & TikTok"
+    "tracking": "Pixels Facebook & TikTok",
+    "stockAlerts": "Alertes de retour"
   },
   "login": {
     "title": "Connexion",
@@ -645,7 +646,9 @@
       "confirmHint": "Affiché au client après sa commande; ouvre le WhatsApp de la boutique avec ce texte. Le numéro WhatsApp de la boutique doit être renseigné plus haut.",
       "tracking": "3) Vous envoyez le suivi après confirmation",
       "trackingHint": "Proposé une seule fois après la confirmation de la commande.",
-      "placeholders": "Utilisables : '{name}' nom du client, '{number}' numéro de commande, '{total}' montant, '{tracking}' numéro de suivi, '{link}' lien de suivi. Laissez vide pour revenir au texte par défaut."
+      "placeholders": "Utilisables : '{name}' nom du client, '{number}' numéro de commande, '{total}' montant, '{tracking}' numéro de suivi, '{link}' lien de suivi. Laissez vide pour revenir au texte par défaut.",
+      "backInStock": "4) La taille est de retour",
+      "backInStockHint": "Bouton « WhatsApp » de la page « Alertes de retour », pour chaque client qui attend une taille épuisée. Vous pouvez utiliser : '{product}' le produit, '{size}' la taille, '{color}' la couleur, '{link}' le lien du produit."
     }
   },
   "womenPage": {
@@ -1184,5 +1187,31 @@
       "tiktokId": "Le code du pixel TikTok : majuscules et chiffres (10 à 30).",
       "idRequired": "Ajoutez l'ID du pixel avant d'activer."
     }
+  },
+  "stockAlerts": {
+    "title": "Alertes « Prévenez-moi »",
+    "subtitle": "Les clients qui attendent une taille épuisée et ont laissé un numéro WhatsApp pour être prévenus de son retour.",
+    "statWaiting": "En attente",
+    "statReady": "À prévenir",
+    "statNotified": "Prévenus (30 j)",
+    "tabReady": "De retour en stock",
+    "tabWaiting": "Toujours épuisé",
+    "readyHint": "Ces tailles sont de retour. Touchez « WhatsApp » pour envoyer le message prêt, puis « Envoyé » : le numéro du client est effacé.",
+    "waitingHint": "Ces tailles sont encore épuisées. Dès que vous ajoutez du stock (fiche produit ou inventaire), elles passent dans « De retour en stock ». Le nombre vous aide à savoir quoi réassortir.",
+    "emptyReady": "Aucune taille revenue en stock avec des clients en attente.",
+    "emptyWaiting": "Personne n'attend une taille épuisée pour l'instant.",
+    "size": "Taille {size}",
+    "inStock": "En stock : {count}",
+    "soldOut": "Épuisé",
+    "people": "{count, plural, one {# client} other {# clients}}",
+    "askedOn": "Demandé le {date}",
+    "whatsapp": "WhatsApp",
+    "sent": "Envoyé",
+    "allSent": "Tous envoyés",
+    "confirmAllSent": "Confirmer l'envoi à {count} clients ? Leurs numéros seront effacés.",
+    "confirmDelete": "Supprimer cette demande ?",
+    "delete": "Supprimer",
+    "restock": "Modifier le stock dans la fiche produit",
+    "privacy": "Le numéro du client est effacé dès que vous touchez « Envoyé » ou supprimez la demande ; les demandes sans réponse sont supprimées après 90 jours. Seul le nombre reste, pour connaître la demande par taille."
   }
 }

@@ -21,6 +21,8 @@ export type Overview = S["AdminOverview"];
 export type StoreSale = S["StoreSale"];
 export type StoreSaleDay = S["StoreSaleDay"];
 export type StoreSaleInput = S["StoreSaleInput"];
+export type StockAlertList = S["StockAlertList"];
+export type StockAlertGroup = S["StockAlertGroup"];
 export type TopProduct = S["AdminTopProduct"];
 export type LowStockProduct = S["AdminLowStockProduct"];
 export type StockLeft = S["AdminStockLeft"];
@@ -157,6 +159,12 @@ export interface AdminApi {
   addStoreSale(token: string, input: StoreSaleInput, locale: string): Promise<StoreSale>;
   /** Removes a shop sale; the pieces go back to stock. */
   deleteStoreSale(token: string, id: string): Promise<{ ok: true; stockRestored: boolean }>;
+
+  /** Customers waiting for sold-out sizes ("tell me when it is back"), grouped by size, back-in-stock first. */
+  listStockAlerts(token: string, locale: string): Promise<StockAlertList>;
+  /** Marks requests as told on WhatsApp: their phone numbers are erased. */
+  markStockAlertsNotified(token: string, ids: string[]): Promise<number>;
+  deleteStockAlerts(token: string, ids: string[]): Promise<number>;
   listProducts(token: string, filters: ProductFilters, locale: string): Promise<AdminProductList>;
   getProduct(token: string, id: string): Promise<AdminProduct>;
   /** id = null creates; otherwise edits (images and variants are synchronised with the given lists). */

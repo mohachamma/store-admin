@@ -1291,6 +1291,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stock-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to be told on WhatsApp when a sold-out size is back (same answer when already asked) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StockAlertInput"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockAlertOk"];
+                    };
+                };
+                /** @description Unknown or hidden product */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description in_stock: the size is available, it can be ordered now */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description invalid_phone */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from this number */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog/pages": {
         parameters: {
             query?: never;
@@ -9988,7 +10064,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["WhatsappMessages"];
+                    "application/json": components["schemas"]["WhatsappMessagesInput"];
                 };
             };
             responses: {
@@ -10584,6 +10660,237 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/stock-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customers waiting for sold-out sizes, grouped by size */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockAlertList"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stock-alerts/notified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark requests as told (their phone numbers are erased; the demand count stays) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StockAlertIds"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            updated: number;
+                        };
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stock-alerts/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete requests for good (e.g. the size will not come back) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StockAlertIds"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deleted: number;
+                        };
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11036,6 +11343,21 @@ export interface components {
             /** @enum {boolean} */
             ok: true;
         };
+        StockAlertOk: {
+            /** @enum {boolean} */
+            ok: true;
+        };
+        StockAlertInput: {
+            /** Format: uuid */
+            variantId: string;
+            /** @description Algerian phone number (0550 12 34 56, +213…) */
+            phone: string;
+            /**
+             * @default ar
+             * @enum {string}
+             */
+            locale: "ar" | "fr" | "en";
+        };
         PageLinks: {
             slug: string;
             title: string;
@@ -11091,6 +11413,7 @@ export interface components {
             ipFingerprintsErased: number;
             adEventsRetried: number;
             adMatchErased: number;
+            stockAlertsExpired: number;
         };
         MeProfile: {
             /** Format: uuid */
@@ -12053,7 +12376,7 @@ export interface components {
             siteTitle?: components["schemas"]["OptionalI18n"];
             siteDescription?: components["schemas"]["OptionalI18n"];
         };
-        /** @description Placeholders: {name} {number} {total} {tracking} {link} {carrierLink}. An empty text brings back the default one. */
+        /** @description Placeholders: {name} {number} {total} {tracking} {link} {carrierLink}; backInStock: {product} {size} {color} {link}. An empty text brings back the default one. */
         WhatsappMessages: {
             ask: {
                 ar: string;
@@ -12066,6 +12389,34 @@ export interface components {
                 en: string;
             };
             tracking: {
+                ar: string;
+                fr: string;
+                en: string;
+            };
+            backInStock: {
+                ar: string;
+                fr: string;
+                en: string;
+            };
+        };
+        /** @description backInStock omitted = unchanged. */
+        WhatsappMessagesInput: {
+            ask: {
+                ar: string;
+                fr: string;
+                en: string;
+            };
+            confirm: {
+                ar: string;
+                fr: string;
+                en: string;
+            };
+            tracking: {
+                ar: string;
+                fr: string;
+                en: string;
+            };
+            backInStock?: {
                 ar: string;
                 fr: string;
                 en: string;
@@ -12173,6 +12524,44 @@ export interface components {
         TrackingTestResult: {
             ok: boolean;
             error: string | null;
+        };
+        StockAlertList: {
+            /** @description Sizes back in stock first, then the most wanted */
+            groups: components["schemas"]["StockAlertGroup"][];
+            totals: {
+                waiting: number;
+                ready: number;
+                notified30d: number;
+            };
+        };
+        StockAlertGroup: {
+            /** Format: uuid */
+            variantId: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            image: string | null;
+            color: string;
+            size: string;
+            stock: number;
+            /** @description The size is back in stock: the waiting customers can be told now */
+            ready: boolean;
+            waiting: number;
+            /** @description Customers already told (their number is erased) */
+            notified: number;
+            /** @description Waiting customers, oldest first */
+            requests: {
+                /** Format: uuid */
+                id: string;
+                createdAt: string;
+                /** @description Masked for lists: 0550 •• •• 56 */
+                phone: string;
+                /** @description wa.me link with the back-in-stock message typed in the customer's language */
+                whatsappUrl: string;
+            }[];
+        };
+        StockAlertIds: {
+            ids: string[];
         };
     };
     responses: never;
