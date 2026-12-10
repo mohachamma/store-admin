@@ -51,7 +51,9 @@ Dark frosted glass: warm charcoal background with an orange glow, translucent bl
 - Create the first admin user (the API repo will document how).
 
 ## Everything editable (owner's rule)
-Whatever the storefront shows must be editable here. When `store-web` gets a new element, add: the API fields/endpoints (write them under `## Needs from API`), and a screen in this dashboard (nav entry, list + edit form, preview when it helps). Reuse `src/components/form/*` (I18nFields ar/fr/en, ImageField, DateTimeField, SwitchField, FormSheet).
+Whatever the storefront shows must be editable here. When `store-web` gets a new element, add: the API fields/endpoints (write them under `- [x] **Reviews** (2026-12-10) `/reviews` (Catalog group, Star): tabs pending / published / hidden with counts (opens on pending when some wait), one card per review (product photo + link, stars, name, verified buyer, text, photos, order number), publish / hide / delete, public reply; settings (reviews on the storefront on/off, publish without checking) (API 0.36.0).
+
+## Needs from API`), and a screen in this dashboard (nav entry, list + edit form, preview when it helps). Reuse `src/components/form/*` (I18nFields ar/fr/en, ImageField, DateTimeField, SwitchField, FormSheet).
 
 ## Rules
 - Run `npm run build` and `npm run lint` before every push; fix all errors.
