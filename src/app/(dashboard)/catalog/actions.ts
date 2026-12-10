@@ -24,10 +24,10 @@ export async function saveCategoryAction(_prev: FormState, form: FormData): Prom
   const name = readI18n(form, "name");
   if (!name.ar) return { error: t("arRequired") };
   try {
-    await api.saveCategory(token, String(form.get("id") ?? "") || null, { name, imageUrl: await imageFrom(token, form, "image"), isActive: form.get("isActive") === "on", parentId: String(form.get("parentId") ?? "") || null });
+    await api.saveCategory(token, String(form.get("id") ?? "") || null, { name, imageUrl: await imageFrom(token, form, "image"), isActive: form.get("isActive") === "on", parentId: String(form.get("parentId") ?? "") || null, sizeGuideId: String(form.get("sizeGuideId") ?? "") || null });
   } catch (e) {
     const code = (e as { code?: string }).code;
-    if (code === "category_cycle" || code === "category_too_deep" || code === "unknown_parent") return { error: (await getTranslations("catalog"))(`errors.${code}`) };
+    if (code === "category_cycle" || code === "category_too_deep" || code === "unknown_parent" || code === "unknown_size_guide") return { error: (await getTranslations("catalog"))(`errors.${code}`) };
     return { error: (e as Error).message === "upload" ? t("uploadFailed") : t("saveFailed") };
   }
   revalidatePath("/catalog");
