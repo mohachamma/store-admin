@@ -97,6 +97,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <div className="flex items-center justify-between border-t border-border pt-3 text-base font-semibold"><dt>{t("total")}</dt><dd>{money(o.total)}</dd></div>
                 <Line k={t("payment")} v={`${t(o.paymentMethod)} · ${t(o.paymentStatus)}`} />
                 <Line k={t("adFrom")} v={o.ad ? [o.ad.source, o.ad.campaign, o.ad.content].filter(Boolean).join(" · ") || o.ad.medium : t("noAd")} />
+                {o.adEvents && (o.adEvents.meta || o.adEvents.tiktok) ? (
+                  <Line
+                    k={t("adEvents")}
+                    v={
+                      <span className="inline-flex flex-wrap justify-end gap-1.5 print:hidden">
+                        {(["meta", "tiktok"] as const).map((p) => {
+                          const e = o.adEvents?.[p];
+                          if (!e) return null;
+                          return (
+                            <span key={p} title={e.error ?? undefined} className={e.status === "sent" ? "rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400 light:text-emerald-700" : "rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive"}>
+                              {p === "meta" ? "Meta" : "TikTok"} · {t(e.status === "sent" ? "adEventSent" : "adEventFailed")}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    }
+                  />
+                ) : null}
               </dl>
             </CardContent>
           </Card>

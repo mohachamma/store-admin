@@ -469,6 +469,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalog/size-guides/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A size guide (measurement table, how to measure, height/weight ranges for "find my size") */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SizeGuide"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog/looks/{id}": {
         parameters: {
             query?: never;
@@ -9996,6 +10046,544 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/size-guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Size guides in display order */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSizeGuide"][];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a size guide */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SizeGuideInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSizeGuide"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/size-guides/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit a size guide */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SizeGuideInput"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSizeGuide"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete a size guide (its categories and products are left without one) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/size-guides/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a size guide one step earlier (-1) or later (+1) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        direction: -1 | 1;
+                    };
+                };
+            };
+            responses: {
+                /** @description Moved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meta / TikTok pixels, when a purchase counts, and the ad-cookies bar */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTracking"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save the pixels settings (the storefront loads the pixels at once) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TrackingInput"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTracking"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tracking/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send one test purchase (1000 DZD) to Meta or TikTok through the server API, to check the setup. Use it with the platform's test code so it does not count. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        platform: "meta" | "tiktok";
+                    };
+                };
+            };
+            responses: {
+                /** @description Result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TrackingTestResult"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10053,6 +10641,14 @@ export interface components {
                 logoUrl: string | null;
                 /** @description Square app icon (browser tab and phone home screen); null until uploaded */
                 iconUrl: string | null;
+            };
+            tracking: {
+                metaPixelId: string | null;
+                tiktokPixelId: string | null;
+                /** @enum {string} */
+                purchaseOn: "placed" | "confirmed" | "delivered";
+                consentRequired: boolean;
+                consentText: string | null;
             };
         };
         Home: {
@@ -10216,6 +10812,7 @@ export interface components {
             })[];
             sizes: string[];
             variants: components["schemas"]["Variant"][];
+            sizeGuide: components["schemas"]["SizeGuide"];
         };
         Variant: {
             /** Format: uuid */
@@ -10227,6 +10824,32 @@ export interface components {
             price: number;
             compareAtPrice: number | null;
         };
+        SizeGuide: {
+            /** Format: uuid */
+            id: string;
+            title: string | null;
+            intro: string | null;
+            /** @enum {string} */
+            unit: "cm" | "in";
+            columns: {
+                key: string;
+                label: string;
+            }[];
+            rows: {
+                size: string;
+                values: string[];
+                fit: {
+                    heightMin: number | null;
+                    heightMax: number | null;
+                    weightMin: number | null;
+                    weightMax: number | null;
+                } | null;
+            }[];
+            howToMeasure: string | null;
+            image: string | null;
+            fitNote: string | null;
+            hasFinder: boolean;
+        } | null;
         LookDetail: {
             /** Format: uuid */
             id: string;
@@ -10236,6 +10859,8 @@ export interface components {
             items: (components["schemas"]["ProductSummary"] & {
                 variants: components["schemas"]["Variant"][];
                 lookColor: string | null;
+                /** Format: uuid */
+                sizeGuideId: string | null;
             })[];
             pieceColors: components["schemas"]["LookPieceColor"][];
             versions: components["schemas"]["LookVersion"][];
@@ -10351,7 +10976,16 @@ export interface components {
              * @enum {string}
              */
             paymentMethod: "cod" | "chargily";
+            adMatch?: components["schemas"]["AdMatchInput"];
             attribution?: components["schemas"]["Attribution"];
+        };
+        AdMatchInput: {
+            consent: boolean;
+            fbp?: string | null;
+            fbc?: string | null;
+            ttp?: string | null;
+            ttclid?: string | null;
+            pageUrl?: string | null;
         };
         Attribution: {
             source?: string | null;
@@ -10455,6 +11089,8 @@ export interface components {
             deletedEvents: number;
             trackingUpdated: number;
             ipFingerprintsErased: number;
+            adEventsRetried: number;
+            adMatchErased: number;
         };
         MeProfile: {
             /** Format: uuid */
@@ -10670,6 +11306,20 @@ export interface components {
                 risk: "loyal" | "watch" | "high" | null;
                 sameConnectionOthers: number;
             } | null;
+            adEvents: {
+                meta: {
+                    /** @enum {string} */
+                    status: "sent" | "failed";
+                    at: string;
+                    error: string | null;
+                } | null;
+                tiktok: {
+                    /** @enum {string} */
+                    status: "sent" | "failed";
+                    at: string;
+                    error: string | null;
+                } | null;
+            } | null;
             /** @description Only in the answer to 'confirm': a WhatsApp link with the tracking number and page already typed for the customer (his phone is erased right after, so this is the only chance) */
             whatsappTrackingUrl: string | null;
         };
@@ -10754,6 +11404,8 @@ export interface components {
             /** Format: uuid */
             parentId: string | null;
             depth: number;
+            /** Format: uuid */
+            sizeGuideId: string | null;
         };
         CategoryInput: {
             name: components["schemas"]["I18n"];
@@ -10763,6 +11415,8 @@ export interface components {
             isActive: boolean;
             /** Format: uuid */
             parentId?: string | null;
+            /** Format: uuid */
+            sizeGuideId?: string | null;
         };
         AdminCollection: {
             /** Format: uuid */
@@ -10822,6 +11476,8 @@ export interface components {
             isNew: boolean;
             /** @enum {string} */
             audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
+            /** Format: uuid */
+            sizeGuideId: string | null;
             images: {
                 url: string;
                 color: string | null;
@@ -10863,6 +11519,8 @@ export interface components {
             imageColors?: (string | null)[];
             /** @default [] */
             variants: components["schemas"]["VariantInput"][];
+            /** Format: uuid */
+            sizeGuideId?: string | null;
         };
         VariantInput: {
             /** Format: uuid */
@@ -11412,6 +12070,109 @@ export interface components {
                 fr: string;
                 en: string;
             };
+        };
+        AdminSizeGuide: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            title: components["schemas"]["OptionalI18n"];
+            intro: components["schemas"]["OptionalI18n"];
+            /** @enum {string} */
+            unit: "cm" | "in";
+            columns: {
+                key: string;
+                label: components["schemas"]["OptionalI18n"];
+            }[];
+            rows: {
+                size: string;
+                values: string[];
+                heightMin: number | null;
+                heightMax: number | null;
+                weightMin: number | null;
+                weightMax: number | null;
+            }[];
+            howToMeasure: components["schemas"]["OptionalI18n"];
+            fitNote: components["schemas"]["OptionalI18n"];
+            imageUrl: string | null;
+            usedBy: {
+                categories: number;
+                products: number;
+            };
+        };
+        SizeGuideInput: {
+            name: string;
+            title?: components["schemas"]["OptionalI18n"];
+            intro?: components["schemas"]["OptionalI18n"];
+            /**
+             * @default cm
+             * @enum {string}
+             */
+            unit: "cm" | "in";
+            columns: {
+                /** @enum {string} */
+                key: "custom" | "chest" | "waist" | "hips" | "length" | "shoulders" | "sleeve" | "inseam" | "thigh" | "foot" | "height" | "age" | "eu" | "uk" | "us";
+                label?: components["schemas"]["OptionalI18n"];
+            }[];
+            rows: {
+                size: string;
+                values: string[];
+                /** @default null */
+                heightMin: number | null;
+                /** @default null */
+                heightMax: number | null;
+                /** @default null */
+                weightMin: number | null;
+                /** @default null */
+                weightMax: number | null;
+            }[];
+            howToMeasure?: components["schemas"]["OptionalI18n"];
+            fitNote?: components["schemas"]["OptionalI18n"];
+            /** @default null */
+            imageUrl: string | null;
+        };
+        AdminTracking: {
+            meta: {
+                enabled: boolean;
+                pixelId: string;
+                testEventCode: string;
+                serverReady: boolean;
+            };
+            tiktok: {
+                enabled: boolean;
+                pixelId: string;
+                testEventCode: string;
+                serverReady: boolean;
+            };
+            /** @enum {string} */
+            purchaseOn: "placed" | "confirmed" | "delivered";
+            consent: {
+                required: boolean;
+                text: components["schemas"]["OptionalI18n"];
+            };
+        };
+        TrackingInput: {
+            meta: {
+                enabled: boolean;
+                pixelId: string;
+                /** @default  */
+                testEventCode: string;
+            };
+            tiktok: {
+                enabled: boolean;
+                pixelId: string;
+                /** @default  */
+                testEventCode: string;
+            };
+            /** @enum {string} */
+            purchaseOn: "placed" | "confirmed" | "delivered";
+            consent: {
+                required: boolean;
+                text?: components["schemas"]["OptionalI18n"];
+            };
+        };
+        TrackingTestResult: {
+            ok: boolean;
+            error: string | null;
         };
     };
     responses: never;

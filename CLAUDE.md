@@ -116,6 +116,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Look color versions** (2026-12-10): Storefront → Home → Looks → "The same look in other colors": extra photos of the same model (cut-out like the main photo) with the color of each piece in that photo (typed in any language; empty = as in the main photo). The storefront swaps the model photo when the customer picks those colors (API 0.33.0 `versions`). Server-action body limit raised to 4 MB (Vercel's limit is 4.5 MB) so a few photos fit in one save.
 
+- [x] **Size guides + ad pixels** (2026-12-10): Catalog → **Size guides** (`/size-guides`, `/size-guides/{id|new}`): list (sizes, measures, used by, "find my size"), reorder, delete; editor with ready-made starting points (men's tops, women, trousers, shoes, kids), measures as columns (common ones translated by the API, or a custom name in ar/fr/en), one row per size, optional height (cm) / weight (kg) ranges for "find my size", how to measure + diagram + fit note (ar/fr/en), cm or inches. Category form: "Size guide" (inherited by sub-categories); product form: "Size guide" (default = the category's). Marketing → **Facebook & TikTok pixels** (`/tracking`): pixel IDs, server sending status (env tokens in store-api), test event code + "send a test purchase", when a purchase counts (placed / confirmed — recommended / delivered), cookie consent bar (on by default, text ar/fr/en), privacy note. Order page shows whether the purchase reached Meta / TikTok (API 0.34.0).
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

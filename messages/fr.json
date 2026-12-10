@@ -35,7 +35,9 @@
     "fold": "Réduire le menu",
     "unfold": "Ouvrir le menu",
     "storefrontTabs": "Sections de la vitrine",
-    "storeSales": "Ventes en boutique"
+    "storeSales": "Ventes en boutique",
+    "sizeGuides": "Guides des tailles",
+    "tracking": "Pixels Facebook & TikTok"
   },
   "login": {
     "title": "Connexion",
@@ -287,7 +289,10 @@
     "deleteHintNoStock": "La commande est effacée de la base de données sans retour possible. Le stock ne change pas.",
     "deleteHintParcel": "Le colis chez le transporteur n'est pas annulé : annulez-le dans son espace si besoin.",
     "confirmDelete": "Supprimer définitivement la commande #{number} ? Action irréversible.",
-    "lookDiscount": "Remise look"
+    "lookDiscount": "Remise look",
+    "adEvents": "Envoi aux pubs",
+    "adEventSent": "envoyé",
+    "adEventFailed": "échec (réessai)"
   },
   "notifications": {
     "title": "Notifications",
@@ -380,7 +385,10 @@
     "audienceKids": "Enfant — garçon et fille",
     "cutting": "Suppression du fond et envoi des photos… (la première fois peut prendre quelques minutes)",
     "cutoutKept": "{count, plural, one {# photo gardée telle quelle} other {# photos gardées telles quelles}} (rien trouvé au premier plan, pas de connexion ou appareil trop limité).",
-    "cuttingFast": "Suppression du fond et envoi des photos…"
+    "cuttingFast": "Suppression du fond et envoi des photos…",
+    "sizeGuide": "Guide des tailles",
+    "sizeGuideFromCategory": "Celui de la catégorie (auto)",
+    "sizeGuideHint": "Choisissez un guide propre seulement si la coupe diffère du reste de la catégorie."
   },
   "inventory": {
     "costPlaceholder": "Coût",
@@ -434,8 +442,12 @@
     "errors": {
       "category_cycle": "Une catégorie ne peut pas être placée sous elle-même ou sous une de ses sous-catégories.",
       "category_too_deep": "4 niveaux de catégories au maximum.",
-      "unknown_parent": "La catégorie parente n’existe pas."
-    }
+      "unknown_parent": "La catégorie parente n’existe pas.",
+      "unknown_size_guide": "Guide des tailles introuvable."
+    },
+    "sizeGuide": "Guide des tailles",
+    "sizeGuideInherit": "Celui de la catégorie parente (ou aucun)",
+    "sizeGuideHint": "Les sous-catégories et leurs produits en héritent, sauf guide propre."
   },
   "shipping": {
     "homeCost": "Coût domicile",
@@ -1032,5 +1044,145 @@
     "saved": "Enregistré",
     "titleRequired": "Le titre en arabe est obligatoire.",
     "arabicNeeded": "Si vous écrivez en français ou en anglais, le texte arabe est obligatoire aussi."
+  },
+  "sizeGuides": {
+    "title": "Guides des tailles",
+    "subtitle": "Les tableaux de tailles affichés sur la fiche produit, avec « Trouver ma taille » à partir de la taille et du poids. Liez chaque guide à une catégorie (ses sous-catégories et produits en héritent) ou à un produit.",
+    "add": "Nouveau guide",
+    "empty": "Aucun guide pour l'instant. Partez d'un modèle (hauts homme, femme, pantalons, chaussures, enfant) puis ajustez-le.",
+    "newTitle": "Nouveau guide des tailles",
+    "editTitle": "Modifier le guide",
+    "back": "Tous les guides",
+    "summary": "{sizes} tailles · {columns} mesures",
+    "usedBy": "Utilisé par {categories} catégorie(s) et {products} produit(s)",
+    "unused": "Lié à aucune catégorie ni produit",
+    "withFinder": "avec « Trouver ma taille »",
+    "howItWorks": "Quel guide s'affiche ? Celui du produit s'il en a un, sinon celui de sa catégorie, sinon celui de la catégorie la plus proche au-dessus (un guide sur « Homme » couvre « Homme › Vestes › Doudounes »).",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "basic": "Informations",
+    "name": "Nom interne",
+    "namePlaceholder": "ex. Hauts homme",
+    "nameHint": "Visible seulement dans le tableau de bord.",
+    "titleField": "Titre affiché au client",
+    "titleHint": "Vide = « Guide des tailles ».",
+    "intro": "Phrase d'introduction",
+    "introHint": "Optionnel, ex. Mesures du corps, en centimètres.",
+    "unit": "Unité",
+    "units": {
+      "cm": "Centimètres (cm)",
+      "in": "Pouces (in)"
+    },
+    "table": "Tableau des tailles",
+    "tableHint": "Une ligne par taille, une colonne par mesure. Un nombre ou une plage comme 96-100.",
+    "presets": "Partir d'un modèle",
+    "presetsHint": "Valeurs européennes courantes, à ajuster à vos pièces. Remplace le tableau actuel.",
+    "presetConfirm": "Le tableau actuel sera remplacé par le modèle. Continuer ?",
+    "preset": {
+      "menTops": "Hauts & vestes homme",
+      "womenTops": "Femme",
+      "trousers": "Pantalons",
+      "shoes": "Chaussures",
+      "kids": "Enfant"
+    },
+    "columns": "Mesures (colonnes)",
+    "customColumn": "Autre mesure (nom libre)",
+    "customLabel": "Nom de la mesure",
+    "addColumn": "Ajouter une mesure",
+    "finder": "« Trouver ma taille » (taille et poids)",
+    "finderHint": "Indiquez pour chaque taille la plage de stature et de poids : le client saisit les siens et la boutique lui propose sa taille (coupe ajustée / normale / ample).",
+    "finderUnits": "Stature toujours en cm, poids en kg. Au moins deux lignes avec une plage pour que l'outil apparaisse.",
+    "size": "Taille",
+    "heightRange": "Stature (cm)",
+    "weightRange": "Poids (kg)",
+    "heightMin": "Stature min",
+    "heightMax": "Stature max",
+    "weightMin": "Poids min",
+    "weightMax": "Poids max",
+    "addRow": "Ajouter une taille",
+    "help": "Aide au client",
+    "howTo": "Comment prendre ses mesures",
+    "howToHint": "Une ligne par mesure commençant par « - », ex. - Poitrine : mesurez à l'endroit le plus large.",
+    "diagram": "Schéma des mesures (optionnel)",
+    "fitNote": "Note sur la coupe",
+    "fitNoteHint": "ex. Coupe ample : entre deux tailles, prenez la plus petite.",
+    "measures": {
+      "chest": "Poitrine",
+      "waist": "Taille",
+      "hips": "Hanches",
+      "length": "Longueur",
+      "shoulders": "Épaules",
+      "sleeve": "Manche",
+      "inseam": "Entrejambe",
+      "thigh": "Cuisse",
+      "foot": "Longueur du pied",
+      "height": "Stature",
+      "age": "Âge",
+      "eu": "EU",
+      "uk": "UK",
+      "us": "US"
+    },
+    "errors": {
+      "name": "Donnez un nom au guide.",
+      "noColumn": "Ajoutez au moins une mesure.",
+      "noRow": "Ajoutez au moins une taille.",
+      "customLabel": "Nommez chaque « autre mesure ».",
+      "duplicate": "La taille {size} apparaît deux fois.",
+      "number": "Les plages de la taille {size} doivent être des nombres.",
+      "range": "Taille {size} : le minimum dépasse le maximum.",
+      "invalid": "Le serveur a refusé le guide :"
+    }
+  },
+  "tracking": {
+    "title": "Pixels Facebook & TikTok",
+    "subtitle": "La boutique mesure ce que fait le visiteur venu de votre pub (produit vu, ajout au panier, début de commande, achat) et envoie aussi l'achat depuis le serveur (Conversions API / Events API) : rien ne se perd avec les bloqueurs ou l'iPhone, et vos pubs apprennent des vrais acheteurs.",
+    "meta": {
+      "title": "Meta (Facebook & Instagram)",
+      "hint": "Pixel + Conversions API",
+      "idHint": "Events Manager → Sources de données → votre pixel → ID (chiffres).",
+      "serverMissing": "Envoi serveur inactif : ajoutez META_CAPI_TOKEN dans Vercel (projet store-api → Settings → Environment Variables) puis redéployez. Il se crée dans Events Manager → Paramètres → Conversions API → « Générer un jeton d'accès ».",
+      "testHint": "Events Manager → « Tester les événements ». Seulement pendant les essais, puis videz-le, sinon les ventes ne comptent pas."
+    },
+    "tiktok": {
+      "title": "TikTok",
+      "hint": "Pixel + Events API",
+      "idHint": "TikTok Ads Manager → Assets → Events → Web Events → code du pixel (lettres et chiffres).",
+      "serverMissing": "Envoi serveur inactif : ajoutez TIKTOK_EVENTS_TOKEN dans Vercel (projet store-api) puis redéployez. Il se crée dans les réglages du pixel → « Generate Access Token ».",
+      "testHint": "Page du pixel → « Test Events ». Seulement pendant les essais, puis videz-le."
+    },
+    "enabled": "Activé",
+    "enabledHint": "Désactivé : le pixel n'est pas chargé et rien n'est envoyé.",
+    "pixelId": "ID du pixel",
+    "serverReady": "Envoi serveur prêt : chaque achat arrive même si le pixel est bloqué, sans doublon.",
+    "testCode": "Code de test (optionnel)",
+    "sendTest": "Envoyer un achat test",
+    "testSent": "Envoyé. Ouvrez « Tester les événements » sur la plateforme pour voir l'achat test (1000 DA).",
+    "testNeedsCode": "Ajoutez le code de test et enregistrez d'abord.",
+    "testFailed": "La plateforme a refusé :",
+    "testSaveFirst": "Enregistrez avant de tester.",
+    "purchaseOn": "Quand l'« achat » compte-t-il pour les pubs ?",
+    "purchaseOnHint": "Facebook et TikTok apprennent des commandes que vous leur envoyez. En paiement à la livraison, beaucoup de commandes ne sont jamais confirmées : mieux vaut qu'ils apprennent des commandes confirmées.",
+    "recommended": "recommandé",
+    "moments": {
+      "placed": "À la commande",
+      "placedHint": "Signal le plus rapide, mais inclut les fausses commandes et les annulations.",
+      "confirmed": "À la confirmation",
+      "confirmedHint": "Après votre appel au client. Meilleur équilibre vitesse / qualité.",
+      "delivered": "À la livraison",
+      "deliveredHint": "Le plus exact (ventes réelles), mais arrive des jours plus tard et avec moins de signaux."
+    },
+    "consent": "Consentement (cookies)",
+    "consentHint": "Un petit bandeau demande l'accord du visiteur avant d'activer les pixels. La loi 18-07 protège les données personnelles : nous conseillons de le garder.",
+    "consentRequired": "Demander l'accord avant les pixels",
+    "consentRequiredHint": "Désactivé : les pixels démarrent pour tout visiteur.",
+    "consentText": "Texte du bandeau",
+    "consentTextHint": "Vide = texte par défaut.",
+    "privacy": "Vie privée",
+    "privacyText": "Ni nom ni adresse ne sont jamais envoyés. Le téléphone part haché de façon irréversible (SHA-256) avec les identifiants de la plateforme, et seulement avec l'accord du visiteur. Ces données sont effacées de notre base dès l'envoi ou après 30 jours. Mentionnez-le dans la politique de confidentialité.",
+    "errors": {
+      "metaId": "L'ID du pixel Facebook ne contient que des chiffres (5 à 20).",
+      "tiktokId": "Le code du pixel TikTok : majuscules et chiffres (10 à 30).",
+      "idRequired": "Ajoutez l'ID du pixel avant d'activer."
+    }
   }
 }

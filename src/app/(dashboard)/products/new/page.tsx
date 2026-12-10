@@ -10,6 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewProductPage() {
   const token = await requireSession();
-  const [categories, brands] = await Promise.all([api.listCategories(token), api.listBrands(token)]);
-  return <ProductForm categories={categories} brands={brands} />;
+  const [categories, brands, guides] = await Promise.all([api.listCategories(token), api.listBrands(token), api.listSizeGuides(token)]);
+  return <ProductForm categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} />;
 }

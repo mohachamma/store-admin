@@ -1,6 +1,7 @@
 import {
   Award,
   BadgePercent,
+  Crosshair,
   FileText,
   FolderTree,
   Images,
@@ -10,6 +11,7 @@ import {
   MessageCircle,
   Package,
   Palette,
+  Ruler,
   ShieldCheck,
   ShoppingBag,
   Shirt,
@@ -27,9 +29,9 @@ export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "market
 export type NavKey =
   | "overview"
   | "orders" | "storeSales" | "customers" | "discounts"
-  | "products" | "catalog" | "brands"
+  | "products" | "catalog" | "sizeGuides" | "brands"
   | "home" | "audiences" | "offers" | "pages"
-  | "ads" | "profit"
+  | "ads" | "tracking" | "profit"
   | "identity" | "store" | "shipping" | "whatsapp" | "team" | "account";
 
 export interface NavItem {
@@ -62,6 +64,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { key: "products", href: "/products", icon: Shirt, primary: true },
       { key: "catalog", href: "/catalog", icon: FolderTree },
+      { key: "sizeGuides", href: "/size-guides", icon: Ruler },
       { key: "brands", href: "/brands", icon: Award },
     ],
   },
@@ -78,6 +81,7 @@ export const navGroups: NavGroup[] = [
     key: "marketing",
     items: [
       { key: "ads", href: "/ads", icon: Megaphone },
+      { key: "tracking", href: "/tracking", icon: Crosshair },
       { key: "profit", href: "/profit", icon: Wallet },
     ],
   },

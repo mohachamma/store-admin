@@ -45,7 +45,7 @@ let seq = 0;
 const newKey = () => `r${++seq}`;
 const toRow = (v: AdminProduct["variants"][number]): Row => ({ key: newKey(), id: v.id, size: v.size, color: v.color, colorHex: v.colorHex ?? "", sku: v.sku ?? "", stock: String(v.stock), price: String(v.price), compare: v.compareAtPrice ? String(v.compareAtPrice) : "", cost: v.costPrice === null || v.costPrice === undefined ? "" : String(v.costPrice) });
 
-export function ProductForm({ product, categories, brands }: { product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[] }) {
+export function ProductForm({ product, categories, brands, guides = [] }: { product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[]; guides?: { id: string; name: string }[] }) {
   const t = useTranslations("products");
   const tc = useTranslations("colors");
   // Common colors are stored by their English key (the storefront shows them in each visitor's language);
@@ -149,7 +149,7 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
     setError(null);
     start(async () => {
       const r = await saveProductAction(product?.id ?? null, {
-        name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", audience: (AUDIENCES.includes(String(f.get("audience")) as Audience) ? String(f.get("audience")) : "unisex") as Audience, images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
+        name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", sizeGuideId: String(f.get("sizeGuideId") ?? "") || null, audience: (AUDIENCES.includes(String(f.get("audience")) as Audience) ? String(f.get("audience")) : "unisex") as Audience, images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
       });
       if (r.ok) return router.push("/products");
       setError(r.code === "conflict" ? t("errors.sku") : `${t("errors.generic")}${r.message ? ` (${r.message})` : ""}`);
@@ -184,6 +184,16 @@ export function ProductForm({ product, categories, brands }: { product?: AdminPr
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
               </select>
+            </label>
+            <label className="space-y-2 text-xs font-semibold text-foreground/80 sm:col-span-2">
+              {t("sizeGuide")}
+              <select name="sizeGuideId" defaultValue={product?.sizeGuideId ?? ""} className={select}>
+                <option value="">{t("sizeGuideFromCategory")}</option>
+                {guides.map((g) => (
+                  <option key={g.id} value={g.id}>{g.name}</option>
+                ))}
+              </select>
+              <span className="block text-[11px] font-normal text-muted-foreground">{t("sizeGuideHint")}</span>
             </label>
           </div>
         </CardContent>

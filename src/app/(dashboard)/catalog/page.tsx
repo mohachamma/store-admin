@@ -24,12 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CatalogPage() {
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, categories, collections, products] = await Promise.all([
+  const [t, categories, collections, products, guides] = await Promise.all([
     getTranslations("catalog"),
     api.listCategories(token),
     api.listCollections(token),
     api.listProducts(token, { limit: 100 }, locale),
+    api.listSizeGuides(token),
   ]);
+  const guideList = guides.map((g) => ({ id: g.id, name: g.name }));
   const pickable = products.items.map((p) => ({ id: p.id, name: p.name, image: p.image }));
   const round = "grid size-9 place-items-center rounded-full transition hover:bg-secondary disabled:opacity-30";
   const name = (n: { ar: string; fr: string }) => (locale === "fr" && n.fr ? n.fr : n.ar);
@@ -46,7 +48,7 @@ export default async function CatalogPage() {
           <CardHeader>
             <CardTitle>{t("categories")}</CardTitle>
             <FormSheet trigger={<><Plus className="size-4" /> {t("addCategory")}</>} triggerClassName={cn(buttonVariants({ size: "sm" }))} title={t("addCategory")} action={saveCategoryAction}>
-              <CategoryForm categories={categories} />
+              <CategoryForm categories={categories} guides={guideList} />
             </FormSheet>
           </CardHeader>
           <CardContent>
@@ -70,7 +72,7 @@ export default async function CatalogPage() {
                     <form action={moveCategoryAction.bind(null, c.id, -1)}><button type="submit" disabled={i === 0} aria-label={t("moveUp")} title={t("moveUp")} className={round}><ArrowUp className="size-4" /></button></form>
                     <form action={moveCategoryAction.bind(null, c.id, 1)}><button type="submit" disabled={i === sisters.length - 1} aria-label={t("moveDown")} title={t("moveDown")} className={round}><ArrowDown className="size-4" /></button></form>
                     <FormSheet trigger={<Pencil className="size-4" strokeWidth={1.8} />} triggerClassName={round} title={t("editCategory")} action={saveCategoryAction}>
-                      <CategoryForm category={c} categories={categories} />
+                      <CategoryForm category={c} categories={categories} guides={guideList} />
                     </FormSheet>
                     <CategoryDelete id={c.id} />
                   </li>
@@ -123,7 +125,7 @@ export default async function CatalogPage() {
   );
 }
 
-async function CategoryForm({ category, categories }: { category?: AdminCategory; categories: AdminCategory[] }) {
+async function CategoryForm({ category, categories, guides }: { category?: AdminCategory; categories: AdminCategory[]; guides: { id: string; name: string }[] }) {
   const t = await getTranslations("catalog");
   const locale = (await getLocale()) as Locale;
   const name = (n: { ar: string; fr: string }) => (locale === "fr" && n.fr ? n.fr : n.ar);
@@ -147,6 +149,16 @@ async function CategoryForm({ category, categories }: { category?: AdminCategory
           ))}
         </select>
         <span className="block text-[11px] font-normal text-muted-foreground">{t("parentHint")}</span>
+      </label>
+      <label className="block space-y-2 text-xs font-semibold text-foreground/80">
+        {t("sizeGuide")}
+        <select name="sizeGuideId" defaultValue={category?.sizeGuideId ?? ""} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
+          <option value="">{t("sizeGuideInherit")}</option>
+          {guides.map((g) => (
+            <option key={g.id} value={g.id}>{g.name}</option>
+          ))}
+        </select>
+        <span className="block text-[11px] font-normal text-muted-foreground">{t("sizeGuideHint")}</span>
       </label>
       <ImageField name="image" label={t("image")} currentUrl={category?.imageUrl ?? null} maxSize={1000} />
       <SwitchField name="isActive" label={t("active")} defaultChecked={category?.isActive ?? true} />

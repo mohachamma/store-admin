@@ -1,4 +1,4 @@
-import type { AdminApi, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale } from "./types";
+import type { AdminApi, AdminSizeGuide, AdminTracking, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -40,6 +40,8 @@ interface MockDb {
   trackingUrls: Record<string, string>;
   freeShippingOver: number | null;
   codes: AdminDiscountCode[];
+  sizeGuides: Omit<AdminSizeGuide, "usedBy">[];
+  tracking: Omit<AdminTracking, "meta" | "tiktok"> & { meta: Omit<AdminTracking["meta"], "serverReady">; tiktok: Omit<AdminTracking["tiktok"], "serverReady"> };
   slides: AdminSlide[];
   whyUs: AdminWhyUs;
   womenPage: AdminWomenPage;
@@ -122,6 +124,19 @@ const db = (): MockDb =>
       tracking: { ar: "تم تأكيد طلبك رقم #{number} ✅\nرقم التتبع: {tracking}\nتابع طلبك: {link}", fr: "Commande n°{number} confirmée ✅ Suivi : {tracking} {link}", en: "Order #{number} confirmed ✅ Tracking: {tracking} {link}" },
     },
     freeShippingOver: 10000,
+    sizeGuides: [
+      {
+        id: "sg_tops", name: "Hauts homme", unit: "cm" as const,
+        title: { ar: "دليل مقاسات القمصان", fr: "Guide des tailles — hauts", en: "Tops size guide" },
+        intro: { ar: "", fr: "", en: "" },
+        columns: [{ key: "chest", label: { ar: "", fr: "", en: "" } }, { key: "length", label: { ar: "", fr: "", en: "" } }, { key: "shoulders", label: { ar: "", fr: "", en: "" } }],
+        rows: [["S", "92-96", "70", "44", 160, 170, 55, 65], ["M", "96-100", "72", "46", 168, 178, 63, 74], ["L", "100-106", "74", "48", 175, 185, 72, 84], ["XL", "106-112", "76", "50", 180, 192, 82, 95]].map(([size, a, b, c, h1, h2, w1, w2]) => ({ size: size as string, values: [a as string, b as string, c as string], heightMin: h1 as number, heightMax: h2 as number, weightMin: w1 as number, weightMax: w2 as number })),
+        howToMeasure: { ar: "- الصدر: قِس حول أعرض جزء من الصدر.\n- الطول: من أعلى الكتف إلى أسفل القطعة.", fr: "", en: "" },
+        fitNote: { ar: "القصّة عادية. إن كنت بين مقاسين اختر الأكبر.", fr: "", en: "" },
+        imageUrl: null,
+      },
+    ],
+    tracking: { meta: { enabled: false, pixelId: "", testEventCode: "" }, tiktok: { enabled: false, pixelId: "", testEventCode: "" }, purchaseOn: "confirmed" as const, consent: { required: true, text: { ar: "", fr: "", en: "" } } },
     codes: [{ id: "dc_welcome", code: "WELCOME10", kind: "percent" as const, value: 10, minSubtotal: 3000, maxUses: null, usedCount: 4, startsAt: null, endsAt: null, isActive: true }],
     kidsPage: { enabled: true, title: { ar: "أطفال", fr: "Enfant", en: "Kids" }, subtitle: { ar: "ملابس الأولاد والبنات", fr: "Garçon et fille", en: "Boys and girls" }, heroUrl: null },
     menPage: { enabled: true, title: { ar: "رجال", fr: "Homme", en: "Men" }, subtitle: { ar: "أحدث ملابس الرجال", fr: "", en: "" }, heroUrl: null },
@@ -191,10 +206,10 @@ function sampleOrders(): MockOrder[] {
 
 /** Six sample products with variants and local placeholder photos (mock mode only). */
 function sampleCatalog() {
-  const cat = (slug: string, ar: string, fr: string, en: string) => ({ id: `c_${slug}`, slug, name: { ar, fr, en }, imageUrl: null, isActive: true, parentId: null as string | null });
-  const categories = [cat("outerwear", "ملابس خارجية", "Vestes & manteaux", "Outerwear"), cat("tops", "قمصان وتيشرتات", "Hauts", "Tops"), cat("footwear", "أحذية", "Chaussures", "Footwear"), cat("bottoms", "سراويل", "Bas", "Bottoms")];
+  const cat = (slug: string, ar: string, fr: string, en: string) => ({ id: `c_${slug}`, slug, name: { ar, fr, en }, imageUrl: null, isActive: true, parentId: null as string | null, sizeGuideId: null as string | null });
+  const categories = [cat("outerwear", "ملابس خارجية", "Vestes & manteaux", "Outerwear"), { ...cat("tops", "قمصان وتيشرتات", "Hauts", "Tops"), sizeGuideId: "sg_tops" }, cat("footwear", "أحذية", "Chaussures", "Footwear"), cat("bottoms", "سراويل", "Bas", "Bottoms")];
   const p = (slug: string, ar: string, fr: string, en: string, categoryId: string, art: string, price: number, compare: number | null, sizes: string[], pub = true): AdminProduct => ({
-    id: `p_${slug}`, slug, name: { ar, fr, en }, description: { ar: "", fr: "", en: "" }, categoryId, brandId: null, isPublished: pub, isNew: false, audience: "unisex",
+    id: `p_${slug}`, slug, name: { ar, fr, en }, description: { ar: "", fr: "", en: "" }, categoryId, brandId: null, isPublished: pub, isNew: false, audience: "unisex", sizeGuideId: null,
     images: [{ url: `/placeholders/${art}.svg`, color: null }],
     variants: sizes.map((size, i) => ({ id: `v_${slug}_${size}`, size, color: "", colorHex: null, sku: `${slug}-${size}`.toUpperCase(), stock: i === 0 ? 1 : 4 + i, price, compareAtPrice: compare, costPrice: Math.round(price * 0.55) })),
   });
@@ -236,6 +251,7 @@ const detailOf = (o: MockOrder): AdminOrderDetail => ({
   deliveryStatus: o.deliveryStatus, carrierTrackingUrl: null, confirmedAt: o.confirmedAt, items: o.items,
   customer: o.contact ? { ...o.contact, whatsappUrl: `https://wa.me/213${o.contact.phone.slice(1)}`, whatsappAskUrl: `https://wa.me/213${o.contact.phone.slice(1)}?text=${encodeURIComponent(`مرحباً ${o.contact.name}، هل تؤكد طلبك رقم #${o.orderNumber}؟`)}`, telUrl: `tel:${o.contact.phone}` } : null,
   buyer: o.buyerRisk ? { code: "7D20-9E41", previousOrders: o.buyerRisk === "high" ? 3 : o.buyerRisk === "watch" ? 2 : 5, delivered: o.buyerRisk === "loyal" ? 5 : 1, returned: o.buyerRisk === "high" ? 2 : o.buyerRisk === "watch" ? 1 : 0, cancelled: 0, risk: o.buyerRisk, sameConnectionOthers: o.buyerRisk === "high" ? 2 : 0 } : null,
+  adEvents: o.status === "pending" ? null : { meta: { status: "sent", at: o.confirmedAt ?? o.createdAt, error: null }, tiktok: o.orderNumber % 2 ? { status: "failed", at: o.confirmedAt ?? o.createdAt, error: "Invalid access token" } : null },
   whatsappTrackingUrl: null,
 });
 
@@ -340,6 +356,7 @@ export const mockApi: AdminApi = {
     const product: AdminProduct = {
       id: old?.id ?? newId("p"), slug: old?.slug ?? slugOf(input.name, "product"), name: { ...input.name }, description: { ar: input.description?.ar ?? "", fr: input.description?.fr ?? "", en: input.description?.en ?? "" },
       categoryId: input.categoryId, brandId: input.brandId ?? null, isPublished: input.isPublished ?? false, isNew: input.isNew ?? false, audience: input.audience ?? "unisex",
+      sizeGuideId: input.sizeGuideId === undefined ? (old?.sizeGuideId ?? null) : input.sizeGuideId,
       images: (input.images ?? []).map((url, i) => ({ url, color: input.imageColors?.[i] ?? null })),
       variants: (input.variants ?? []).map((v) => ({ id: v.id ?? newId("v"), size: v.size, color: v.color ?? "", colorHex: v.colorHex ?? null, sku: v.sku?.trim() ? v.sku.trim().toUpperCase() : null, stock: v.stock, price: v.price, compareAtPrice: v.compareAtPrice ?? null, costPrice: v.costPrice ?? null })),
     };
@@ -398,7 +415,8 @@ export const mockApi: AdminApi = {
     if (id && !existing) throw fail(404, "Category not found");
     const parentId = input.parentId === undefined ? (existing?.parentId ?? null) : input.parentId;
     for (let cur = parentId; cur; cur = d.categories.find((c) => c.id === cur)?.parentId ?? null) if (cur === id) throw Object.assign(fail(422, "A category cannot be placed under itself"), { code: "category_cycle" });
-    const base = { name: { ...input.name }, imageUrl: input.imageUrl ?? null, isActive: input.isActive ?? true, parentId };
+    const sizeGuideId = input.sizeGuideId === undefined ? (existing?.sizeGuideId ?? null) : input.sizeGuideId;
+    const base = { name: { ...input.name }, imageUrl: input.imageUrl ?? null, isActive: input.isActive ?? true, parentId, sizeGuideId };
     const cat = existing ? Object.assign(existing, base) : { id: newId("c"), slug: slugOf(input.name, "category"), ...base };
     if (!existing) d.categories.push(cat);
     return (await mockApi.listCategories("")).find((c) => c.id === cat.id)!;
@@ -747,6 +765,47 @@ export const mockApi: AdminApi = {
   },
   async moveSlide(_t, id, direction) {
     move(db().slides, id, direction);
+  },
+  async listSizeGuides() {
+    const d = db();
+    return d.sizeGuides.map((g) => ({ ...g, usedBy: { categories: d.categories.filter((c) => c.sizeGuideId === g.id).length, products: d.products.filter((p) => p.sizeGuideId === g.id).length } }));
+  },
+  async saveSizeGuide(_t, id, input) {
+    const d = db();
+    if (input.rows.some((r, i) => input.rows.findIndex((x) => x.size.trim().toLowerCase() === r.size.trim().toLowerCase()) !== i)) throw Object.assign(fail(422, "Each size can appear only once"), { code: "duplicate_size" });
+    const empty = { ar: "", fr: "", en: "" };
+    const base = {
+      name: input.name, unit: input.unit, title: input.title ?? empty, intro: input.intro ?? empty, howToMeasure: input.howToMeasure ?? empty, fitNote: input.fitNote ?? empty, imageUrl: input.imageUrl ?? null,
+      columns: input.columns.map((c) => ({ key: c.key, label: c.label ?? empty })),
+      rows: input.rows.map((r) => ({ size: r.size, values: r.values, heightMin: r.heightMin ?? null, heightMax: r.heightMax ?? null, weightMin: r.weightMin ?? null, weightMax: r.weightMax ?? null })),
+    };
+    const existing = id ? d.sizeGuides.find((g) => g.id === id) : undefined;
+    if (id && !existing) throw fail(404, "Size guide not found");
+    const row = existing ? Object.assign(existing, base) : { id: newId("sg"), ...base };
+    if (!existing) d.sizeGuides.push(row);
+    return (await mockApi.listSizeGuides("")).find((g) => g.id === row.id)!;
+  },
+  async deleteSizeGuide(_t, id) {
+    const d = db();
+    d.sizeGuides = d.sizeGuides.filter((g) => g.id !== id);
+    for (const c of d.categories) if (c.sizeGuideId === id) c.sizeGuideId = null;
+    for (const p of d.products) if (p.sizeGuideId === id) p.sizeGuideId = null;
+  },
+  async moveSizeGuide(_t, id, direction) {
+    move(db().sizeGuides, id, direction);
+  },
+  async getTracking() {
+    const t = db().tracking;
+    return { ...t, meta: { ...t.meta, serverReady: false }, tiktok: { ...t.tiktok, serverReady: false } };
+  },
+  async saveTracking(_t, input) {
+    db().tracking = { ...input, meta: { ...input.meta, testEventCode: input.meta.testEventCode ?? "" }, tiktok: { ...input.tiktok, testEventCode: input.tiktok.testEventCode ?? "" }, consent: { required: input.consent.required, text: input.consent.text ?? { ar: "", fr: "", en: "" } } };
+    return mockApi.getTracking("");
+  },
+  async testTracking(_t, platform) {
+    const t = db().tracking[platform];
+    if (!t.testEventCode) throw Object.assign(fail(422, "Add the test event code first"), { code: "test_code_required" });
+    return { ok: false, error: "No server token in mock mode" };
   },
 
   async listBrands() {

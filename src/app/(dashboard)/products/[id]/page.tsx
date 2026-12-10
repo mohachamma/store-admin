@@ -16,6 +16,6 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     if (e.status === 404 || e.status === 422) notFound();
     throw e;
   });
-  const [categories, brands] = await Promise.all([api.listCategories(token), api.listBrands(token)]);
-  return <ProductForm product={product} categories={categories} brands={brands} />;
+  const [categories, brands, guides] = await Promise.all([api.listCategories(token), api.listBrands(token), api.listSizeGuides(token)]);
+  return <ProductForm product={product} categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} />;
 }
