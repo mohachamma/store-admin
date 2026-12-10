@@ -22,7 +22,7 @@ export async function LookForm({ look, collections, products }: { look?: AdminLo
           ))}
         </select>
       </Field>
-      <LookPieces products={products} selected={look?.productIds ?? []} colors={look?.productColors ?? []} percent={look?.discountPercent ?? null} />
+      <LookPieces products={products} selected={look?.productIds ?? []} colors={look?.productColors ?? []} percent={look?.discountPercent ?? null} versions={look?.versions ?? []} />
       <SwitchField name="isPublished" label={t("published")} defaultChecked={look?.isPublished ?? true} />
     </>
   );
