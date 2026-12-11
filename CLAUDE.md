@@ -51,9 +51,7 @@ Dark frosted glass: warm charcoal background with an orange glow, translucent bl
 - Create the first admin user (the API repo will document how).
 
 ## Everything editable (owner's rule)
-Whatever the storefront shows must be editable here. When `store-web` gets a new element, add: the API fields/endpoints (write them under `- [x] **Reviews** (2026-12-10) `/reviews` (Catalog group, Star): tabs pending / published / hidden with counts (opens on pending when some wait), one card per review (product photo + link, stars, name, verified buyer, text, photos, order number), publish / hide / delete, public reply; settings (reviews on the storefront on/off, publish without checking) (API 0.36.0).
-
-## Needs from API`), and a screen in this dashboard (nav entry, list + edit form, preview when it helps). Reuse `src/components/form/*` (I18nFields ar/fr/en, ImageField, DateTimeField, SwitchField, FormSheet).
+Whatever the storefront shows must be editable here. When `store-web` gets a new element, add: the API fields/endpoints (write them under `## Needs from API`), and a screen in this dashboard (nav entry, list + edit form, preview when it helps). Reuse `src/components/form/*` (I18nFields ar/fr/en, ImageField, DateTimeField, SwitchField, FormSheet).
 
 ## Rules
 - Run `npm run build` and `npm run lint` before every push; fix all errors.
@@ -121,6 +119,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 - [x] **Size guides + ad pixels** (2026-12-10): Catalog → **Size guides** (`/size-guides`, `/size-guides/{id|new}`): list (sizes, measures, used by, "find my size"), reorder, delete; editor with ready-made starting points (men's tops, women, trousers, shoes, kids), measures as columns (common ones translated by the API, or a custom name in ar/fr/en), one row per size, optional height (cm) / weight (kg) ranges for "find my size", how to measure + diagram + fit note (ar/fr/en), cm or inches. Category form: "Size guide" (inherited by sub-categories); product form: "Size guide" (default = the category's). Marketing → **Facebook & TikTok pixels** (`/tracking`): pixel IDs, server sending status (env tokens in store-api), test event code + "send a test purchase", when a purchase counts (placed / confirmed — recommended / delivered), cookie consent bar (on by default, text ar/fr/en), privacy note. Order page shows whether the purchase reached Meta / TikTok (API 0.34.0).
 
 - [x] **Back-in-stock requests** (2026-12-10) `/stock-alerts` (Sales group, BellRing): stats (waiting / ready / told in 30 days), tabs "back in stock" and "still sold out", one card per size (photo, color, size, stock, people), each customer with masked phone, WhatsApp button (ready text in his language) and "Sent" (erases the phone), "all sent", delete; WhatsApp messages settings gain "4) The size is back" (API 0.35.0).
+
+- [x] **Reviews** (2026-12-10) `/reviews` (Catalog group, Star): tabs pending / published / hidden with counts (opens on pending when some wait), one card per review (product photo + link, stars, name, verified buyer, text, photos, order number), publish / hide / delete, public reply; settings (reviews on the storefront on/off, publish without checking) (API 0.36.0).
 
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
