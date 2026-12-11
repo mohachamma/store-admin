@@ -18,7 +18,10 @@ export function proxy(request: NextRequest) {
   if (hasSession && pathname === "/login") {
     return NextResponse.redirect(new URL("/", request.url));
   }
-  return NextResponse.next();
+  // The dashboard layout reads the path to check the member's access to this screen.
+  const headers = new Headers(request.headers);
+  headers.set("x-pathname", pathname);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

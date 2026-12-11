@@ -122,6 +122,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Back-in-stock requests** (2026-12-10) `/stock-alerts` (Sales group, BellRing): stats (waiting / ready / told in 30 days), tabs "back in stock" and "still sold out", one card per size (photo, color, size, stock, people), each customer with masked phone, WhatsApp button (ready text in his language) and "Sent" (erases the phone), "all sent", delete; WhatsApp messages settings gain "4) The size is back" (API 0.35.0).
 
+- [x] **Team permissions** (2026-12-11): `/settings/team` — each member shows their role and parts; "Access" sheet (`AccessPicker`: ready-made roles owner / orders / catalog / marketing that tick their parts, ticking by hand turns into the matching role or custom) for everyone but yourself; the invite form picks the role too. The layout reads `GET /admin/me` (`getAccess` in `src/lib/access.ts`, owner if the API is older), shows only the allowed screens in the sidebar / bottom bar / settings hub (`navFor`, each nav item has `perm`) and shows "no access" for a blocked screen (path from the `x-pathname` header set in `src/proxy.ts`; `/` goes to the first allowed screen). Without finance: no cost column in the product form, inventory and shipping, no profit card on the overview; without delete: no delete button on orders/products. `src/lib/roles.ts` mirrors the API presets (API 0.37.0).
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

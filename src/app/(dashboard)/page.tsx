@@ -1,3 +1,4 @@
+import { can } from "@/lib/access";
 import { ArrowUpRight, ChevronDown, PackagePlus, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -42,7 +43,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     // Best sellers and low stock are loaded only when their section is opened (below).
     api.getOverview(token, locale, ""),
     // The profit card is a bonus: if the report fails the rest of the overview still shows.
-    api.getProfit(token, range, locale).catch(() => null),
+    (await can("finance")) ? api.getProfit(token, range, locale).catch(() => null) : null,
   ]);
   const totalOrders = statusOrder.reduce((n, s) => n + data.ordersByStatus[s], 0);
   const money = (n: number) => formatDZD(n, locale);

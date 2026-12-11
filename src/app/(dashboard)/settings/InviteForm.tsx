@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { inviteAdminAction } from "./actions";
+import { AccessPicker } from "./team/AccessPicker";
 
 export function InviteForm() {
   const t = useTranslations("settings");
@@ -18,6 +19,7 @@ export function InviteForm() {
           {pending ? <Loader2 className="animate-spin" /> : <UserPlus />} {t("invite")}
         </Button>
       </div>
+      <AccessPicker />
       {state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : null}
       {state.ok ? <p role="status" className="text-sm text-emerald-400 light:text-emerald-700">{t("invited")}</p> : null}
     </form>

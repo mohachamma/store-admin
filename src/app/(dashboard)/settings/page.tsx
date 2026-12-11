@@ -2,7 +2,8 @@ import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { navGroups } from "@/config/nav";
+import { navFor } from "@/config/nav";
+import { getAccess } from "@/lib/access";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("navGroups"))("settings") };
@@ -10,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Settings index: one card per settings screen, each with a line saying what it is for. */
 export default async function SettingsHub() {
-  const [t, tn] = await Promise.all([getTranslations("settingsHub"), getTranslations("nav")]);
-  const items = navGroups.find((g) => g.key === "settings")!.items;
+  const [t, tn, access] = await Promise.all([getTranslations("settingsHub"), getTranslations("nav"), getAccess()]);
+  const items = navFor(access.permissions).find((g) => g.key === "settings")?.items ?? [];
   return (
     <div className="space-y-6">
       <div>

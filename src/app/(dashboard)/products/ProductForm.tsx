@@ -45,7 +45,12 @@ let seq = 0;
 const newKey = () => `r${++seq}`;
 const toRow = (v: AdminProduct["variants"][number]): Row => ({ key: newKey(), id: v.id, size: v.size, color: v.color, colorHex: v.colorHex ?? "", sku: v.sku ?? "", stock: String(v.stock), price: String(v.price), compare: v.compareAtPrice ? String(v.compareAtPrice) : "", cost: v.costPrice === null || v.costPrice === undefined ? "" : String(v.costPrice) });
 
-export function ProductForm({ product, categories, brands, guides = [] }: { product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[]; guides?: { id: string; name: string }[] }) {
+export function ProductForm({ product, categories, brands, guides = [], showCost = true, canDelete = true }: {
+  product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[]; guides?: { id: string; name: string }[];
+  /** Cost prices are only for members with the finance permission (the API also hides and keeps them). */
+  showCost?: boolean;
+  canDelete?: boolean;
+}) {
   const t = useTranslations("products");
   const tc = useTranslations("colors");
   // Common colors are stored by their English key (the storefront shows them in each visitor's language);
@@ -280,11 +285,11 @@ export function ProductForm({ product, categories, brands, guides = [] }: { prod
             <p className="rounded-xl bg-secondary px-4 py-6 text-center text-xs text-muted-foreground">{t("noVariantsHint")}</p>
           ) : (
             <div className="space-y-2">
-              <div className="hidden grid-cols-[1fr_1fr_1.2fr_.8fr_1fr_1fr_1fr_2rem] gap-2 px-1 text-[10px] font-semibold text-muted-foreground md:grid">
-                <span>{t("size")}</span><span>{t("color")}</span><span>{t("sku")}</span><span>{t("stockLabel")}</span><span>{t("price")}</span><span>{t("compare")}</span><span>{t("cost")}</span><span />
+              <div className={cn("hidden gap-2 px-1 text-[10px] font-semibold text-muted-foreground md:grid", showCost ? "grid-cols-[1fr_1fr_1.2fr_.8fr_1fr_1fr_1fr_2rem]" : "grid-cols-[1fr_1fr_1.2fr_.8fr_1fr_1fr_2rem]")}>
+                <span>{t("size")}</span><span>{t("color")}</span><span>{t("sku")}</span><span>{t("stockLabel")}</span><span>{t("price")}</span><span>{t("compare")}</span>{showCost ? <span>{t("cost")}</span> : null}<span />
               </div>
               {rows.map((r) => (
-                <div key={r.key} className="grid grid-cols-3 gap-2 rounded-2xl border border-border p-2 md:grid-cols-[1fr_1fr_1.2fr_.8fr_1fr_1fr_1fr_2rem] md:border-0 md:p-0">
+                <div key={r.key} className={cn("grid grid-cols-3 gap-2 rounded-2xl border border-border p-2 md:border-0 md:p-0", showCost ? "md:grid-cols-[1fr_1fr_1.2fr_.8fr_1fr_1fr_1fr_2rem]" : "md:grid-cols-[1fr_1fr_1.2fr_.8fr_1fr_1fr_2rem]")}>
                   <Field label={t("size")}><Input className={cell} dir="ltr" value={r.size} maxLength={10} onChange={(e) => setRow(r.key, { size: e.target.value })} /></Field>
                   <Field label={t("color")}>
                     <div className="flex items-center gap-1.5">
@@ -324,7 +329,7 @@ export function ProductForm({ product, categories, brands, guides = [] }: { prod
                   <Field label={t("stockLabel")}><Input className={cell} dir="ltr" inputMode="numeric" value={r.stock} onChange={(e) => setRow(r.key, { stock: e.target.value.replace(/\D/g, "") })} /></Field>
                   <Field label={t("price")}><Input className={cell} dir="ltr" inputMode="numeric" value={r.price} onChange={(e) => setRow(r.key, { price: e.target.value.replace(/\D/g, "") })} /></Field>
                   <Field label={t("compare")}><Input className={cell} dir="ltr" inputMode="numeric" value={r.compare} onChange={(e) => setRow(r.key, { compare: e.target.value.replace(/\D/g, "") })} /></Field>
-                  <Field label={t("cost")}><Input className={cell} dir="ltr" inputMode="numeric" value={r.cost} onChange={(e) => setRow(r.key, { cost: e.target.value.replace(/\D/g, "") })} /></Field>
+                  {showCost ? <Field label={t("cost")}><Input className={cell} dir="ltr" inputMode="numeric" value={r.cost} onChange={(e) => setRow(r.key, { cost: e.target.value.replace(/\D/g, "") })} /></Field> : null}
                   <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t("removeVariant")} title={t("removeVariant")} className="grid h-10 place-items-center rounded-full text-destructive hover:bg-destructive/10">
                     <Trash2 className="size-4" />
                   </button>
@@ -352,7 +357,7 @@ export function ProductForm({ product, categories, brands, guides = [] }: { prod
 
       {error ? <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p> : null}
       <div className="sticky bottom-[calc(var(--bottombar-h)+env(safe-area-inset-bottom)+0.5rem)] z-10 flex items-center justify-between gap-3 rounded-full border border-border bg-background/95 p-2 shadow-lg backdrop-blur lg:bottom-4">
-        {product ? (
+        {product && canDelete ? (
           <button
             type="button"
             disabled={pending}

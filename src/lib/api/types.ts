@@ -50,6 +50,9 @@ export type AdminVariantList = S["AdminVariantList"];
 
 export type AdminShipping = S["AdminShipping"];
 export type AdminWilaya = S["AdminWilaya"];
+export type AdminMe = S["AdminMe"];
+export type AdminRole = S["AdminRole"];
+export type AdminPermission = S["AdminPermission"];
 export type AdminDiscountCode = S["AdminDiscountCode"];
 export type AdminSizeGuide = S["AdminSizeGuide"];
 export type SizeGuideInput = S["SizeGuideInput"];
@@ -207,7 +210,11 @@ export interface AdminApi {
   getProfit(token: string, range: DateRange, locale: string): Promise<ProfitReport>;
   getAds(token: string, range: DateRange): Promise<AdsReport>;
   listAdmins(token: string): Promise<TeamMember[]>;
-  inviteAdmin(token: string, email: string): Promise<TeamMember>;
+  inviteAdmin(token: string, email: string, role: AdminRole, permissions?: AdminPermission[]): Promise<TeamMember>;
+  /** Change what a member may open (not yourself). */
+  setAdminAccess(token: string, id: string, role: AdminRole, permissions?: AdminPermission[]): Promise<TeamMember>;
+  /** The signed-in member's role and permissions. */
+  getMe(token: string): Promise<AdminMe>;
   removeAdmin(token: string, id: string): Promise<void>;
   listCustomers(token: string, f: CustomerFilters): Promise<AdminCustomerList>;
   listBuyers(token: string, kind: "repeat" | "returners", offset?: number): Promise<AdminBuyerList>;
