@@ -1,3 +1,4 @@
+import { PERMISSIONS, PRESETS, roleOf } from "@/lib/roles";
 import type { AdminApi, AdminSizeGuide, AdminTracking, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale, AdminReview, ReviewSettings } from "./types";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
@@ -113,8 +114,8 @@ const db = (): MockDb =>
     ],
     profitSettings: { returnFee: 200, returnedItemsLost: false, cardFeePercent: 0 },
     team: [
-      { id: "t1", email: "admin@store.test", createdAt: null, lastSignInAt: new Date().toISOString(), isYou: true },
-      { id: "t2", email: "staff@store.test", createdAt: null, lastSignInAt: null, isYou: false },
+      { id: "t1", email: "admin@store.test", createdAt: null, lastSignInAt: new Date().toISOString(), isYou: true, role: "owner", permissions: [...PRESETS.owner] },
+      { id: "t2", email: "staff@store.test", createdAt: null, lastSignInAt: null, isYou: false, role: "orders", permissions: [...PRESETS.orders] },
     ],
     customers: [
       { id: "c1", name: "سارة مرابط", email: "sara@mail.test", phone: "0661987654", createdAt: new Date(Date.now() - 40 * 864e5).toISOString(), orders: 5, delivered: 4, returned: 0, spent: 31_800, lastOrderAt: new Date(Date.now() - 2 * 864e5).toISOString(), hasNote: true, note: "تفضّل الاتصال بعد الخامسة مساءً", favorites: 6 },
@@ -572,8 +573,27 @@ export const mockApi: AdminApi = {
   async listAdmins() {
     return db().team;
   },
-  async inviteAdmin(_t, email) {
-    const m: TeamMember = { id: newId("t"), email: email.toLowerCase(), createdAt: null, lastSignInAt: null, isYou: false };
+  async getMe() {
+    const me = db().team.find((m) => m.isYou)!;
+    return { id: me.id, role: me.role, permissions: me.permissions };
+  },
+  async setAdminAccess(_t, id, role, permissions) {
+    const m = db().team.find((x) => x.id === id);
+    if (!m) throw fail(404, "Not an admin");
+    if (m.isYou) throw fail(409, "Not yourself");
+    const list = role === "custom" ? PERMISSIONS.filter((p) => permissions?.includes(p)) : [...PRESETS[role]];
+    Object.assign(m, { role: role === "custom" ? roleOf(list) : role, permissions: list });
+    return m;
+  },
+  async setAdminPassword(_t, id) {
+    const m = db().team.find((x) => x.id === id);
+    if (!m) throw fail(404, "Not an admin");
+    if (m.isYou) throw fail(409, "Not yourself");
+  },
+  async inviteAdmin(_t, email, role, permissions) {
+    if (db().team.some((x) => x.email === email.toLowerCase())) throw fail(409, "Already in the team");
+    const list = role === "custom" ? PERMISSIONS.filter((p) => permissions?.includes(p)) : [...PRESETS[role]];
+    const m: TeamMember = { id: newId("t"), email: email.toLowerCase(), createdAt: null, lastSignInAt: null, isYou: false, role: role === "custom" ? roleOf(list) : role, permissions: list };
     db().team.push(m);
     return m;
   },

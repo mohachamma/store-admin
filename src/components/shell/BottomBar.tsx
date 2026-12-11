@@ -8,20 +8,22 @@ import { useState } from "react";
 import { logout } from "@/app/login/actions";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { brand } from "@/config/brand";
-import { isActive, navGroups, navItems } from "@/config/nav";
+import { isActive, navFor, type Permission } from "@/config/nav";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "./LanguageToggle";
 
 /** Mobile bottom bar: the 3 most used sections + "More" sheet with everything else. */
-export function BottomBar() {
+export function BottomBar({ perms }: { /** The member's permissions: only the screens they may open are shown. */ perms: Permission[] }) {
+  const allowed = navFor(perms);
   const t = useTranslations("nav");
   const tg = useTranslations("navGroups");
   const tc = useTranslations("common");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const navItems = allowed.flatMap((g) => g.items);
   const primary = navItems.filter((i) => i.primary);
   const secondary = navItems.filter((i) => !i.primary);
-  const groups = navGroups.map((g) => ({ key: g.key, items: g.items.filter((i) => !i.primary) })).filter((g) => g.items.length > 0);
+  const groups = allowed.map((g) => ({ key: g.key, items: g.items.filter((i) => !i.primary) })).filter((g) => g.items.length > 0);
   const moreActive = secondary.some((i) => isActive(pathname, i.href));
 
   const cell = "flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition";

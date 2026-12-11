@@ -27,10 +27,12 @@ export function ShippingTable({ wilayas }: { wilayas: AdminWilaya[] }) {
   const [bulkHomeCost, setBulkHomeCost] = useState("");
   const [bulkDeskCost, setBulkDeskCost] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // Delivery costs come back as null for members without the finance permission: their columns are left out.
+  const showCost = wilayas.every((w) => w.homeCost !== null && w.deskCost !== null);
 
   const name = (w: AdminWilaya) => (locale === "fr" ? w.nameFr : w.nameAr);
   const visible = wilayas.filter((w) => !q.trim() || `${w.code} ${w.nameAr} ${w.nameFr}`.toLowerCase().includes(q.trim().toLowerCase()));
-  const val = (w: AdminWilaya) => ({ home: edits[w.code]?.home ?? String(w.homeFee), desk: edits[w.code]?.desk ?? String(w.deskFee), homeCost: edits[w.code]?.homeCost ?? String(w.homeCost), deskCost: edits[w.code]?.deskCost ?? String(w.deskCost), active: edits[w.code]?.active ?? w.active });
+  const val = (w: AdminWilaya) => ({ home: edits[w.code]?.home ?? String(w.homeFee), desk: edits[w.code]?.desk ?? String(w.deskFee), homeCost: edits[w.code]?.homeCost ?? String(w.homeCost ?? ""), deskCost: edits[w.code]?.deskCost ?? String(w.deskCost ?? ""), active: edits[w.code]?.active ?? w.active });
   const set = (code: number, patch: Edit) => setEdits((e) => ({ ...e, [code]: { ...e[code], ...patch } }));
 
   const changes: WilayaUpdate[] = wilayas.flatMap((w) => {
@@ -80,13 +82,13 @@ export function ShippingTable({ wilayas }: { wilayas: AdminWilaya[] }) {
         </div>
         <Input aria-label={t("home")} placeholder={t("home")} inputMode="numeric" dir="ltr" value={bulkHome} onChange={(e) => setBulkHome(digits(e.target.value))} className="h-10 w-28 bg-background text-center" />
         <Input aria-label={t("desk")} placeholder={t("desk")} inputMode="numeric" dir="ltr" value={bulkDesk} onChange={(e) => setBulkDesk(digits(e.target.value))} className="h-10 w-28 bg-background text-center" />
-        <Input aria-label={t("homeCost")} placeholder={t("homeCost")} title={t("costHint")} inputMode="numeric" dir="ltr" value={bulkHomeCost} onChange={(e) => setBulkHomeCost(digits(e.target.value))} className="h-10 w-28 bg-background text-center" />
-        <Input aria-label={t("deskCost")} placeholder={t("deskCost")} title={t("costHint")} inputMode="numeric" dir="ltr" value={bulkDeskCost} onChange={(e) => setBulkDeskCost(digits(e.target.value))} className="h-10 w-28 bg-background text-center" />
+        {showCost ? <><Input aria-label={t("homeCost")} placeholder={t("homeCost")} title={t("costHint")} inputMode="numeric" dir="ltr" value={bulkHomeCost} onChange={(e) => setBulkHomeCost(digits(e.target.value))} className="h-10 w-28 bg-background text-center" />
+        <Input aria-label={t("deskCost")} placeholder={t("deskCost")} title={t("costHint")} inputMode="numeric" dir="ltr" value={bulkDeskCost} onChange={(e) => setBulkDeskCost(digits(e.target.value))} className="h-10 w-28 bg-background text-center" /></> : null}
         <Button type="button" variant="outline" size="sm" onClick={applyBulk} disabled={!bulkHome && !bulkDesk && !bulkHomeCost && !bulkDeskCost}>{t("apply")} ({visible.length})</Button>
       </div>
 
       <div className="hidden grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem_4.5rem] gap-3 px-3 text-[10px] font-semibold text-muted-foreground md:grid">
-        <span>#</span><span>{t("wilaya")}</span><span className="text-center">{t("home")}</span><span className="text-center">{t("desk")}</span><span className="text-center" title={t("costHint")}>{t("homeCost")}</span><span className="text-center" title={t("costHint")}>{t("deskCost")}</span><span className="text-center">{t("active")}</span>
+        <span>#</span><span>{t("wilaya")}</span><span className="text-center">{t("home")}</span><span className="text-center">{t("desk")}</span>{showCost ? <><span className="text-center" title={t("costHint")}>{t("homeCost")}</span><span className="text-center" title={t("costHint")}>{t("deskCost")}</span></> : <><span /><span /></>}<span className="text-center">{t("active")}</span>
       </div>
       <ul className="divide-y divide-border rounded-[var(--radius-card)] border border-border">
         {visible.map((w) => {
@@ -102,8 +104,8 @@ export function ShippingTable({ wilayas }: { wilayas: AdminWilaya[] }) {
               <div className="col-span-2 grid grid-cols-2 gap-2 md:col-span-4 md:grid-cols-4">
                 <Input aria-label={t("home")} className={cell} dir="ltr" inputMode="numeric" value={v.home} onChange={(e) => set(w.code, { home: digits(e.target.value) })} />
                 <Input aria-label={t("desk")} className={cell} dir="ltr" inputMode="numeric" value={v.desk} onChange={(e) => set(w.code, { desk: digits(e.target.value) })} />
-                <Input aria-label={t("homeCost")} className={cell} dir="ltr" inputMode="numeric" value={v.homeCost} onChange={(e) => set(w.code, { homeCost: digits(e.target.value) })} />
-                <Input aria-label={t("deskCost")} className={cell} dir="ltr" inputMode="numeric" value={v.deskCost} onChange={(e) => set(w.code, { deskCost: digits(e.target.value) })} />
+                {showCost ? <><Input aria-label={t("homeCost")} className={cell} dir="ltr" inputMode="numeric" value={v.homeCost} onChange={(e) => set(w.code, { homeCost: digits(e.target.value) })} />
+                <Input aria-label={t("deskCost")} className={cell} dir="ltr" inputMode="numeric" value={v.deskCost} onChange={(e) => set(w.code, { deskCost: digits(e.target.value) })} /></> : null}
               </div>
             </li>
           );

@@ -5,18 +5,63 @@ import { getTranslations } from "next-intl/server";
 import type { FormState } from "@/components/form/FormSheet";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
+import type { AdminPermission, AdminRole } from "@/lib/api/types";
+import { PERMISSIONS, ROLES } from "@/lib/roles";
 
 export async function inviteAdminAction(_prev: FormState, form: FormData): Promise<FormState> {
   const token = await requireSession();
   const t = await getTranslations("settings");
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t("errors.email") };
+  const { role, permissions } = accessFrom(form);
+  const password = form.get("mode") === "password" ? String(form.get("password") ?? "") : undefined;
+  if (password !== undefined && (password.length < 8 || password.length > 72)) return { error: t("errors.password") };
   try {
-    await api.inviteAdmin(token, email);
-  } catch {
-    return { error: t("errors.generic") };
+    await api.inviteAdmin(token, email, role, permissions, password);
+  } catch (e) {
+    const { status, code } = e as { status?: number; code?: string };
+    if (code === "email_taken") return { error: t("errors.emailTaken") };
+    if (code === "weak_password" || status === 422) return { error: t("errors.password") };
+    return { error: status === 409 ? t("errors.alreadyMember") : t("errors.generic") };
   }
   revalidatePath("/settings");
+  return { ok: true, at: Date.now() };
+}
+
+const ROLE_SET = new Set<string>(ROLES);
+const PERM_SET = new Set<string>(PERMISSIONS);
+function accessFrom(form: FormData): { role: AdminRole; permissions: AdminPermission[] } {
+  const r = String(form.get("role") ?? "custom");
+  const role = (ROLE_SET.has(r) ? r : "custom") as AdminRole;
+  const permissions = form.getAll("permissions").map(String).filter((p) => PERM_SET.has(p)) as AdminPermission[];
+  return { role, permissions };
+}
+
+export async function setAccessAction(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const token = await requireSession();
+  const t = await getTranslations("team");
+  const { role, permissions } = accessFrom(form);
+  try {
+    await api.setAdminAccess(token, id, role, permissions);
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    return { error: code === "last_manager" ? t("errors.lastManager") : code === "own_access" ? t("errors.own") : t("errors.generic") };
+  }
+  revalidatePath("/settings/team");
+  return { ok: true, at: Date.now() };
+}
+
+export async function setPasswordAction(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const token = await requireSession();
+  const t = await getTranslations("team");
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8 || password.length > 72) return { error: t("errors.password") };
+  try {
+    await api.setAdminPassword(token, id, password);
+  } catch (e) {
+    const { status, code } = e as { status?: number; code?: string };
+    return { error: status === 403 ? t("errors.ownerPassword") : code === "weak_password" || status === 422 ? t("errors.password") : t("errors.generic") };
+  }
   return { ok: true, at: Date.now() };
 }
 

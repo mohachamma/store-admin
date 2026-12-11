@@ -1,3 +1,4 @@
+import { getAccess } from "@/lib/access";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -46,7 +47,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       {list.items.length === 0 ? (
         <p className="rounded-[var(--radius-card)] border border-dashed border-border py-16 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <InventoryTable key={`${q}-${low}-${page}`} rows={list.items} />
+        <InventoryTable key={`${q}-${low}-${page}`} rows={list.items} showCost={(await getAccess()).permissions.includes("finance")} />
       )}
       {pages > 1 ? (
         <div className="flex items-center justify-between pt-2 text-xs">

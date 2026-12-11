@@ -16,7 +16,7 @@ const digits = (s: string) => s.replace(/\D/g, "");
 const cell = "h-9 w-full rounded-lg px-2 text-center";
 
 /** Editable variants: change prices, compare-at prices and stock, then save everything in one request. */
-export function InventoryTable({ rows }: { rows: AdminVariantRow[] }) {
+export function InventoryTable({ rows, showCost = true }: { rows: AdminVariantRow[]; showCost?: boolean }) {
   const t = useTranslations("inventory");
   const tc = useTranslations("colors");
   const router = useRouter();
@@ -108,7 +108,7 @@ export function InventoryTable({ rows }: { rows: AdminVariantRow[] }) {
               <div className="col-span-2 grid grid-cols-4 gap-2 md:col-span-4">
                 <Input aria-label="price" className={cell} dir="ltr" inputMode="numeric" value={v.price} onChange={(e) => set(r.variantId, { price: digits(e.target.value) })} />
                 <Input aria-label="compare" className={cell} dir="ltr" inputMode="numeric" placeholder="—" value={v.compare} onChange={(e) => set(r.variantId, { compare: digits(e.target.value) })} />
-                <Input aria-label="cost" className={cell} dir="ltr" inputMode="numeric" placeholder={t("costPlaceholder")} title={t("costHint")} value={v.cost} onChange={(e) => set(r.variantId, { cost: digits(e.target.value) })} />
+                {showCost ? <Input aria-label="cost" className={cell} dir="ltr" inputMode="numeric" placeholder={t("costPlaceholder")} title={t("costHint")} value={v.cost} onChange={(e) => set(r.variantId, { cost: digits(e.target.value) })} /> : <span />}
                 <Input aria-label="stock" className={cn(cell, Number(v.stock) <= 3 && "text-destructive")} dir="ltr" inputMode="numeric" value={v.stock} onChange={(e) => set(r.variantId, { stock: digits(e.target.value) })} />
               </div>
             </li>

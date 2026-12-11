@@ -1,3 +1,4 @@
+import { getAccess } from "@/lib/access";
 import { ArrowRight, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -25,7 +26,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, ts, tb, tcolors] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer"), getTranslations("colors")]);
+  const [t, ts, tb, tcolors, access] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer"), getTranslations("colors"), getAccess()]);
+  const canDelete = access.permissions.includes("delete");
   const delivery = await api.getDelivery(token).catch(() => null);
   const active = delivery?.providers.find((p) => p.id === delivery.provider);
   const autoCompany = active && active.id !== "manual" && active.configured ? active.name : null;
@@ -207,8 +209,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </Card>
           ) : null}
 
-          {/* Delete for good: the owner's choice, for any status. */}
-          <Card className="border-destructive/30 print:hidden">
+          {/* Delete for good: the owner's choice (or whoever has the delete permission), for any status. */}
+          {canDelete ? <Card className="border-destructive/30 print:hidden">
             <CardHeader><CardTitle>{t("deleteTitle")}</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               <p className="text-xs text-muted-foreground">{t(canCancel ? "deleteHintStock" : "deleteHintNoStock")}{o.trackingNumber ? ` ${t("deleteHintParcel")}` : ""}</p>
@@ -216,7 +218,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <ConfirmSubmit message={t("confirmDelete", { number: o.orderNumber })} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "border-destructive/50 text-destructive")}>{t("delete")}</ConfirmSubmit>
               </form>
             </CardContent>
-          </Card>
+          </Card> : null}
         </div>
       </div>
     </div>

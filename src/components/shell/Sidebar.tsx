@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { brand } from "@/config/brand";
-import { isActive, navGroups } from "@/config/nav";
+import { isActive, navFor, type Permission } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
 const KEY = "admin.sidebar";
@@ -15,7 +15,8 @@ const KEY = "admin.sidebar";
  * Desktop sidebar (hidden on mobile, where BottomBar takes over): the six groups with their screens.
  * Open by default; the owner can fold it to icons, and the choice is remembered in this browser.
  */
-export function Sidebar({ name, monogram }: { name: string; monogram: string }) {
+export function Sidebar({ name, monogram, perms }: { name: string; monogram: string; /** The member's permissions: only the screens they may open are shown. */ perms: Permission[] }) {
+  const groups = navFor(perms);
   const t = useTranslations("nav");
   const tg = useTranslations("navGroups");
   const pathname = usePathname();
@@ -53,7 +54,7 @@ export function Sidebar({ name, monogram }: { name: string; monogram: string }) 
       </Link>
 
       <nav aria-label={t("menu")} className={cn("mt-5 flex flex-1 flex-col", open ? "gap-4" : "items-center gap-3")}>
-        {navGroups.map((g) => (
+        {groups.map((g) => (
           <div key={g.key} className={cn("flex flex-col", open ? "gap-1" : "items-center gap-2")}>
             {open ? <p className="px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{tg(g.key)}</p> : <span className="h-px w-6 bg-border" aria-hidden />}
             {g.items.map(({ key, href, icon: Icon }) => {
