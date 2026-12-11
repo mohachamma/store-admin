@@ -843,7 +843,9 @@
     "errors": {
       "email": "Saisissez un e-mail valide.",
       "generic": "Échec de l'invitation, réessayez.",
-      "alreadyMember": "Cette personne fait déjà partie de l'équipe."
+      "alreadyMember": "Cette personne fait déjà partie de l'équipe.",
+      "password": "Le mot de passe doit faire 8 à 72 caractères.",
+      "emailTaken": "Cet e-mail a déjà un compte. Utilisez « Envoyer une invitation » pour l’ajouter avec son compte."
     },
     "brand": {
       "title": "Nom et logo de la boutique",
@@ -857,7 +859,18 @@
       "saved": "Enregistré",
       "icon": "Icône de l'application",
       "iconHint": "Image carrée (au moins 512 × 512). Elle devient l'icône de l'onglet du navigateur et de l'écran d'accueil du téléphone quand le client ajoute la boutique."
-    }
+    },
+    "addHow": "Façon d'ajouter",
+    "modePassword": "Créer le compte avec un mot de passe",
+    "modePasswordHint": "Vous choisissez l'e-mail et le mot de passe et les lui donnez. Aucun e-mail n'est envoyé.",
+    "modeInvite": "Envoyer une invitation par e-mail",
+    "modeInviteHint": "La personne choisit son mot de passe via un lien, ou est ajoutée avec son compte existant.",
+    "password": "Mot de passe",
+    "passwordPlaceholder": "8 caractères minimum",
+    "generate": "Proposer",
+    "create": "Créer le compte",
+    "created": "Compte créé.",
+    "createdHint": "Donnez-lui ces deux informations pour se connecter (copiez-les maintenant, le mot de passe ne sera plus affiché) :"
   },
   "customers": {
     "title": "Clients",
@@ -1302,13 +1315,18 @@
       "finance": "Prix de revient, bénéfice net, dépenses, résultats des pubs, coût de livraison.",
       "delete": "Supprimer une commande ou un produit pour de bon (avec Commandes ou Produits).",
       "settings": "Identité et logo, infos boutique, livraison et transporteur, messages WhatsApp, pixels.",
-      "team": "Inviter, retirer et changer les accès."
+      "team": "Ajouter, retirer, changer les accès et les mots de passe."
     },
     "errors": {
       "lastManager": "Au moins une personne doit pouvoir gérer l'équipe.",
       "own": "Vous ne pouvez pas changer vos propres accès.",
-      "generic": "Enregistrement impossible, réessayez."
-    }
+      "generic": "Enregistrement impossible, réessayez.",
+      "password": "Le mot de passe doit faire 8 à 72 caractères.",
+      "ownerPassword": "Seul un propriétaire peut changer le mot de passe d'un autre propriétaire."
+    },
+    "password": "Mot de passe",
+    "passwordTitle": "Nouveau mot de passe pour {email}",
+    "passwordHint": "Si la personne a oublié son mot de passe : écrivez-en un nouveau et donnez-le-lui. L'ancien ne fonctionne plus."
   },
   "access": {
     "title": "Vous n'avez pas accès à cette section",

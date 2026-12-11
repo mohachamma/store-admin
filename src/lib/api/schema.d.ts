@@ -7941,7 +7941,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Give someone access to the dashboard: a new account gets an invitation email, an existing account is promoted. Their open sessions change within the hour. */
+        /** Give someone access to the dashboard. With `password`: a new account is created with that password (no email; 409 `email_taken` if the email already has an account). Without: a new account gets an invitation email, an existing account is promoted. Their open sessions change within the hour. */
         post: {
             parameters: {
                 query?: never;
@@ -7954,13 +7954,14 @@ export interface paths {
                     "application/json": {
                         /** Format: email */
                         email: string;
+                        password?: string;
                         role?: components["schemas"]["AdminRole"];
                         permissions?: components["schemas"]["AdminPermission"][];
                     };
                 };
             };
             responses: {
-                /** @description Invited */
+                /** @description Created or invited */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -8139,6 +8140,98 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["TeamMember"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/admins/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a team member's new password (when they forgot it). Not your own; only an owner may change an owner's password. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Changed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
                     };
                 };
                 /** @description Missing or invalid token */

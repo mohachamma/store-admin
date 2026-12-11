@@ -7,8 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { FormSheet } from "@/components/form/FormSheet";
-import { removeAdminAction, setAccessAction } from "../actions";
+import { removeAdminAction, setAccessAction, setPasswordAction } from "../actions";
 import { AccessPicker } from "./AccessPicker";
+import { PasswordField } from "./PasswordField";
 import { InviteForm } from "../InviteForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,8 +31,8 @@ export default async function TeamPage() {
         <CardContent className="space-y-4">
           <ul className="divide-y divide-border rounded-2xl border border-border">
             {team.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
+              <li key={m.id} className="flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
+                <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                   <p className="truncate text-sm font-semibold" dir="ltr">{m.email}</p>
                   <p className="text-[11px] text-muted-foreground">{t("lastSignIn")}: {when(m.lastSignInAt)}</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">
@@ -51,6 +52,15 @@ export default async function TeamPage() {
                       action={setAccessAction.bind(null, m.id)}
                     >
                       <AccessPicker initialRole={m.role} initialPermissions={m.permissions} />
+                    </FormSheet>
+                    <FormSheet
+                      trigger={tt("password")}
+                      triggerClassName="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:border-foreground/40"
+                      title={tt("passwordTitle", { email: m.email })}
+                      description={tt("passwordHint")}
+                      action={setPasswordAction.bind(null, m.id)}
+                    >
+                      <PasswordField />
                     </FormSheet>
                     <form action={removeAdminAction.bind(null, m.id)}>
                       <DeleteButton />

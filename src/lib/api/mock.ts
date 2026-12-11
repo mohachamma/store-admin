@@ -585,6 +585,11 @@ export const mockApi: AdminApi = {
     Object.assign(m, { role: role === "custom" ? roleOf(list) : role, permissions: list });
     return m;
   },
+  async setAdminPassword(_t, id) {
+    const m = db().team.find((x) => x.id === id);
+    if (!m) throw fail(404, "Not an admin");
+    if (m.isYou) throw fail(409, "Not yourself");
+  },
   async inviteAdmin(_t, email, role, permissions) {
     if (db().team.some((x) => x.email === email.toLowerCase())) throw fail(409, "Already in the team");
     const list = role === "custom" ? PERMISSIONS.filter((p) => permissions?.includes(p)) : [...PRESETS[role]];

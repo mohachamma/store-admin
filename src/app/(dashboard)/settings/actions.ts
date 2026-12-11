@@ -14,10 +14,15 @@ export async function inviteAdminAction(_prev: FormState, form: FormData): Promi
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t("errors.email") };
   const { role, permissions } = accessFrom(form);
+  const password = form.get("mode") === "password" ? String(form.get("password") ?? "") : undefined;
+  if (password !== undefined && (password.length < 8 || password.length > 72)) return { error: t("errors.password") };
   try {
-    await api.inviteAdmin(token, email, role, permissions);
+    await api.inviteAdmin(token, email, role, permissions, password);
   } catch (e) {
-    return { error: (e as { status?: number }).status === 409 ? t("errors.alreadyMember") : t("errors.generic") };
+    const { status, code } = e as { status?: number; code?: string };
+    if (code === "email_taken") return { error: t("errors.emailTaken") };
+    if (code === "weak_password" || status === 422) return { error: t("errors.password") };
+    return { error: status === 409 ? t("errors.alreadyMember") : t("errors.generic") };
   }
   revalidatePath("/settings");
   return { ok: true, at: Date.now() };
@@ -43,6 +48,20 @@ export async function setAccessAction(id: string, _prev: FormState, form: FormDa
     return { error: code === "last_manager" ? t("errors.lastManager") : code === "own_access" ? t("errors.own") : t("errors.generic") };
   }
   revalidatePath("/settings/team");
+  return { ok: true, at: Date.now() };
+}
+
+export async function setPasswordAction(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const token = await requireSession();
+  const t = await getTranslations("team");
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8 || password.length > 72) return { error: t("errors.password") };
+  try {
+    await api.setAdminPassword(token, id, password);
+  } catch (e) {
+    const { status, code } = e as { status?: number; code?: string };
+    return { error: status === 403 ? t("errors.ownerPassword") : code === "weak_password" || status === 422 ? t("errors.password") : t("errors.generic") };
+  }
   return { ok: true, at: Date.now() };
 }
 

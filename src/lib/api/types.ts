@@ -210,7 +210,10 @@ export interface AdminApi {
   getProfit(token: string, range: DateRange, locale: string): Promise<ProfitReport>;
   getAds(token: string, range: DateRange): Promise<AdsReport>;
   listAdmins(token: string): Promise<TeamMember[]>;
-  inviteAdmin(token: string, email: string, role: AdminRole, permissions?: AdminPermission[]): Promise<TeamMember>;
+  /** With a password: a new account is created with it (no email). Without: an invitation email (or promotion of an existing account). */
+  inviteAdmin(token: string, email: string, role: AdminRole, permissions?: AdminPermission[], password?: string): Promise<TeamMember>;
+  /** A new password for a member (not yourself; only an owner changes an owner's). */
+  setAdminPassword(token: string, id: string, password: string): Promise<void>;
   /** Change what a member may open (not yourself). */
   setAdminAccess(token: string, id: string, role: AdminRole, permissions?: AdminPermission[]): Promise<TeamMember>;
   /** The signed-in member's role and permissions. */
