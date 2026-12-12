@@ -42,9 +42,12 @@ export const realApi: AdminApi = {
       const status = (e as { status?: number }).status;
       if (status === 401 || status === 400 || status === 422) return "invalid";
       if (status === 403) return "forbidden";
+      if (status === 429) return "limited";
       throw e;
     }
   },
+  forgotPassword: async (email, locale) => void (await call("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email, locale: locale === "fr" ? "fr" : "ar", app: "admin" }) })),
+  resetPassword: (accessToken, password) => call("/auth/reset-password", { method: "POST", body: JSON.stringify({ accessToken, password }) }),
   getOverview: (token, locale, include) =>
     call<Overview>(`/admin/stats/overview?locale=${locale}${include === undefined ? "" : `&include=${encodeURIComponent(include)}`}`, { token }),
   getTopProducts: (token, locale) => call(`/admin/stats/top-products?locale=${locale}`, { token }),

@@ -967,6 +967,10 @@ export const mockApi: AdminApi = {
     return `data:${file.type || "image/png"};base64,${buf.toString("base64")}`;
   },
 
+  async forgotPassword() {},
+  async resetPassword() {
+    return { email: MOCK_CREDENTIALS.email };
+  },
   async login(email, password) {
     if (email.trim().toLowerCase() !== MOCK_CREDENTIALS.email || password !== MOCK_CREDENTIALS.password) return "invalid";
     return { accessToken: "mock-token", expiresIn: 60 * 60 * 8, user: { id: "u_mock", email: MOCK_CREDENTIALS.email, role: "admin" } };
