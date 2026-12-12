@@ -269,7 +269,8 @@
       "conflict": "Cette action n'est pas possible dans l'état actuel de la commande.",
       "generic": "Action impossible. Réessayez.",
       "trackingRequired": "Le numéro de suivi est obligatoire.",
-      "deliveryFailed": "Le transporteur a refusé le colis. Vérifiez l'adresse du client ou réessayez. La commande reste en attente."
+      "deliveryFailed": "Le transporteur a refusé le colis. Vérifiez l'adresse du client ou réessayez. La commande reste en attente.",
+      "deliveryTimeout": "Le transporteur n'a pas répondu à temps. Vérifiez dans son tableau de bord si le colis a été créé avant de réessayer. La commande reste en attente."
     },
     "prev": "Précédent",
     "next": "Suivant",
