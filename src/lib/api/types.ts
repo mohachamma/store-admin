@@ -143,7 +143,11 @@ export interface OrderFilters {
 }
 
 export interface AdminApi {
-  login(email: string, password: string): Promise<LoginResult | "invalid" | "forbidden">;
+  login(email: string, password: string): Promise<LoginResult | "invalid" | "forbidden" | "limited">;
+  /** Emails a reset link opening /reset-password (same answer for unknown emails; throws on 429). */
+  forgotPassword(email: string, locale: string): Promise<void>;
+  /** New password with the recovery session from the link; returns the account's email. */
+  resetPassword(accessToken: string, password: string): Promise<{ email: string }>;
   /** `include` = comma list of `topProducts`, `lowStock` to compute; "" = neither (they come back empty). */
   getOverview(token: string, locale: string, include?: string): Promise<Overview>;
   /** Best sellers of the last 30 days (loaded only when the section is opened). */

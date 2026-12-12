@@ -50,7 +50,9 @@
     "invalid": "E-mail ou mot de passe incorrect.",
     "notAdmin": "Ce compte n'a pas accès au tableau de bord.",
     "error": "Impossible de joindre le serveur. Réessayez.",
-    "mockHint": "Mode démo : {email} / {password}"
+    "mockHint": "Mode démo : {email} / {password}",
+    "forgot": "Mot de passe oublié ?",
+    "limited": "Trop de tentatives. Patientez un quart d’heure puis réessayez."
   },
   "overview": {
     "title": "Vue d'ensemble",
@@ -1332,5 +1334,30 @@
     "title": "Vous n'avez pas accès à cette section",
     "text": "Demandez au propriétaire de la boutique d'ajouter cette section à vos accès.",
     "account": "Mon compte"
+  },
+  "password": {
+    "forgotTitle": "Mot de passe oublié",
+    "forgotText": "Saisissez l’e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "email": "E-mail",
+    "send": "Envoyer le lien",
+    "sent": "Si un compte existe avec cet e-mail, un lien vient d’être envoyé. Ouvrez-le dans l’heure (pensez aux indésirables). Sinon, demandez au propriétaire de vous mettre un nouveau mot de passe depuis « Équipe ».",
+    "backToLogin": "Retour à la connexion",
+    "resetTitle": "Nouveau mot de passe",
+    "resetText": "Choisissez un nouveau mot de passe, vous entrerez aussitôt dans le tableau de bord.",
+    "newPassword": "Nouveau mot de passe",
+    "confirm": "Confirmez-le",
+    "hint": "8 caractères minimum.",
+    "save": "Enregistrer et entrer",
+    "askAgain": "Demander un nouveau lien",
+    "errors": {
+      "email": "Saisissez un e-mail valide.",
+      "limited": "Trop de demandes. Patientez un peu puis réessayez.",
+      "error": "Connexion au serveur impossible. Réessayez.",
+      "short": "Le mot de passe doit faire 8 à 72 caractères.",
+      "mismatch": "Les deux mots de passe ne correspondent pas.",
+      "invalidLink": "Ce lien a expiré ou a déjà servi.",
+      "weak": "Choisissez un mot de passe plus solide.",
+      "notAdmin": "Mot de passe changé, mais ce compte n’a pas accès au tableau de bord."
+    }
   }
 }

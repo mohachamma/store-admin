@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,12 @@ export function LoginForm({ next }: { next?: string }) {
         <Input id="email" name="email" type="email" dir="ltr" autoComplete="username" required defaultValue={state.email} aria-invalid={Boolean(state.error)} />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">{t("password")}</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="password">{t("password")}</Label>
+          <Link href="/forgot-password" className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            {t("forgot")}
+          </Link>
+        </div>
         <Input id="password" name="password" type="password" dir="ltr" autoComplete="current-password" required aria-invalid={Boolean(state.error)} />
       </div>
       {state.error ? (
