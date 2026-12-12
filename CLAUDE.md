@@ -128,6 +128,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Delete a customer** (2026-12-12): customer page → "Delete customer" card (only with the delete permission; confirmation; `DeleteCustomer` + `deleteCustomerAction`) removes the account, profile, favorites and note for good; orders stay as guest orders; a team member's account shows "remove from the team first" (API 0.40.0).
 
+- [x] **Delivery company timeout** (2026-12-12): confirming an order shows a clear message when the company did not answer in 15 s (504 `delivery_timeout`: check its dashboard before retrying; the order stays pending) (API 0.41.0).
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

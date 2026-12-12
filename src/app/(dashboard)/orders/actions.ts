@@ -10,7 +10,7 @@ import { requireSession } from "@/lib/auth";
 const fail = async (e: unknown): Promise<FormState> => {
   const t = await getTranslations("orders.errors");
   const status = (e as { status?: number }).status;
-  return { error: status === 409 ? t("conflict") : status === 502 ? t("deliveryFailed") : t("generic") };
+  return { error: status === 409 ? t("conflict") : status === 504 ? t("deliveryTimeout") : status === 502 ? t("deliveryFailed") : t("generic") };
 };
 
 /** Confirm a pending order: saves the tracking number and erases the customer's personal data. */
