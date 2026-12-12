@@ -149,6 +149,7 @@ export const realApi: AdminApi = {
   },
   listBuyers: (token, kind, offset = 0) => call(`/admin/buyers?kind=${kind}&limit=30&offset=${offset}`, { token }),
   getCustomer: (token, id) => call(`/admin/customers/${id}`, { token }),
+  deleteCustomer: (token, id) => call(`/admin/customers/${id}`, { token, method: "DELETE" }),
   saveCustomerNote: async (token, id, note) => void (await call(`/admin/customers/${id}/note`, { token, method: "PUT", body: JSON.stringify({ note }) })),
   getAds: (token, r) => call(`/admin/ads${rangeQuery(r)}`, { token }),
   listExpenses: (token, r) => call(`/admin/expenses${rangeQuery(r)}`, { token }),

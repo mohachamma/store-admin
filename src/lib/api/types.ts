@@ -227,6 +227,8 @@ export interface AdminApi {
   listBuyers(token: string, kind: "repeat" | "returners", offset?: number): Promise<AdminBuyerList>;
   getCustomer(token: string, id: string): Promise<AdminCustomerDetail>;
   saveCustomerNote(token: string, id: string, note: string): Promise<void>;
+  /** Deletes the customer's account, profile, favorites and note for good; their orders stay as guest orders. 409 `team_member`. */
+  deleteCustomer(token: string, id: string): Promise<{ ok: true; ordersKept: number }>;
   listExpenses(token: string, range: DateRange): Promise<Expense[]>;
   saveExpense(token: string, id: string | null, input: ExpenseInput): Promise<Expense>;
   deleteExpense(token: string, id: string): Promise<void>;

@@ -625,6 +625,13 @@ export const mockApi: AdminApi = {
     const orderList = db().orders.slice(0, Math.min(c.orders, 4)).map((o) => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, total: o.total, itemCount: o.itemCount, createdAt: o.createdAt }));
     return { ...c, whatsappUrl: digits ? `https://wa.me/213${digits.slice(1)}` : null, orderList };
   },
+  async deleteCustomer(_t, id) {
+    const list = db().customers;
+    const i = list.findIndex((x) => x.id === id);
+    if (i < 0) throw fail(404, "Customer not found");
+    const [c] = list.splice(i, 1);
+    return { ok: true as const, ordersKept: c!.orders };
+  },
   async saveCustomerNote(_t, id, note) {
     const c = db().customers.find((x) => x.id === id);
     if (!c) throw fail(404, "Customer not found");

@@ -126,6 +126,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Forgot / reset password** (2026-12-12): "Forgot your password?" on the sign-in page → `/forgot-password` (email link, API `app: "admin"`) and `/reset-password` (reads the recovery session from the link, clears it from the address bar, new password twice, then signs in; members only). Both pages are public in `src/proxy.ts` (`PUBLIC`) and use `AuthShell`. Sign-in shows "too many attempts" on 429 (API 0.38.0).
 
+- [x] **Delete a customer** (2026-12-12): customer page → "Delete customer" card (only with the delete permission; confirmation; `DeleteCustomer` + `deleteCustomerAction`) removes the account, profile, favorites and note for good; orders stay as guest orders; a team member's account shows "remove from the team first" (API 0.40.0).
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`

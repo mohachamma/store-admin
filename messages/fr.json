@@ -930,7 +930,12 @@
       "empty": "Personne pour l'instant. Les chiffres viennent des commandes passées après l'activation de la fonction.",
       "cancelled": "{n} annulée(s)",
       "privacy": "L'empreinte ne vaut que pour les commandes passées après l'activation. Le numéro ne peut pas en être retrouvé."
-    }
+    },
+    "deleteTitle": "Supprimer le client",
+    "deleteHint": "Son compte est supprimé définitivement de la base : connexion, données, favoris et votre note. Ses commandes restent comme commandes invité (sans son nom) pour que les ventes et les bénéfices restent justes. Irréversible.",
+    "delete": "Supprimer définitivement",
+    "confirmDelete": "Supprimer définitivement le compte de {name} ? Irréversible.",
+    "deleteTeamMember": "Ce compte fait partie de l’équipe du tableau de bord. Retirez-le d’abord de l’équipe (Paramètres → Équipe)."
   },
   "buyer": {
     "title": "Historique de cet acheteur",
