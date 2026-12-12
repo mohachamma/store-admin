@@ -12,6 +12,8 @@ import { requireSession } from "@/lib/auth";
 import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { statusVariant } from "../../orders/page";
+import { getAccess } from "@/lib/access";
+import { DeleteCustomer } from "./DeleteCustomer";
 import { NoteForm } from "./NoteForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,9 +24,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const { id } = await params;
-  const [t, ts, c] = await Promise.all([
+  const [t, ts, access, c] = await Promise.all([
     getTranslations("customers"),
     getTranslations("status"),
+    getAccess(),
     api.getCustomer(token, id).catch((e: { status?: number }) => {
       if (e.status === 404 || e.status === 422) notFound();
       throw e;
@@ -105,6 +108,17 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           )}
         </CardContent>
       </Card>
+
+      {/* Delete for good (needs the delete permission): account, profile, favorites and note; orders stay as guest orders. */}
+      {access.permissions.includes("delete") ? (
+        <Card className="border-destructive/30">
+          <CardHeader><CardTitle>{t("deleteTitle")}</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">{t("deleteHint")}</p>
+            <DeleteCustomer id={c.id} label={t("delete")} confirm={t("confirmDelete", { name: c.name || c.email || "" })} />
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }
