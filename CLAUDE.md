@@ -132,6 +132,10 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] Error monitoring (2026-12-13): Sentry (EU, project `store-admin`): `src/instrumentation-client.ts`, `src/instrumentation.ts` (+ `src/sentry.server.config.ts`, `src/sentry.edge.config.ts`), `src/app/global-error.tsx`, `withSentryConfig` in `next.config.ts` (source maps only when `SENTRY_AUTH_TOKEN` is set). Privacy rules in `src/lib/sentry-privacy.ts`: no user/IP, cookies, headers, bodies, query strings or `#…` parts (order tokens, sign-in links), no session replay, phones/emails masked; 10 % of page loads traced. Env `NEXT_PUBLIC_SENTRY_DSN` (set in Vercel); off without it.
 
+## Upgrade notes
+Things to do when a dependency changes version.
+- **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`
