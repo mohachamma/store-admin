@@ -130,6 +130,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Delivery company timeout** (2026-12-12): confirming an order shows a clear message when the company did not answer in 15 s (504 `delivery_timeout`: check its dashboard before retrying; the order stays pending) (API 0.41.0).
 
+- [x] Error monitoring (2026-12-13): Sentry (EU, project `store-admin`): `src/instrumentation-client.ts`, `src/instrumentation.ts` (+ `src/sentry.server.config.ts`, `src/sentry.edge.config.ts`), `src/app/global-error.tsx`, `withSentryConfig` in `next.config.ts` (source maps only when `SENTRY_AUTH_TOKEN` is set). Privacy rules in `src/lib/sentry-privacy.ts`: no user/IP, cookies, headers, bodies, query strings or `#…` parts (order tokens, sign-in links), no session replay, phones/emails masked; 10 % of page loads traced. Env `NEXT_PUBLIC_SENTRY_DSN` (set in Vercel); off without it.
+
 ## Needs from API
 Temporary shapes are in `src/lib/api/types.ts`.
 - `GET/POST /admin/brands`, `PUT/DELETE /admin/brands/{id}`, `POST /admin/brands/{id}/move` `{ direction: -1|1 }` — `AdminBrand { id, name, logoUrl, href, isActive }`
