@@ -30,7 +30,22 @@ export async function clearSession() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-/** Only allow same-site relative redirects after login. */
+/**
+ * Only allow same-site relative redirects after login. Browsers read "\\" as "/", so "/\\evil.com" would open
+ * another site: refuse backslashes, control characters, and anything that resolves to another origin.
+ */
 export function safeNext(next: unknown): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/";
+  if (typeof next !== "string" || next.length > 500) return "/";
+  if (!next.startsWith("/") || next.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(next)) return "/";
+  let decoded = next;
+  try {
+    decoded = decodeURIComponent(next);
+  } catch {
+    return "/";
+  }
+  if (decoded.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(decoded)) return "/";
+  const base = "https://dashboard.invalid";
+  const url = new URL(next, base);
+  if (url.origin !== base || url.pathname.startsWith("/login")) return "/";
+  return url.pathname + url.search + url.hash;
 }

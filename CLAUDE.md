@@ -134,6 +134,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Visitors** (2026-12-13) `/analytics` (Marketing & finance group, BarChart3, permission `analytics`): period picker (default last 30 days), visitors (with change vs the previous period), pages opened, orders, conversion rate, day-by-day bars, purchase funnel (visited → product → cart → checkout → ordered, % of the previous step), most viewed products with pieces ordered (amber when much viewed, rarely ordered), sources, top pages, devices, languages, searches; privacy note. New permission `analytics` in `src/config/nav.ts` / `src/lib/roles.ts` (marketing role includes it) and the team screen texts (API 0.42.0).
 
+- [x] **Security hardening** (2026-12-13): `safeNext` (`src/lib/auth.ts`) refuses backslashes, control characters, encoded `//` and other origins after sign-in (no open redirect to another site); `next.config.ts` adds CSP `frame-ancestors 'none'; base-uri 'self'; object-src 'none'`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`, HSTS; `overrides.sharp` ^0.35.5 (libvips fixes in the background-removal library's copy). `tar` (install time only, pulled by `onnxruntime-node`) waits for a `@huggingface/transformers` update.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
