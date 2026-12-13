@@ -651,6 +651,30 @@ export const mockApi: AdminApi = {
     const sum = (f: (r: (typeof campaigns)[number]) => number) => campaigns.reduce((n, r) => n + f(r), 0);
     return { from, to, campaigns, totals: { orders: sum((r) => r.orders), sales: sum((r) => r.sales), profit: sum((r) => r.profit), spend: sum((r) => r.spend), netProfit: sum((r) => r.netProfit) } };
   },
+  async getAnalytics(_t, range) {
+    const days: string[] = [];
+    for (let d = new Date(`${range.from ?? "2026-12-01"}T12:00:00Z`), end = new Date(`${range.to ?? "2026-12-13"}T12:00:00Z`); d <= end && days.length < 366; d = new Date(d.getTime() + 864e5)) days.push(d.toISOString().slice(0, 10));
+    const daily = days.map((day, i) => ({ day, visitors: 60 + ((i * 37) % 55), views: 190 + ((i * 53) % 120), orders: 1 + ((i * 7) % 5) }));
+    const sum = (k: "visitors" | "views" | "orders") => daily.reduce((n, d) => n + d[k], 0);
+    const visitors = sum("visitors");
+    const orders = sum("orders");
+    return {
+      from: days[0]!, to: days.at(-1)!,
+      totals: { visitors, views: sum("views"), orders, conversionPercent: Math.round((orders / visitors) * 1000) / 10 },
+      previous: { from: days[0]!, to: days[0]!, visitors: Math.round(visitors * 0.8), views: Math.round(sum("views") * 0.85), orders: Math.round(orders * 0.9) },
+      daily,
+      funnel: { visitors, productViewers: Math.round(visitors * 0.62), cartAdders: Math.round(visitors * 0.14), checkoutStarters: Math.round(visitors * 0.07), orders },
+      pages: [{ path: "/", count: 1840 }, { path: "/products/nylon-zip-hoodie", count: 410 }, { path: "/sale", count: 360 }, { path: "/men", count: 290 }, { path: "/search", count: 150 }],
+      products: [
+        { productId: "p1", name: "Nylon Full Zip Hoodie", slug: "nylon-zip-hoodie", image: null, views: 410, unitsOrdered: 22 },
+        { productId: "p2", name: "Red Skate Mid Sneaker", slug: "red-skate-mid", image: null, views: 330, unitsOrdered: 4 },
+      ],
+      sources: [{ source: "facebook", count: Math.round(visitors * 0.45) }, { source: "direct", count: Math.round(visitors * 0.25) }, { source: "tiktok", count: Math.round(visitors * 0.18) }, { source: "google", count: Math.round(visitors * 0.1) }],
+      devices: [{ device: "mobile", count: Math.round(visitors * 0.86) }, { device: "desktop", count: Math.round(visitors * 0.12) }, { device: "tablet", count: Math.round(visitors * 0.02) }],
+      locales: [{ locale: "ar", count: Math.round(visitors * 0.6) }, { locale: "fr", count: Math.round(visitors * 0.37) }, { locale: "en", count: Math.round(visitors * 0.03) }],
+      searches: [{ query: "veste", count: 48 }, { query: "jordan", count: 31 }, { query: "survêtement", count: 19 }],
+    };
+  },
   async getProfit(_t, range) {
     const demo = [
       { key: "p1", name: "Nylon Full Zip Hoodie", unitsSold: 48, unitsReturned: 2, sales: 379_200, productCost: 211_000, deliveryCost: 21_000, returnLoss: 1_200 },

@@ -1227,7 +1227,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "idempotency-key"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1237,7 +1239,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Order placed */
+                /** @description Order placed (or the same order again for a repeated Idempotency-Key) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1544,6 +1546,55 @@ export interface paths {
                 };
                 /** @description Too many requests from this number */
                 429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count a visit event (no cookies, no personal data; needs x-client-ip + x-client-ua with x-storefront-secret, otherwise ignored) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VisitEventInput"];
+                };
+            };
+            responses: {
+                /** @description Accepted (also when ignored) */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VisitEventOk"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -11561,6 +11612,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visitors, pages, products, sources, devices and the purchase funnel for a period (default: the last 30 days, Algeria time) */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnalyticsReport"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reviews": {
         parameters: {
             query?: never;
@@ -12428,6 +12547,32 @@ export interface components {
              */
             locale: "ar" | "fr" | "en";
         };
+        VisitEventOk: {
+            /** @enum {boolean} */
+            ok: true;
+        };
+        VisitEventInput: {
+            /**
+             * @description view = a page was opened; product = a product page; cart = added to cart; checkout = checkout opened; search = a search
+             * @enum {string}
+             */
+            type: "view" | "product" | "cart" | "checkout" | "search";
+            /** @description Page path (locale prefix and query string are dropped) */
+            path?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** @description Search words (type search) */
+            query?: string;
+            /** @description utm_source of the landing link, or facebook / tiktok / google for a click id */
+            source?: string;
+            /** @description document.referrer */
+            referrer?: string;
+            /**
+             * @default ar
+             * @enum {string}
+             */
+            locale: "ar" | "fr" | "en";
+        };
         ReviewList: {
             enabled: boolean;
             summary: components["schemas"]["ReviewSummary"];
@@ -12533,6 +12678,7 @@ export interface components {
             adMatchErased: number;
             stockAlertsExpired: number;
             rateLimitsCleared: number;
+            visitorCodesCleared: number;
         };
         MeProfile: {
             /** Format: uuid */
@@ -13355,7 +13501,7 @@ export interface components {
         /** @enum {string} */
         AdminRole: "owner" | "orders" | "catalog" | "marketing" | "custom";
         /** @enum {string} */
-        AdminPermission: "orders" | "customers" | "catalog" | "content" | "marketing" | "finance" | "delete" | "settings" | "team";
+        AdminPermission: "orders" | "customers" | "catalog" | "content" | "marketing" | "analytics" | "finance" | "delete" | "settings" | "team";
         AdminMe: {
             id: string;
             role: components["schemas"]["AdminRole"];
@@ -13697,6 +13843,74 @@ export interface components {
         };
         StockAlertIds: {
             ids: string[];
+        };
+        AnalyticsReport: {
+            from: string;
+            to: string;
+            totals: {
+                /** @description Sum of each day's different visitors (one person on two days counts twice) */
+                visitors: number;
+                /** @description Pages opened */
+                views: number;
+                /** @description Orders placed (any status) */
+                orders: number;
+                /** @description orders / visitors × 100, one decimal; null without visitors */
+                conversionPercent: number | null;
+            };
+            /** @description The same number of days just before, for comparison */
+            previous: {
+                from: string;
+                to: string;
+                visitors: number;
+                views: number;
+                orders: number;
+            };
+            daily: {
+                day: string;
+                visitors: number;
+                views: number;
+                orders: number;
+            }[];
+            funnel: {
+                visitors: number;
+                productViewers: number;
+                cartAdders: number;
+                checkoutStarters: number;
+                orders: number;
+            };
+            /** @description Most opened pages (without the language prefix), best first, ≤15 */
+            pages: {
+                path: string;
+                count: number;
+            }[];
+            /** @description Most viewed products with the pieces ordered in the same period, ≤15 */
+            products: {
+                productId: string;
+                name: string;
+                slug: string | null;
+                image: string | null;
+                views: number;
+                unitsOrdered: number;
+            }[];
+            /** @description Visitors per source: direct, facebook, instagram, tiktok, google, whatsapp… or a site name */
+            sources: {
+                source: string;
+                count: number;
+            }[];
+            /** @description mobile | tablet | desktop */
+            devices: {
+                device: string;
+                count: number;
+            }[];
+            locales: {
+                locale: string;
+                count: number;
+            }[];
+            /** @description Most searched words, ≤15 */
+            searches: {
+                query: string;
+                count: number;
+            }[];
         };
         AdminReviewList: {
             items: components["schemas"]["AdminReview"][];
