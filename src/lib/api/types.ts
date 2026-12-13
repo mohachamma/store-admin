@@ -96,6 +96,7 @@ export interface CustomerFilters {
   offset?: number;
 }
 export type ProfitReport = S["ProfitReport"];
+export type AnalyticsReport = S["AnalyticsReport"];
 export type Expense = S["Expense"];
 export type ExpenseInput = S["ExpenseInput"];
 export type ExpenseCategory = Expense["category"];
@@ -212,6 +213,7 @@ export interface AdminApi {
   updateWilayas(token: string, updates: WilayaUpdate[]): Promise<number>;
   setFreeShipping(token: string, over: number | null): Promise<void>;
   getProfit(token: string, range: DateRange, locale: string): Promise<ProfitReport>;
+  getAnalytics(token: string, range: DateRange, locale: string): Promise<AnalyticsReport>;
   getAds(token: string, range: DateRange): Promise<AdsReport>;
   listAdmins(token: string): Promise<TeamMember[]>;
   /** With a password: a new account is created with it (no email). Without: an invitation email (or promotion of an existing account). */

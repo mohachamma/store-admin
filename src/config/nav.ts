@@ -1,5 +1,6 @@
 import {
   Award,
+  BarChart3,
   BadgePercent,
   BellRing,
   Crosshair,
@@ -33,11 +34,11 @@ export type NavKey =
   | "orders" | "storeSales" | "stockAlerts" | "customers" | "discounts"
   | "products" | "catalog" | "sizeGuides" | "reviews" | "brands"
   | "home" | "audiences" | "offers" | "pages"
-  | "ads" | "tracking" | "profit"
+  | "analytics" | "ads" | "tracking" | "profit"
   | "identity" | "store" | "shipping" | "whatsapp" | "team" | "account";
 
 /** The API's permission switches (team roles). */
-export type Permission = "orders" | "customers" | "catalog" | "content" | "marketing" | "finance" | "delete" | "settings" | "team";
+export type Permission = "orders" | "customers" | "catalog" | "content" | "marketing" | "analytics" | "finance" | "delete" | "settings" | "team";
 
 export interface NavItem {
   key: NavKey;
@@ -89,6 +90,7 @@ export const navGroups: NavGroup[] = [
   {
     key: "marketing",
     items: [
+      { key: "analytics", perm: "analytics", href: "/analytics", icon: BarChart3 },
       { key: "ads", perm: "finance", href: "/ads", icon: Megaphone },
       { key: "tracking", perm: "settings", href: "/tracking", icon: Crosshair },
       { key: "profit", perm: "finance", href: "/profit", icon: Wallet },

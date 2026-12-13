@@ -133,6 +133,7 @@ export const realApi: AdminApi = {
   refreshTracking: async (token, id) => (await call<{ deliveryStatus: string }>(`/admin/orders/${id}/refresh-tracking`, { token, method: "POST" })).deliveryStatus,
   setFreeShipping: async (token, over) => void (await call("/admin/shipping/rules", { token, method: "PUT", body: JSON.stringify({ freeShippingOver: over }) })),
   getProfit: (token, r, locale) => call(`/admin/profit${rangeQuery(r, locale)}`, { token }),
+  getAnalytics: (token, r, locale) => call(`/admin/analytics${rangeQuery(r, locale)}`, { token }),
   listAdmins: (token) => call("/admin/admins", { token }),
   inviteAdmin: (token, email, role, permissions, password) => call("/admin/admins", { token, method: "POST", body: JSON.stringify({ email, role, permissions, password }) }),
   setAdminPassword: async (token, id, password) => void (await call(`/admin/admins/${encodeURIComponent(id)}/password`, { token, method: "PUT", body: JSON.stringify({ password }) })),
