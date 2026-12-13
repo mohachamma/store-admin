@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   // Images are resized in the browser before upload (≈100–300 KB); a look with a few color photos fits.
@@ -38,4 +39,14 @@ const nextConfig: NextConfig = {
   images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }] },
 };
 
-export default createNextIntlPlugin()(nextConfig);
+// Sentry: source maps are uploaded only when SENTRY_AUTH_TOKEN is set (readable stack traces); otherwise nothing changes.
+export default withSentryConfig(createNextIntlPlugin()(nextConfig), {
+  org: "mhd-nb",
+  project: "store-admin",
+  sentryUrl: "https://de.sentry.io",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  telemetry: false,
+});
