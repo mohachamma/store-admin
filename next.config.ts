@@ -3,6 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
+  // Do not announce the framework in every response.
+  poweredByHeader: false,
   // Images are resized in the browser before upload (≈100–300 KB); a look with a few color photos fits.
   // Vercel refuses request bodies over 4.5 MB, so stay under it.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },

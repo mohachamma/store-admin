@@ -136,6 +136,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Security hardening** (2026-12-13): `safeNext` (`src/lib/auth.ts`) refuses backslashes, control characters, encoded `//` and other origins after sign-in (no open redirect to another site); `next.config.ts` adds CSP `frame-ancestors 'none'; base-uri 'self'; object-src 'none'`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`, HSTS; `overrides.sharp` ^0.35.5 (libvips fixes in the background-removal library's copy). `tar` (install time only, pulled by `onnxruntime-node`) waits for a `@huggingface/transformers` update.
 
+- [x] **Security re-check** (2026-12-13): `poweredByHeader: false` (no `x-powered-by`); build tools updated (`cross-spawn`, `minimatch`). Only `tar` is left (install time, waits for `@huggingface/transformers`). The store logo / icon fields now refuse images from other sites (API 0.42.3, 422 `not_uploaded`); `ImageField` already uploads, so nothing changes for the owner.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
