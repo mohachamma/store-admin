@@ -849,7 +849,8 @@
       "generic": "Échec de l'invitation, réessayez.",
       "alreadyMember": "Cette personne fait déjà partie de l'équipe.",
       "password": "Le mot de passe doit faire 8 à 72 caractères.",
-      "emailTaken": "Cet e-mail a déjà un compte. Utilisez « Envoyer une invitation » pour l’ajouter avec son compte."
+      "emailTaken": "Cet e-mail a déjà un compte. Utilisez « Envoyer une invitation » pour l’ajouter avec son compte.",
+      "pwned": "Ce mot de passe apparaît dans une fuite de données d’un autre site : les pirates l’essaient partout. Choisissez-en un autre."
     },
     "brand": {
       "title": "Nom et logo de la boutique",
@@ -1333,7 +1334,8 @@
       "own": "Vous ne pouvez pas changer vos propres accès.",
       "generic": "Enregistrement impossible, réessayez.",
       "password": "Le mot de passe doit faire 8 à 72 caractères.",
-      "ownerPassword": "Seul un propriétaire peut changer le mot de passe d'un autre propriétaire."
+      "ownerPassword": "Seul un propriétaire peut changer le mot de passe d'un autre propriétaire.",
+      "pwned": "Ce mot de passe apparaît dans une fuite de données d’un autre site : les pirates l’essaient partout. Choisissez-en un autre."
     },
     "password": "Mot de passe",
     "passwordTitle": "Nouveau mot de passe pour {email}",
@@ -1366,7 +1368,8 @@
       "mismatch": "Les deux mots de passe ne correspondent pas.",
       "invalidLink": "Ce lien a expiré ou a déjà servi.",
       "weak": "Choisissez un mot de passe plus solide.",
-      "notAdmin": "Mot de passe changé, mais ce compte n’a pas accès au tableau de bord."
+      "notAdmin": "Mot de passe changé, mais ce compte n’a pas accès au tableau de bord.",
+      "pwned": "Ce mot de passe apparaît dans une fuite de données d’un autre site : les pirates l’essaient partout. Choisissez-en un autre."
     }
   },
   "analytics": {

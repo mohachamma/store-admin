@@ -21,6 +21,7 @@ export async function inviteAdminAction(_prev: FormState, form: FormData): Promi
   } catch (e) {
     const { status, code } = e as { status?: number; code?: string };
     if (code === "email_taken") return { error: t("errors.emailTaken") };
+    if (code === "pwned_password") return { error: t("errors.pwned") };
     if (code === "weak_password" || status === 422) return { error: t("errors.password") };
     return { error: status === 409 ? t("errors.alreadyMember") : t("errors.generic") };
   }
@@ -60,6 +61,7 @@ export async function setPasswordAction(id: string, _prev: FormState, form: Form
     await api.setAdminPassword(token, id, password);
   } catch (e) {
     const { status, code } = e as { status?: number; code?: string };
+    if (code === "pwned_password") return { error: t("errors.pwned") };
     return { error: status === 403 ? t("errors.ownerPassword") : code === "weak_password" || status === 422 ? t("errors.password") : t("errors.generic") };
   }
   return { ok: true, at: Date.now() };
