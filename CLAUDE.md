@@ -138,6 +138,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Security re-check** (2026-12-13): `poweredByHeader: false` (no `x-powered-by`); build tools updated (`cross-spawn`, `minimatch`). Only `tar` is left (install time, waits for `@huggingface/transformers`). The store logo / icon fields now refuse images from other sites (API 0.42.3, 422 `not_uploaded`); `ImageField` already uploads, so nothing changes for the owner.
 
+- [x] **Leaked passwords** (2026-12-14): reset page (`password.errors.pwned`), add-member form (`settings.errors.pwned`) and the member's "Password" sheet (`team.errors.pwned`) show a clear message when the API refuses a password found in known data leaks (`pwned_password`, API 0.43.0).
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".

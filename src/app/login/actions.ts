@@ -44,7 +44,7 @@ export async function forgotPassword(_prev: ForgotState, form: FormData): Promis
   return { sent: true };
 }
 
-export type ResetState = { error?: "short" | "mismatch" | "invalidLink" | "weak" | "limited" | "notAdmin" | "error" };
+export type ResetState = { error?: "short" | "mismatch" | "invalidLink" | "weak" | "pwned" | "limited" | "notAdmin" | "error" };
 
 /** New password from the emailed link, then straight into the dashboard (team members only). */
 export async function resetPassword(_prev: ResetState, form: FormData): Promise<ResetState> {
@@ -57,7 +57,7 @@ export async function resetPassword(_prev: ResetState, form: FormData): Promise<
     email = (await api.resetPassword(token, password)).email;
   } catch (e) {
     const { status, code } = e as { status?: number; code?: string };
-    return { error: status === 401 || code === "invalid_link" ? "invalidLink" : status === 422 ? "weak" : status === 429 ? "limited" : "error" };
+    return { error: status === 401 || code === "invalid_link" ? "invalidLink" : code === "pwned_password" ? "pwned" : status === 422 ? "weak" : status === 429 ? "limited" : "error" };
   }
   const result = await api.login(email, password).catch(() => "invalid" as const);
   if (result === "forbidden") return { error: "notAdmin" };
