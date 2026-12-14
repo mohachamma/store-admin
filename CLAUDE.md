@@ -20,7 +20,7 @@ The owner speaks Arabic — reply to him in Arabic. Code, comments and commit me
 - **Next.js** (App Router, TypeScript strict), **Tailwind CSS** + **shadcn/ui** (tables, forms, dialogs), logical CSS properties for RTL.
 - **next-intl**: `ar` (default, RTL) and `fr`. No hard-coded UI strings.
 - Currency **DZD (دج)**.
-- Deploy on **Vercel** from GitHub `main`, on its own domain/subdomain (e.g. `admin.…`). Add `noindex` everywhere.
+- Deploy on **Vercel** from GitHub `main` (GitHub Actions only checks pull requests), on its own domain/subdomain (e.g. `admin.…`). Add `noindex` everywhere.
 - Works well on a **phone** (the owner will often use it from his phone): responsive tables → cards on small screens.
 
 ## Design
@@ -139,6 +139,9 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 - [x] **Security re-check** (2026-12-13): `poweredByHeader: false` (no `x-powered-by`); build tools updated (`cross-spawn`, `minimatch`). Only `tar` is left (install time, waits for `@huggingface/transformers`). The store logo / icon fields now refuse images from other sites (API 0.42.3, 422 `not_uploaded`); `ImageField` already uploads, so nothing changes for the owner.
 
 - [x] **Leaked passwords** (2026-12-14): reset page (`password.errors.pwned`), add-member form (`settings.errors.pwned`) and the member's "Password" sheet (`team.errors.pwned`) show a clear message when the API refuses a password found in known data leaks (`pwned_password`, API 0.43.0).
+
+- [x] **CI** (2026-12-14): GitHub Actions on every pull request to `main` and every push to `main` — `.github/workflows/ci.yml` (type check, lint, build; `npm audit --audit-level=high`; gitleaks secret scan) and `codeql.yml` (CodeQL `security-extended`, also weekly); `.github/dependabot.yml` (npm + actions, weekly, grouped). Read-only tokens, actions pinned to full commit SHAs, Node 26 like Vercel.
+  `tar` is overridden to ^8.1.8 (no known vulnerability left) and `.npmrc` sets `onnxruntime-node-install-cuda=skip`: the onnxruntime-node install script would otherwise download CUDA files on every Linux install (Vercel, CI) and is the only code that calls `tar` (its tar 7 API breaks with tar 8). Removing the `.npmrc` line requires removing the `tar` override too.
 
 ## Upgrade notes
 Things to do when a dependency changes version.
