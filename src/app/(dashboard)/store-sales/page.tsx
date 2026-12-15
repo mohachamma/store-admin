@@ -14,6 +14,7 @@ import { ymd } from "@/lib/periods";
 import { deleteStoreSaleAction } from "./actions";
 import { DayPicker } from "./DayPicker";
 import { SaleForm } from "./SaleForm";
+import { ScanToSell } from "./ScanToSell";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("storeSales"))("title") };
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const shiftDay = (d: string, n: number) => new Date(new Date(`${d}T12:00:00Z`).getTime() + n * 864e5).toISOString().slice(0, 10);
 
-export default async function StoreSalesPage({ searchParams }: { searchParams: Promise<{ date?: string; q?: string; product?: string; page?: string }> }) {
+export default async function StoreSalesPage({ searchParams }: { searchParams: Promise<{ date?: string; q?: string; product?: string; variant?: string; page?: string }> }) {
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const sp = await searchParams;
@@ -29,6 +30,7 @@ export default async function StoreSalesPage({ searchParams }: { searchParams: P
   const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) && sp.date <= today ? sp.date : today;
   const q = (sp.q ?? "").trim().slice(0, 80);
   const picked = sp.product && /^[\w-]{1,64}$/.test(sp.product) ? sp.product : null;
+  const scanned = sp.variant && /^[\w-]{1,64}$/.test(sp.variant) ? sp.variant : undefined;
   const page = Math.max(0, Math.min(50, Number(sp.page) || 0));
   const PAGE = 24;
   const [t, tcolors, day, found, grid, chosen] = await Promise.all([
@@ -83,6 +85,7 @@ export default async function StoreSalesPage({ searchParams }: { searchParams: P
           <CardTitle>{t("record")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <ScanToSell date={date !== today ? date : null} />
           <form method="get" className="flex gap-2">
             {date !== today ? <input type="hidden" name="date" value={date} /> : null}
             <Input name="q" type="search" defaultValue={q} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
@@ -98,7 +101,7 @@ export default async function StoreSalesPage({ searchParams }: { searchParams: P
                 <Thumb src={p.image} />
                 <p className="label min-w-0 flex-1 truncate">{p.name}</p>
               </div>
-              <SaleForm variants={p.variants} date={date} defaultTime={date === today ? nowTime : "12:00"} colorLabels={colorLabels} />
+              <SaleForm key={`${id}-${scanned ?? ""}`} variants={p.variants} initialVariant={id === picked ? scanned : undefined} date={date} defaultTime={date === today ? nowTime : "12:00"} colorLabels={colorLabels} />
             </div>
           ))}
           {chosen || q ? (

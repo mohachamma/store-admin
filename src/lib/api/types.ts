@@ -47,6 +47,8 @@ export type AdminCollection = S["AdminCollection"];
 export type CollectionInput = S["CollectionInput"];
 export type AdminVariantRow = S["AdminVariantRow"];
 export type AdminVariantList = S["AdminVariantList"];
+export type ReceiveResult = S["ReceiveResult"];
+export type BarcodeAssignResult = S["BarcodeAssignResult"];
 
 export type AdminShipping = S["AdminShipping"];
 export type AdminWilaya = S["AdminWilaya"];
@@ -125,6 +127,8 @@ export interface ProductFilters {
 export interface VariantFilters {
   q?: string;
   lowStock?: boolean;
+  productId?: string;
+  withoutBarcode?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -209,6 +213,14 @@ export interface AdminApi {
   moveCollection(token: string, id: string, direction: -1 | 1): Promise<void>;
   listVariants(token: string, filters: VariantFilters, locale: string): Promise<AdminVariantList>;
   bulkUpdateVariants(token: string, updates: BulkVariantUpdate[]): Promise<number>;
+  /** The variant whose label carries this code (barcode, then SKU); null when no product has it. */
+  lookupCode(token: string, code: string, locale: string): Promise<AdminVariantRow | null>;
+  /** Goods received: adds the quantities to the stock (all or nothing). */
+  receiveStock(token: string, items: { variantId: string; quantity: number }[]): Promise<ReceiveResult>;
+  /** Links a code to one variant (null removes it). */
+  setBarcode(token: string, variantId: string, barcode: string | null, locale: string): Promise<AdminVariantRow>;
+  /** Gives the store's own EAN-13 codes to the variants that have none (labels). */
+  assignBarcodes(token: string, variantIds: string[]): Promise<BarcodeAssignResult>;
 
   getShipping(token: string): Promise<AdminShipping>;
   updateWilayas(token: string, updates: WilayaUpdate[]): Promise<number>;

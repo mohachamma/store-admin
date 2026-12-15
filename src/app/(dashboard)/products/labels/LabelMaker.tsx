@@ -1,0 +1,172 @@
+"use client";
+
+import { Loader2, Printer, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { Barcode } from "@/components/scan/Barcode";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { Locale } from "@/i18n/config";
+import type { AdminVariantRow } from "@/lib/api/types";
+import { colorName } from "@/lib/color-name";
+import { formatDZD } from "@/lib/format";
+import { assignCodesAction, labelVariantsAction } from "@/lib/scan-actions";
+
+type Size = "roll" | "a4";
+const MAX_LABELS = 500;
+
+export function LabelMaker({ initial, storeName, locale }: { initial: AdminVariantRow[]; storeName: string; locale: string }) {
+  const t = useTranslations("labels");
+  const tc = useTranslations("colors");
+  const [rows, setRows] = useState<AdminVariantRow[]>(initial);
+  const [copies, setCopies] = useState<Record<string, number>>(() => Object.fromEntries(initial.map((r) => [r.variantId, 1])));
+  const [q, setQ] = useState("");
+  const [size, setSize] = useState<Size>("roll");
+  const [showPrice, setShowPrice] = useState(true);
+  const [showName, setShowName] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searching, startSearch] = useTransition();
+  const [printing, startPrint] = useTransition();
+
+  const search = () =>
+    startSearch(async () => {
+      setError(null);
+      const r = await labelVariantsAction(q);
+      if (!r.ok) return setError(t("errors.generic"));
+      // Rows already chosen stay; the new results come after them.
+      setRows((old) => {
+        const kept = old.filter((o) => (copies[o.variantId] ?? 0) > 0);
+        const ids = new Set(kept.map((k) => k.variantId));
+        return [...kept, ...r.data.filter((d) => !ids.has(d.variantId))];
+      });
+    });
+
+  const chosen = rows.filter((r) => (copies[r.variantId] ?? 0) > 0);
+  const total = chosen.reduce((s, r) => s + (copies[r.variantId] ?? 0), 0);
+  const setCopy = (id: string, n: number) => setCopies((c) => ({ ...c, [id]: Math.max(0, Math.min(MAX_LABELS, Math.floor(n) || 0)) }));
+
+  const print = () =>
+    startPrint(async () => {
+      setError(null);
+      const missing = chosen.filter((r) => !r.barcode).map((r) => r.variantId);
+      if (missing.length) {
+        const r = await assignCodesAction(missing);
+        if (!r.ok) return setError(t("errors.generic"));
+        setRows((old) => old.map((o) => (r.data[o.variantId] ? { ...o, barcode: r.data[o.variantId] } : o)));
+      }
+      // Let React paint the labels with their new codes before the print dialog opens.
+      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+    });
+
+  const labels = chosen.flatMap((r) => Array.from({ length: copies[r.variantId] ?? 0 }, (_, i) => ({ row: r, key: `${r.variantId}-${i}` })));
+  const variantText = (r: AdminVariantRow) => [r.color ? colorName(tc, r.color) : null, r.size || null].filter(Boolean).join(" · ");
+
+  return (
+    <>
+      <style>
+        {`@page { ${size === "roll" ? "size: 50mm 30mm; margin: 0" : "size: A4; margin: 8mm 4mm"} }
+@media print { html, body, .bg-background { background: #fff !important; } main { padding: 0 !important; } main > div { max-width: none !important; } }`}
+      </style>
+      <div className="space-y-4 print:hidden">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            search();
+          }}
+        >
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} className="flex-1" />
+          <Button type="submit" variant="outline" disabled={searching}>
+            {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+            {t("search")}
+          </Button>
+        </form>
+
+        {rows.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+            {rows.map((r) => (
+              <li key={r.variantId} className="flex items-center gap-3 p-3">
+                {r.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- small thumbnail from the image host
+                  <img src={r.image} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+                ) : (
+                  <span className="size-11 shrink-0 rounded-lg bg-muted" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{r.productName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {variantText(r)} · {t("stock", { n: r.stock })}
+                  </p>
+                  <p className="font-mono text-[11px] text-muted-foreground">{r.barcode ?? t("newCode")}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={MAX_LABELS}
+                    value={copies[r.variantId] ?? 0}
+                    onChange={(e) => setCopy(r.variantId, Number(e.target.value))}
+                    aria-label={t("copies")}
+                    className="h-9 w-20 text-center"
+                  />
+                  {r.stock > 0 && (
+                    <button type="button" className="text-[11px] text-muted-foreground underline" onClick={() => setCopy(r.variantId, r.stock)}>
+                      {t("asStock")}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <fieldset className="flex flex-wrap gap-2">
+            <legend className="mb-2 text-sm font-medium">{t("size")}</legend>
+            {(["roll", "a4"] as const).map((s) => (
+              <label key={s} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm ${size === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+                <input type="radio" name="size" value={s} checked={size === s} onChange={() => setSize(s)} className="sr-only" />
+                {t(`sizes.${s}`)}
+              </label>
+            ))}
+          </fieldset>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} className="size-4" />
+            {t("showName")}
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={showPrice} onChange={(e) => setShowPrice(e.target.checked)} className="size-4" />
+            {t("showPrice")}
+          </label>
+          <p className="text-xs text-muted-foreground">{t("hint")}</p>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <Button type="button" onClick={print} disabled={printing || total === 0 || total > MAX_LABELS} className="w-full sm:w-auto">
+            {printing ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
+            {t("print", { n: total })}
+          </Button>
+          {total > MAX_LABELS && <p className="text-sm text-destructive">{t("tooMany", { max: MAX_LABELS })}</p>}
+        </div>
+      </div>
+
+      {/* Only this part is printed. */}
+      <div aria-hidden className={`hidden print:!mt-0 print:block ${size === "a4" ? "print:grid print:grid-cols-3 print:gap-0" : ""}`} dir="ltr">
+        {labels.map(({ row, key }, i) => (
+          <div
+            key={key}
+            className="flex flex-col items-center justify-center overflow-hidden bg-white px-[2mm] text-center text-black"
+            style={size === "roll" ? { width: "50mm", height: "30mm", breakBefore: i > 0 ? "page" : "auto" } : { width: "67mm", height: "35mm", breakInside: "avoid" }}
+          >
+            {showName && <p className="w-full truncate text-[7pt] font-semibold leading-tight">{storeName} · {row.productName}</p>}
+            <p className="w-full truncate text-[7pt] leading-tight" dir="auto">{variantText(row)}</p>
+            {row.barcode && <Barcode code={row.barcode} className="my-[0.8mm] h-[11mm] w-full" />}
+            <p className="font-mono text-[7pt] leading-none tracking-wider">{row.barcode}</p>
+            {showPrice && <p className="mt-[0.6mm] text-[9pt] font-bold leading-none">{formatDZD(row.price, locale as Locale)}</p>}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

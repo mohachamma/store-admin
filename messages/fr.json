@@ -41,7 +41,9 @@
     "stockAlerts": "Alertes de retour",
     "reviews": "Avis",
     "analytics": "Visiteurs",
-    "orderSettings": "Délai des commandes"
+    "orderSettings": "Délai des commandes",
+    "receive": "Réception",
+    "labels": "Étiquettes code-barres"
   },
   "login": {
     "title": "Connexion",
@@ -378,7 +380,9 @@
       "duplicate": "Deux variantes ont la même taille et la même couleur.",
       "compare": "Le prix barré doit être supérieur au prix.",
       "sku": "Cette référence est déjà utilisée par un autre produit.",
-      "price": "Le prix est obligatoire pour chaque variante."
+      "price": "Le prix est obligatoire pour chaque variante.",
+      "barcodeTaken": "Ce code-barres est déjà utilisé par un autre produit.",
+      "barcodeInvalid": "Code-barres invalide : 4 à 32 lettres ou chiffres."
     },
     "audience": "Pour qui ?",
     "audienceUnisex": "Tous",
@@ -397,7 +401,10 @@
     "cuttingFast": "Suppression du fond et envoi des photos…",
     "sizeGuide": "Guide des tailles",
     "sizeGuideFromCategory": "Celui de la catégorie (auto)",
-    "sizeGuideHint": "Choisissez un guide propre seulement si la coupe diffère du reste de la catégorie."
+    "sizeGuideHint": "Choisissez un guide propre seulement si la coupe diffère du reste de la catégorie.",
+    "barcode": "Code-barres",
+    "barcodePlaceholder": "Code du fournisseur (facultatif)",
+    "scanBarcode": "Scanner le code-barres"
   },
   "inventory": {
     "costPlaceholder": "Coût",
@@ -1441,5 +1448,71 @@
     "note1": "Une commande confirmée ou payée par carte n'est jamais annulée.",
     "note2": "Si vous raccourcissez le délai, les commandes plus anciennes sont annulées tout de suite.",
     "note3": "L'heure d'annulation s'affiche sur chaque commande en attente. Prévoyez assez de temps pour les commandes de nuit."
+  },
+  "scan": {
+    "field": "Code-barres",
+    "placeholder": "Scannez ou tapez le code puis Entrée",
+    "cameraButton": "Caméra",
+    "camera": "Scanner avec la caméra",
+    "cameraContinuous": "Scan continu",
+    "close": "Fermer",
+    "denied": "La caméra n'est pas autorisée. Autorisez-la dans les réglages du navigateur puis réessayez.",
+    "noCamera": "Aucune caméra disponible sur cet appareil.",
+    "aim": "Visez le code-barres",
+    "done": "Terminé",
+    "hint": "Un lecteur USB ou Bluetooth marche tout de suite : placez le curseur dans le champ et scannez. Ou utilisez la caméra du téléphone.",
+    "looking": "Recherche…",
+    "unknown": "Code inconnu :",
+    "unknownHint": "Cherchez le produit et choisissez la couleur et la taille pour y lier ce code. La prochaine fois il sera reconnu.",
+    "searchProduct": "Nom du produit…",
+    "noCode": "sans code",
+    "nothingFound": "Aucun résultat.",
+    "taken": "Ce code est déjà lié à un autre produit.",
+    "invalid": "Code invalide (4 à 32 lettres ou chiffres).",
+    "linkError": "Une erreur est survenue, réessayez.",
+    "skip": "Passer",
+    "unknownSell": "Le code {code} n'est lié à aucun produit. Liez-le depuis Réception ou la fiche produit."
+  },
+  "receive": {
+    "title": "Réception de marchandise",
+    "subtitle": "Scannez chaque pièce reçue : elle s'ajoute à la liste, puis appuyez une fois sur « Ajouter au stock ». La liste reste dans ce navigateur jusqu'à l'ajout.",
+    "errors": {
+      "generic": "Une erreur est survenue, réessayez."
+    },
+    "done": "{units} pièces ajoutées au stock ({products} tailles/couleurs).",
+    "list": "{lines} lignes · {units} pièces",
+    "clear": "Vider la liste",
+    "stockNow": "stock {n}",
+    "less": "Moins",
+    "qty": "Quantité",
+    "more": "Plus",
+    "remove": "Retirer",
+    "commit": "Ajouter {units} pièces au stock",
+    "empty": "Aucune pièce scannée pour l'instant."
+  },
+  "labels": {
+    "title": "Étiquettes code-barres",
+    "subtitle": "Imprimez des étiquettes à coller sur les pièces. Une pièce sans code reçoit un code de la boutique (EAN-13 commençant par 200) à l'impression.",
+    "searchPlaceholder": "Nom du produit ou code…",
+    "search": "Chercher",
+    "empty": "Cherchez un produit pour choisir ses tailles, ou ouvrez cette page depuis la fiche produit.",
+    "stock": "stock {n}",
+    "newCode": "nouveau code à l'impression",
+    "copies": "Nombre d'étiquettes",
+    "asStock": "= stock",
+    "size": "Papier",
+    "sizes": {
+      "roll": "Rouleau thermique 50×30 mm",
+      "a4": "Feuille A4 (24 étiquettes)"
+    },
+    "showName": "Nom de la boutique et du produit",
+    "showPrice": "Prix",
+    "hint": "Dans la fenêtre d'impression : choisissez l'imprimante, échelle 100 % et sans marges.",
+    "print": "Imprimer {n} étiquettes",
+    "tooMany": "Maximum {max} étiquettes à la fois.",
+    "errors": {
+      "generic": "Une erreur est survenue, réessayez."
+    },
+    "fromProduct": "Imprimer les étiquettes de ce produit"
   }
 }

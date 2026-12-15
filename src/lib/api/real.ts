@@ -116,11 +116,24 @@ export const realApi: AdminApi = {
     const q = new URLSearchParams({ locale });
     if (f.q) q.set("q", f.q);
     if (f.lowStock) q.set("lowStock", "true");
+    if (f.productId) q.set("productId", f.productId);
+    if (f.withoutBarcode) q.set("withoutBarcode", "true");
     if (f.limit) q.set("limit", String(f.limit));
     if (f.offset) q.set("offset", String(f.offset));
     return call(`/admin/variants?${q}`, { token });
   },
   bulkUpdateVariants: async (token, updates) => (await call<{ updated: number }>("/admin/variants/bulk", { token, method: "POST", body: JSON.stringify({ updates }) })).updated,
+  lookupCode: async (token, code, locale) => {
+    try {
+      return await call(`/admin/variants/lookup?${new URLSearchParams({ code, locale })}`, { token });
+    } catch (e) {
+      if ((e as { status?: number }).status === 404) return null;
+      throw e;
+    }
+  },
+  receiveStock: (token, items) => call("/admin/variants/receive", { token, method: "POST", body: JSON.stringify({ items }) }),
+  setBarcode: (token, id, barcode, locale) => call(`/admin/variants/${id}/barcode?locale=${locale}`, { token, method: "PUT", body: JSON.stringify({ barcode }) }),
+  assignBarcodes: (token, variantIds) => call("/admin/variants/barcodes", { token, method: "POST", body: JSON.stringify({ variantIds }) }),
 
   getShipping: (token) => call("/admin/shipping", { token }),
   updateWilayas: async (token, updates) => (await call<{ updated: number }>("/admin/shipping/wilayas", { token, method: "PUT", body: JSON.stringify({ updates }) })).updated,

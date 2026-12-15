@@ -11,11 +11,11 @@ import { recordStoreSaleAction } from "./actions";
 type V = { variantId: string; color: string; size: string; stock: number; price: number };
 
 /** One product found by the search: pick its color + size, how many, the price, the time, then "Sold in the shop". */
-export function SaleForm({ variants, date, defaultTime, colorLabels }: { variants: V[]; date: string; defaultTime: string; colorLabels: Record<string, string> }) {
+export function SaleForm({ variants, date, defaultTime, colorLabels, initialVariant }: { variants: V[]; date: string; defaultTime: string; colorLabels: Record<string, string>; initialVariant?: string }) {
   const t = useTranslations("storeSales");
   const [state, action, pending] = useActionState<FormState, FormData>(recordStoreSaleAction, {});
   const first = variants.find((v) => v.stock > 0) ?? variants[0]!;
-  const [vid, setVid] = useState(first.variantId);
+  const [vid, setVid] = useState(variants.some((x) => x.variantId === initialVariant) ? initialVariant! : first.variantId);
   const v = variants.find((x) => x.variantId === vid) ?? first;
   const label = (x: V) => [x.color ? (colorLabels[x.color] ?? x.color) : null, x.size || null].filter(Boolean).join(" · ") || "—";
   return (
