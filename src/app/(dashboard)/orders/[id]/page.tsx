@@ -36,7 +36,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     throw e;
   });
   const money = (n: number) => formatDZD(n, locale);
-  const when = new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(o.createdAt));
+  const dateFmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Algiers" });
+  const when = dateFmt.format(new Date(o.createdAt));
   const next = { confirmed: ["shipped"], shipped: ["delivered", "returned"], delivered: ["returned"], pending: [], cancelled: [], returned: [] }[o.status] as ("shipped" | "delivered" | "returned")[];
   const label = { shipped: t("markShipped"), delivered: t("markDelivered"), returned: t("markReturned") };
   const canCancel = o.status === "pending" || o.status === "confirmed";
@@ -51,6 +52,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <div>
           <h1 className="font-display text-2xl tracking-[0.06em]" dir="ltr">#{o.orderNumber}</h1>
           <p className="mt-1 text-xs text-muted-foreground">{when} · {o.wilaya} · {t(o.deliveryType)}</p>
+          {o.autoCancelAt ? (
+            <p className="mt-1.5 text-xs text-amber-400 light:text-amber-700 print:hidden">
+              {t("autoCancelAt", { when: dateFmt.format(new Date(o.autoCancelAt)) })}{" "}
+              <Link href="/settings/orders" className="underline underline-offset-2">{t("autoCancelChange")}</Link>
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <PrintButton label={t("print")} />

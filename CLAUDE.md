@@ -145,6 +145,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **WhatsApp messages on demand** (2026-12-15): Settings → WhatsApp shows the four messages as closed `LazySection`s (ask, confirm, tracking, back in stock); only the opened one is loaded, and its form saves that message alone (`saveWhatsappMessageAction` reads the others back and sends them unchanged). Keys in `settings/whatsapp/keys.ts`. No API change.
 
+- [x] **Order waiting time** (2026-12-15) `/settings/orders` (Settings group, Timer, permission settings): how many hours a pending order waits before the API cancels it by itself (1–720, default 12; quick choices 6 h / 12 h / 1–3 days; `GET/PUT /admin/order-settings`); the order page of a pending order shows "cancelled automatically if not confirmed before …" (`AdminOrderDetail.autoCancelAt`, Algeria time) with a link to change it (API 0.45.0).
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".

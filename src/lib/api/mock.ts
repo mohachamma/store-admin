@@ -251,12 +251,14 @@ const rowOf = (o: MockOrder): AdminOrderRow => ({
   id: o.id, orderNumber: o.orderNumber, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, deliveryType: o.deliveryType, wilayaCode: o.wilayaCode,
   wilaya: o.wilaya, total: o.total, itemCount: o.itemCount, trackingNumber: o.trackingNumber, createdAt: o.createdAt, customerName: o.customerName, customerPhone: o.customerPhone, ad: o.ad, buyerRisk: o.buyerRisk,
 });
+let mockPendingHours = 12;
 const detailOf = (o: MockOrder): AdminOrderDetail => ({
   ...rowOf(o), subtotal: o.subtotal, shippingFee: o.shippingFee, discountTotal: o.discountTotal, lookDiscount: 0, looks: [], discountCode: o.discountCode, deliveryCompany: o.deliveryCompany,
   deliveryStatus: o.deliveryStatus, carrierTrackingUrl: null, confirmedAt: o.confirmedAt, items: o.items,
   customer: o.contact ? { ...o.contact, whatsappUrl: `https://wa.me/213${o.contact.phone.slice(1)}`, whatsappAskUrl: `https://wa.me/213${o.contact.phone.slice(1)}?text=${encodeURIComponent(`مرحباً ${o.contact.name}، هل تؤكد طلبك رقم #${o.orderNumber}؟`)}`, telUrl: `tel:${o.contact.phone}` } : null,
   buyer: o.buyerRisk ? { code: "7D20-9E41", previousOrders: o.buyerRisk === "high" ? 3 : o.buyerRisk === "watch" ? 2 : 5, delivered: o.buyerRisk === "loyal" ? 5 : 1, returned: o.buyerRisk === "high" ? 2 : o.buyerRisk === "watch" ? 1 : 0, cancelled: 0, risk: o.buyerRisk, sameConnectionOthers: o.buyerRisk === "high" ? 2 : 0 } : null,
   adEvents: o.status === "pending" ? null : { meta: { status: "sent", at: o.confirmedAt ?? o.createdAt, error: null }, tiktok: o.orderNumber % 2 ? { status: "failed", at: o.confirmedAt ?? o.createdAt, error: "Invalid access token" } : null },
+  autoCancelAt: o.status === "pending" && o.paymentStatus !== "paid" ? new Date(new Date(o.createdAt).getTime() + mockPendingHours * 3_600_000).toISOString() : null,
   whatsappTrackingUrl: null,
 });
 
@@ -800,6 +802,13 @@ export const mockApi: AdminApi = {
   },
   async saveWhatsappMessages(_t, input) {
     db().whatsapp = input;
+  },
+  async getOrderSettings() {
+    return { pendingHours: mockPendingHours };
+  },
+  async saveOrderSettings(_t, input) {
+    mockPendingHours = input.pendingHours;
+    return { pendingHours: mockPendingHours };
   },
   async getStoreInfo() {
     return db().storeInfo;

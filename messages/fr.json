@@ -40,7 +40,8 @@
     "tracking": "Pixels Facebook & TikTok",
     "stockAlerts": "Alertes de retour",
     "reviews": "Avis",
-    "analytics": "Visiteurs"
+    "analytics": "Visiteurs",
+    "orderSettings": "Délai des commandes"
   },
   "login": {
     "title": "Connexion",
@@ -298,7 +299,9 @@
     "lookDiscount": "Remise look",
     "adEvents": "Envoi aux pubs",
     "adEventSent": "envoyé",
-    "adEventFailed": "échec (réessai)"
+    "adEventFailed": "échec (réessai)",
+    "autoCancelAt": "Annulée automatiquement si elle n'est pas confirmée avant : {when}.",
+    "autoCancelChange": "Changer le délai"
   },
   "notifications": {
     "title": "Notifications",
@@ -978,7 +981,8 @@
     "shippingHint": "Tarifs par wilaya et sociétés de livraison",
     "whatsappHint": "Textes de confirmation et de suivi",
     "teamHint": "Qui accède au tableau de bord, invitations",
-    "accountHint": "Langue, apparence et déconnexion"
+    "accountHint": "Langue, apparence et déconnexion",
+    "orderSettingsHint": "Quand une commande non confirmée s'annule toute seule"
   },
   "looks": {
     "title": "Looks",
@@ -1420,5 +1424,22 @@
       "30d": "30 derniers jours",
       "custom": "Période libre"
     }
+  },
+  "orderSettings": {
+    "title": "Délai des commandes",
+    "subtitle": "Une commande restée « en attente » plus longtemps que ce délai, sans confirmation ni annulation, est annulée toute seule : ses articles reviennent en stock et les données du client sont effacées.",
+    "label": "Annuler une commande non confirmée après",
+    "hours": "heures",
+    "hoursShort": "{hours} h",
+    "days": "{days, plural, =1 {1 jour} other {# jours}}",
+    "inHours": "Soit {hours} heures après l'arrivée de la commande.",
+    "inDays": "Soit {days, plural, =1 {1 jour} other {# jours}} après l'arrivée de la commande.",
+    "range": "Choisissez un nombre entier entre 1 et 720 heures (30 jours).",
+    "save": "Enregistrer",
+    "saved": "Enregistré. Le nouveau délai s'applique tout de suite.",
+    "error": "Échec de l'enregistrement, réessayez.",
+    "note1": "Une commande confirmée ou payée par carte n'est jamais annulée.",
+    "note2": "Si vous raccourcissez le délai, les commandes plus anciennes sont annulées tout de suite.",
+    "note3": "L'heure d'annulation s'affiche sur chaque commande en attente. Prévoyez assez de temps pour les commandes de nuit."
   }
 }

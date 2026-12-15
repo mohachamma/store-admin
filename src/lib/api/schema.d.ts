@@ -11,10 +11,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness check */
+        /** Liveness check (`strict=1`: 503 when the database does not answer, for outside uptime checks) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    strict?: "0" | "1";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -23,6 +25,15 @@ export interface paths {
             responses: {
                 /** @description Service is up */
                 200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Health"];
+                    };
+                };
+                /** @description strict=1 and the database is unreachable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -139,7 +150,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Invalid input */
+                /** @description Invalid input; `pwned_password` when the password appeared in a known data leak */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -304,7 +315,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Password refused */
+                /** @description Password refused (`weak_password`, or `pwned_password` when it appeared in a known data leak) */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -1292,6 +1303,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find one's own order by order number + the phone used at checkout (for guests who lost the link). Returns the secret token of the order page. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        orderNumber: number;
+                        phone: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Found */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderLookup"];
+                    };
+                };
+                /** @description No order with this number and phone */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid phone */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many attempts */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{orderNumber}": {
         parameters: {
             query?: never;
@@ -2007,7 +2088,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Daily cleanup (Vercel Cron): cancel orders left pending too long, delete old notifications, refresh parcel statuses */
+        /** Daily cleanup (Vercel Cron): cancel orders left pending more than 12 hours, delete old notifications, refresh parcel statuses */
         get: {
             parameters: {
                 query?: never;
@@ -4524,6 +4605,156 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/order-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How long a pending order waits before it is cancelled by itself */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderSettings"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed in the current status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Change the delay (1 hour to 30 days); orders already older than the new delay are cancelled at once */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OrderSettings"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderSettings"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed in the current status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12479,6 +12710,11 @@ export interface components {
             campaign?: string | null;
             content?: string | null;
         };
+        OrderLookup: {
+            orderNumber: number;
+            /** Format: uuid */
+            token: string;
+        };
         OrderView: {
             orderNumber: number;
             /** @enum {string} */
@@ -12908,6 +13144,8 @@ export interface components {
                     error: string | null;
                 } | null;
             } | null;
+            /** @description When this pending order will be cancelled by itself if nobody confirms it (created + the delay in /admin/order-settings); null when it is not pending or already paid by card */
+            autoCancelAt: string | null;
             /** @description Only in the answer to 'confirm': a WhatsApp link with the tracking number and page already typed for the customer (his phone is erased right after, so this is the only chance) */
             whatsappTrackingUrl: string | null;
         };
@@ -12980,6 +13218,10 @@ export interface components {
                 createdAt: string;
                 read: boolean;
             }[];
+        };
+        OrderSettings: {
+            /** @description A pending order not confirmed (or cancelled) within this many hours is cancelled by itself: stock back, personal data erased. Paid card orders are never cancelled this way. */
+            pendingHours: number;
         };
         AdminCategory: {
             /** Format: uuid */

@@ -81,6 +81,7 @@ export type AdminNewsletter = S["AdminNewsletter"];
 export type NewsletterSubscribers = S["NewsletterSubscribers"];
 export type SlideInput = S["SlideInput"];
 export type WhatsappMessages = S["WhatsappMessages"];
+export type OrderSettings = S["OrderSettings"];
 export type AdsReport = S["AdsReport"];
 export type TeamMember = S["TeamMember"];
 export type AdminBuyer = S["AdminBuyer"];
@@ -262,6 +263,8 @@ export interface AdminApi {
   savePage(token: string, slug: string, input: InfoPageInput): Promise<AdminInfoPage>;
   getWhatsappMessages(token: string): Promise<WhatsappMessages>;
   saveWhatsappMessages(token: string, input: WhatsappMessages): Promise<void>;
+  getOrderSettings(token: string): Promise<OrderSettings>;
+  saveOrderSettings(token: string, input: OrderSettings): Promise<OrderSettings>;
   getStoreInfo(token: string): Promise<AdminStoreInfo>;
   saveStoreInfo(token: string, input: AdminStoreInfo): Promise<void>;
   getWhyUs(token: string): Promise<AdminWhyUs>;
