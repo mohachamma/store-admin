@@ -5,14 +5,18 @@ import { getTranslations } from "next-intl/server";
 import type { FormState } from "@/components/form/FormSheet";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
+import { MESSAGE_KEYS, type MessageKey } from "./keys";
 
-export async function saveWhatsappMessagesAction(_prev: FormState, form: FormData): Promise<FormState> {
+/** Saves ONE message (the section the owner opened); the other texts are read back and sent unchanged. */
+export async function saveWhatsappMessageAction(_prev: FormState, form: FormData): Promise<FormState> {
   const token = await requireSession();
   const t = await getTranslations("pagesAdmin");
-  const text = (k: string, l: string) => String(form.get(`${k}_${l}`) ?? "").trim();
-  const group = (k: string) => ({ ar: text(k, "ar"), fr: text(k, "fr"), en: text(k, "en") });
+  const key = String(form.get("key") ?? "") as MessageKey;
+  if (!MESSAGE_KEYS.includes(key)) return { error: t("errors.generic") };
+  const text = (l: string) => String(form.get(l) ?? "").trim();
   try {
-    await api.saveWhatsappMessages(token, { ask: group("ask"), confirm: group("confirm"), tracking: group("tracking"), backInStock: group("backInStock") });
+    const current = await api.getWhatsappMessages(token);
+    await api.saveWhatsappMessages(token, { ...current, [key]: { ar: text("ar"), fr: text("fr"), en: text("en") } });
   } catch {
     return { error: t("errors.generic") };
   }
