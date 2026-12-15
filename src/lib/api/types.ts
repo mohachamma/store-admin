@@ -48,6 +48,9 @@ export type CollectionInput = S["CollectionInput"];
 export type AdminVariantRow = S["AdminVariantRow"];
 export type AdminVariantList = S["AdminVariantList"];
 export type ReceiveResult = S["ReceiveResult"];
+export type StockCountResult = S["StockCountResult"];
+export type PushInfo = S["PushInfo"];
+export type PushSubscriptionInput = S["PushSubscriptionInput"];
 export type BarcodeAssignResult = S["BarcodeAssignResult"];
 
 export type AdminShipping = S["AdminShipping"];
@@ -128,6 +131,7 @@ export interface VariantFilters {
   q?: string;
   lowStock?: boolean;
   productId?: string;
+  categoryId?: string;
   withoutBarcode?: boolean;
   limit?: number;
   offset?: number;
@@ -221,6 +225,14 @@ export interface AdminApi {
   setBarcode(token: string, variantId: string, barcode: string | null, locale: string): Promise<AdminVariantRow>;
   /** Gives the store's own EAN-13 codes to the variants that have none (labels). */
   assignBarcodes(token: string, variantIds: string[]): Promise<BarcodeAssignResult>;
+  /** Stock count: the stock of each variant moves by (counted − expected). All or nothing. */
+  countStock(token: string, items: { variantId: string; expected: number; counted: number }[]): Promise<StockCountResult>;
+
+  /** New-order notifications on this device (Web Push). */
+  getPushInfo(token: string): Promise<PushInfo>;
+  subscribePush(token: string, sub: PushSubscriptionInput): Promise<void>;
+  unsubscribePush(token: string, endpoint: string): Promise<void>;
+  testPush(token: string): Promise<{ sent: number; failed: number }>;
 
   getShipping(token: string): Promise<AdminShipping>;
   updateWilayas(token: string, updates: WilayaUpdate[]): Promise<number>;

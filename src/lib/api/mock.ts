@@ -552,6 +552,17 @@ export const mockApi: AdminApi = {
     let rows = mockVariantRows(lang);
     if (f.lowStock) rows = rows.filter((r) => r.stock <= 3);
     if (f.productId) rows = rows.filter((r) => r.productId === f.productId);
+    if (f.categoryId) {
+      // The category and its sub-categories.
+      const cats = db().categories;
+      const ids = new Set([f.categoryId]);
+      for (let grew = true; grew; ) {
+        grew = false;
+        for (const c of cats) if (c.parentId && ids.has(c.parentId) && !ids.has(c.id)) { ids.add(c.id); grew = true; }
+      }
+      const inCat = new Set(db().products.filter((p) => ids.has(p.categoryId)).map((p) => p.id));
+      rows = rows.filter((r) => inCat.has(r.productId));
+    }
     if (f.withoutBarcode) rows = rows.filter((r) => !r.barcode);
     if (f.q) rows = rows.filter((r) => `${r.productName} ${r.size} ${r.barcode ?? ""} ${r.sku ?? ""}`.toLowerCase().includes(f.q!.toLowerCase()));
     return { items: rows.slice(f.offset ?? 0, (f.offset ?? 0) + (f.limit ?? 100)), total: rows.length };
@@ -609,6 +620,31 @@ export const mockApi: AdminApi = {
         return { variantId: id, barcode: v.barcode, created: true };
       }),
     };
+  },
+
+  async countStock(_t, items) {
+    const all = db().products.flatMap((p) => p.variants);
+    if (items.some((i) => !all.some((v) => v.id === i.variantId))) throw fail(404, "A variant does not exist");
+    const out = items.map((i) => {
+      const v = all.find((x) => x.id === i.variantId)!;
+      const difference = i.counted - i.expected;
+      v.stock = Math.max(0, v.stock + difference);
+      return { variantId: i.variantId, stock: v.stock, difference };
+    });
+    const sum = (f: (i: (typeof items)[number]) => number) => items.reduce((a, i) => a + f(i), 0);
+    return { updated: out.filter((o) => o.difference).length, expected: sum((i) => i.expected), counted: sum((i) => i.counted), missing: sum((i) => Math.max(0, i.expected - i.counted)), extra: sum((i) => Math.max(0, i.counted - i.expected)), items: out };
+  },
+
+  // Mock mode cannot send real notifications (no server keys).
+  async getPushInfo() {
+    return { publicKey: null, devices: 0 };
+  },
+  async subscribePush() {
+    throw Object.assign(fail(409, "Notifications are not set up on the server"), { code: "push_not_configured" });
+  },
+  async unsubscribePush() {},
+  async testPush() {
+    return { sent: 0, failed: 0 };
   },
 
   async getShipping() {

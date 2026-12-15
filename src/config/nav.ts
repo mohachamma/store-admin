@@ -3,6 +3,7 @@ import {
   BarChart3,
   BadgePercent,
   BellRing,
+  ClipboardCheck,
   Crosshair,
   FileText,
   FolderTree,
@@ -35,7 +36,7 @@ export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "market
 export type NavKey =
   | "overview"
   | "orders" | "storeSales" | "stockAlerts" | "customers" | "discounts"
-  | "products" | "receive" | "labels" | "catalog" | "sizeGuides" | "reviews" | "brands"
+  | "products" | "receive" | "stocktake" | "labels" | "catalog" | "sizeGuides" | "reviews" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "analytics" | "ads" | "tracking" | "profit"
   | "identity" | "store" | "shipping" | "orderSettings" | "whatsapp" | "team" | "account";
@@ -76,6 +77,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { key: "products", perm: "catalog", href: "/products", icon: Shirt, primary: true },
       { key: "receive", perm: "catalog", href: "/products/receive", icon: ScanBarcode },
+      { key: "stocktake", perm: "catalog", href: "/products/stocktake", icon: ClipboardCheck },
       { key: "labels", perm: "catalog", href: "/products/labels", icon: Tags },
       { key: "catalog", perm: "catalog", href: "/catalog", icon: FolderTree },
       { key: "sizeGuides", perm: "catalog", href: "/size-guides", icon: Ruler },
