@@ -143,6 +143,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 - [x] **CI** (2026-12-14): GitHub Actions on every pull request to `main` and every push to `main` — `.github/workflows/ci.yml` (type check, lint, build; `npm audit --audit-level=high`; gitleaks secret scan) and `codeql.yml` (CodeQL `security-extended`, also weekly); `.github/dependabot.yml` (npm + actions, weekly, grouped). Read-only tokens, actions pinned to full commit SHAs, Node 26 like Vercel.
   `tar` is overridden to ^8.1.8 (no known vulnerability left) and `.npmrc` sets `onnxruntime-node-install-cuda=skip`: the onnxruntime-node install script would otherwise download CUDA files on every Linux install (Vercel, CI) and is the only code that calls `tar` (its tar 7 API breaks with tar 8). Removing the `.npmrc` line requires removing the `tar` override too.
 
+- [x] **WhatsApp messages on demand** (2026-12-15): Settings → WhatsApp shows the four messages as closed `LazySection`s (ask, confirm, tracking, back in stock); only the opened one is loaded, and its form saves that message alone (`saveWhatsappMessageAction` reads the others back and sends them unchanged). Keys in `settings/whatsapp/keys.ts`. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
