@@ -209,6 +209,17 @@ function sampleOrders(): MockOrder[] {
   ];
 }
 
+function ean13(first12: string) {
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(first12[i]) * (i % 2 ? 3 : 1);
+  return first12 + ((10 - (sum % 10)) % 10);
+}
+/** A supplier-like EAN-13 for some sample variants (mock mode). */
+const mockEan = (slug: string, i: number) => ean13(`613${String([...slug].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 1e8, 7)).padStart(8, "0")}${i}`);
+function mockVariantRows(lang: "ar" | "fr") {
+  return db().products.flatMap((p) => p.variants.map((v) => ({ variantId: v.id, productId: p.id, productName: p.name[lang] || p.name.ar, image: p.images[0]?.url ?? null, size: v.size, color: v.color, barcode: v.barcode, sku: v.sku, stock: v.stock, price: v.price, compareAtPrice: v.compareAtPrice, costPrice: v.costPrice })));
+}
+
 /** Six sample products with variants and local placeholder photos (mock mode only). */
 function sampleCatalog() {
   const cat = (slug: string, ar: string, fr: string, en: string) => ({ id: `c_${slug}`, slug, name: { ar, fr, en }, imageUrl: null, isActive: true, parentId: null as string | null, sizeGuideId: null as string | null });
@@ -216,7 +227,7 @@ function sampleCatalog() {
   const p = (slug: string, ar: string, fr: string, en: string, categoryId: string, art: string, price: number, compare: number | null, sizes: string[], pub = true): AdminProduct => ({
     id: `p_${slug}`, slug, name: { ar, fr, en }, description: { ar: "", fr: "", en: "" }, categoryId, brandId: null, isPublished: pub, isNew: false, audience: "unisex", sizeGuideId: null,
     images: [{ url: `/placeholders/${art}.svg`, color: null }],
-    variants: sizes.map((size, i) => ({ id: `v_${slug}_${size}`, size, color: "", colorHex: null, sku: `${slug}-${size}`.toUpperCase(), stock: i === 0 ? 1 : 4 + i, price, compareAtPrice: compare, costPrice: Math.round(price * 0.55) })),
+    variants: sizes.map((size, i) => ({ id: `v_${slug}_${size}`, size, color: "", colorHex: null, sku: `${slug}-${size}`.toUpperCase(), barcode: i === 1 ? mockEan(slug, i) : null, stock: i === 0 ? 1 : 4 + i, price, compareAtPrice: compare, costPrice: Math.round(price * 0.55) })),
   });
   const products = [
     p("nylon-zip-hoodie", "هودي بسحاب نايلون", "Hoodie zippé en nylon", "Nylon Full Zip Hoodie", "c_outerwear", "hoodie-stone", 7900, null, ["XS", "S", "M", "L", "XL"]),
@@ -437,8 +448,10 @@ export const mockApi: AdminApi = {
       categoryId: input.categoryId, brandId: input.brandId ?? null, isPublished: input.isPublished ?? false, isNew: input.isNew ?? false, audience: input.audience ?? "unisex",
       sizeGuideId: input.sizeGuideId === undefined ? (old?.sizeGuideId ?? null) : input.sizeGuideId,
       images: (input.images ?? []).map((url, i) => ({ url, color: input.imageColors?.[i] ?? null })),
-      variants: (input.variants ?? []).map((v) => ({ id: v.id ?? newId("v"), size: v.size, color: v.color ?? "", colorHex: v.colorHex ?? null, sku: v.sku?.trim() ? v.sku.trim().toUpperCase() : null, stock: v.stock, price: v.price, compareAtPrice: v.compareAtPrice ?? null, costPrice: v.costPrice ?? null })),
+      variants: (input.variants ?? []).map((v) => ({ id: v.id ?? newId("v"), size: v.size, color: v.color ?? "", colorHex: v.colorHex ?? null, sku: v.sku?.trim() ? v.sku.trim().toUpperCase() : null, barcode: v.barcode === undefined ? (old?.variants.find((o) => o.id === v.id)?.barcode ?? null) : v.barcode?.replace(/\s+/g, "").toUpperCase() || null, stock: v.stock, price: v.price, compareAtPrice: v.compareAtPrice ?? null, costPrice: v.costPrice ?? null })),
     };
+    const codes = product.variants.map((v) => v.barcode).filter(Boolean);
+    if (new Set(codes).size !== codes.length || d.products.some((o) => o.id !== product.id && o.variants.some((v) => v.barcode && codes.includes(v.barcode)))) throw Object.assign(fail(409, "This barcode already belongs to another product"), { code: "barcode_taken" });
     if (old) d.products[d.products.indexOf(old)] = product;
     else d.products.unshift(product);
     return product;
@@ -536,9 +549,11 @@ export const mockApi: AdminApi = {
   },
   async listVariants(_t, f, locale) {
     const lang = (locale === "fr" ? "fr" : "ar") as "ar" | "fr";
-    let rows = db().products.flatMap((p) => p.variants.map((v) => ({ variantId: v.id, productId: p.id, productName: p.name[lang] || p.name.ar, image: p.images[0]?.url ?? null, size: v.size, color: v.color, stock: v.stock, price: v.price, compareAtPrice: v.compareAtPrice, costPrice: v.costPrice })));
+    let rows = mockVariantRows(lang);
     if (f.lowStock) rows = rows.filter((r) => r.stock <= 3);
-    if (f.q) rows = rows.filter((r) => `${r.productName} ${r.size}`.toLowerCase().includes(f.q!.toLowerCase()));
+    if (f.productId) rows = rows.filter((r) => r.productId === f.productId);
+    if (f.withoutBarcode) rows = rows.filter((r) => !r.barcode);
+    if (f.q) rows = rows.filter((r) => `${r.productName} ${r.size} ${r.barcode ?? ""} ${r.sku ?? ""}`.toLowerCase().includes(f.q!.toLowerCase()));
     return { items: rows.slice(f.offset ?? 0, (f.offset ?? 0) + (f.limit ?? 100)), total: rows.length };
   },
   async bulkUpdateVariants(_t, updates) {
@@ -559,6 +574,41 @@ export const mockApi: AdminApi = {
       if (u.costPrice !== undefined) v.costPrice = u.costPrice;
     }
     return updates.length;
+  },
+  async lookupCode(_t, code, locale) {
+    const c = code.replace(/\s+/g, "").toUpperCase();
+    const rows = mockVariantRows(locale === "fr" ? "fr" : "ar");
+    return rows.find((r) => r.barcode === c) ?? rows.find((r) => r.sku === c) ?? null;
+  },
+  async receiveStock(_t, items) {
+    const all = db().products.flatMap((p) => p.variants);
+    if (items.some((i) => !all.some((v) => v.id === i.variantId))) throw fail(404, "A variant does not exist");
+    const sum = new Map<string, number>();
+    for (const i of items) sum.set(i.variantId, (sum.get(i.variantId) ?? 0) + i.quantity);
+    const out = [...sum].map(([id, n]) => { const v = all.find((x) => x.id === id)!; v.stock += n; return { variantId: id, stock: v.stock }; });
+    return { updated: out.length, units: [...sum.values()].reduce((a, b) => a + b, 0), items: out };
+  },
+  async setBarcode(_t, id, barcode, locale) {
+    const all = db().products.flatMap((p) => p.variants);
+    const v = all.find((x) => x.id === id);
+    if (!v) throw fail(404, "Variant not found");
+    const c = barcode?.replace(/\s+/g, "").toUpperCase() || null;
+    if (c && all.some((x) => x.id !== id && x.barcode === c)) throw Object.assign(fail(409, "This barcode already belongs to another product"), { code: "barcode_taken" });
+    v.barcode = c;
+    return mockVariantRows(locale === "fr" ? "fr" : "ar").find((r) => r.variantId === id)!;
+  },
+  async assignBarcodes(_t, ids) {
+    const all = db().products.flatMap((p) => p.variants);
+    let n = all.filter((v) => v.barcode?.startsWith("200")).length;
+    return {
+      items: [...new Set(ids)].map((id) => {
+        const v = all.find((x) => x.id === id);
+        if (!v) throw fail(404, "A variant does not exist");
+        if (v.barcode) return { variantId: id, barcode: v.barcode, created: false };
+        v.barcode = ean13(`200${String(++n).padStart(9, "0")}`);
+        return { variantId: id, barcode: v.barcode, created: true };
+      }),
+    };
   },
 
   async getShipping() {

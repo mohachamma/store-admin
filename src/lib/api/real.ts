@@ -3,6 +3,10 @@ import type { AdminApi, LoginResult, Overview } from "./types";
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
+/** The path for the hosting log: no query string (search words, scanned codes) and no control characters. */
+const logPath = (path: string) => path.split("?")[0].replace(/\n|\r/g, "").replace(/[^\w/.-]/g, "_").slice(0, 120);
+const logCode = (code: unknown) => String(code ?? "").replace(/\n|\r/g, "").replace(/[^\w]/g, "").slice(0, 40);
+
 async function call<R>(path: string, init: RequestInit & { token?: string } = {}): Promise<R> {
   const { token, headers, ...rest } = init;
   const method = rest.method ?? "GET";
@@ -12,13 +16,13 @@ async function call<R>(path: string, init: RequestInit & { token?: string } = {}
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
   }).catch((e: unknown) => {
     // Visible in the hosting logs; never contains request data.
-    console.error(`API ${method} ${path} unreachable:`, (e as Error).name, (e as Error).message);
+    console.error("API %s %s unreachable: %s", method, logPath(path), (e as Error).name);
     throw e;
   });
   if (!res.ok) {
     // Keep the API's own error code/message so the dashboard can explain what was refused.
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; details?: unknown } } | null;
-    if (method !== "GET") console.error(`API ${method} ${path} -> ${res.status} ${body?.error?.code ?? ""} ${body?.error?.message ?? ""}`);
+    if (method !== "GET") console.error("API %s %s -> %d %s", method, logPath(path), res.status, logCode(body?.error?.code));
     throw Object.assign(new Error(body?.error?.message ?? `API ${res.status} on ${path}`), { status: res.status, code: body?.error?.code, details: body?.error?.details });
   }
   return (await res.json()) as R;
@@ -116,11 +120,24 @@ export const realApi: AdminApi = {
     const q = new URLSearchParams({ locale });
     if (f.q) q.set("q", f.q);
     if (f.lowStock) q.set("lowStock", "true");
+    if (f.productId) q.set("productId", f.productId);
+    if (f.withoutBarcode) q.set("withoutBarcode", "true");
     if (f.limit) q.set("limit", String(f.limit));
     if (f.offset) q.set("offset", String(f.offset));
     return call(`/admin/variants?${q}`, { token });
   },
   bulkUpdateVariants: async (token, updates) => (await call<{ updated: number }>("/admin/variants/bulk", { token, method: "POST", body: JSON.stringify({ updates }) })).updated,
+  lookupCode: async (token, code, locale) => {
+    try {
+      return await call(`/admin/variants/lookup?${new URLSearchParams({ code, locale })}`, { token });
+    } catch (e) {
+      if ((e as { status?: number }).status === 404) return null;
+      throw e;
+    }
+  },
+  receiveStock: (token, items) => call("/admin/variants/receive", { token, method: "POST", body: JSON.stringify({ items }) }),
+  setBarcode: (token, id, barcode, locale) => call(`/admin/variants/${encodeURIComponent(id)}/barcode?${new URLSearchParams({ locale })}`, { token, method: "PUT", body: JSON.stringify({ barcode }) }),
+  assignBarcodes: (token, variantIds) => call("/admin/variants/barcodes", { token, method: "POST", body: JSON.stringify({ variantIds }) }),
 
   getShipping: (token) => call("/admin/shipping", { token }),
   updateWilayas: async (token, updates) => (await call<{ updated: number }>("/admin/shipping/wilayas", { token, method: "PUT", body: JSON.stringify({ updates }) })).updated,

@@ -1,5 +1,7 @@
 import { getAccess } from "@/lib/access";
+import { Tags } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { api } from "@/lib/api";
@@ -17,6 +19,13 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     if (e.status === 404 || e.status === 422) notFound();
     throw e;
   });
-  const [categories, brands, guides, access] = await Promise.all([api.listCategories(token), api.listBrands(token), api.listSizeGuides(token), getAccess()]);
-  return <ProductForm product={product} categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} showCost={access.permissions.includes("finance")} canDelete={access.permissions.includes("delete")} />;
+  const [categories, brands, guides, access, tl] = await Promise.all([api.listCategories(token), api.listBrands(token), api.listSizeGuides(token), getAccess(), getTranslations("labels")]);
+  return (
+    <div className="space-y-3">
+      <Link href={`/products/labels?product=${product.id}`} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-secondary">
+        <Tags className="size-3.5" /> {tl("fromProduct")}
+      </Link>
+      <ProductForm product={product} categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} showCost={access.permissions.includes("finance")} canDelete={access.permissions.includes("delete")} />
+    </div>
+  );
 }

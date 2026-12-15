@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -17,6 +17,7 @@ import { optimizeImage } from "@/lib/image-optimize";
 import { type CutoutEngine, removeBackground } from "@/lib/remove-background";
 import { CutoutChoice } from "@/components/form/CutoutChoice";
 import { cn } from "@/lib/utils";
+import { CameraScanner } from "@/components/scan/CameraScanner";
 import { deleteProductAction, saveProductAction, uploadProductImageAction } from "./actions";
 import { AUDIENCES, AudienceOptions } from "./AudienceSelect";
 
@@ -30,6 +31,8 @@ interface Row {
   /** What the owner is typing in the color field (shown as typed until he leaves the field). */
   colorDraft?: string;
   sku: string;
+  /** Code on the label (EAN, UPC…), "" = none. */
+  barcode: string;
   stock: string;
   price: string;
   compare: string;
@@ -43,7 +46,7 @@ const cell = "h-10 rounded-lg px-2.5 text-center";
 
 let seq = 0;
 const newKey = () => `r${++seq}`;
-const toRow = (v: AdminProduct["variants"][number]): Row => ({ key: newKey(), id: v.id, size: v.size, color: v.color, colorHex: v.colorHex ?? "", sku: v.sku ?? "", stock: String(v.stock), price: String(v.price), compare: v.compareAtPrice ? String(v.compareAtPrice) : "", cost: v.costPrice === null || v.costPrice === undefined ? "" : String(v.costPrice) });
+const toRow = (v: AdminProduct["variants"][number]): Row => ({ key: newKey(), id: v.id, size: v.size, color: v.color, colorHex: v.colorHex ?? "", sku: v.sku ?? "", barcode: v.barcode ?? "", stock: String(v.stock), price: String(v.price), compare: v.compareAtPrice ? String(v.compareAtPrice) : "", cost: v.costPrice === null || v.costPrice === undefined ? "" : String(v.costPrice) });
 
 export function ProductForm({ product, categories, brands, guides = [], showCost = true, canDelete = true }: {
   product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[]; guides?: { id: string; name: string }[];
@@ -73,6 +76,8 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
   const [cutKept, setCutKept] = useState(0);
   const [rows, setRows] = useState<Row[]>(product?.variants.map(toRow) ?? []);
   const [error, setError] = useState<string | null>(null);
+  /** Row whose label is being read with the camera. */
+  const [scanRow, setScanRow] = useState<string | null>(null);
 
   // The distinct color names of the variants (used to link photos to colors).
   const colorNames = [...new Set(rows.map((r) => r.color.trim()).filter(Boolean))];
@@ -81,7 +86,7 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
     setRows((rs) => {
       const have = new Set(rs.map((r) => `${r.size.toLowerCase()}|${r.color.toLowerCase()}`));
       const template = rs[0];
-      const added = sizes.filter((s) => !have.has(`${s.toLowerCase()}|${(template?.color ?? "").toLowerCase()}`)).map((size): Row => ({ key: newKey(), size, color: template?.color ?? "", colorHex: template?.colorHex ?? "", sku: "", stock: "0", price: template?.price ?? "", compare: template?.compare ?? "", cost: template?.cost ?? "" }));
+      const added = sizes.filter((s) => !have.has(`${s.toLowerCase()}|${(template?.color ?? "").toLowerCase()}`)).map((size): Row => ({ key: newKey(), size, color: template?.color ?? "", colorHex: template?.colorHex ?? "", sku: "", barcode: "", stock: "0", price: template?.price ?? "", compare: template?.compare ?? "", cost: template?.cost ?? "" }));
       return [...rs, ...added];
     });
 
@@ -146,7 +151,7 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
       const k = `${r.size.trim().toLowerCase()}|${r.color.trim().toLowerCase()}`;
       if (seen.has(k)) return setError(t("errors.duplicate"));
       seen.add(k);
-      variants.push({ id: r.id, size: r.size.trim(), color: r.color.trim(), colorHex: r.colorHex || null, sku: r.sku.trim() || null, stock: Math.max(0, Math.floor(Number(r.stock) || 0)), price, compareAtPrice: compare, costPrice: r.cost.trim() ? Number(r.cost) : null });
+      variants.push({ id: r.id, size: r.size.trim(), color: r.color.trim(), colorHex: r.colorHex || null, sku: r.sku.trim() || null, barcode: r.barcode.replace(/\s+/g, "").toUpperCase() || null, stock: Math.max(0, Math.floor(Number(r.stock) || 0)), price, compareAtPrice: compare, costPrice: r.cost.trim() ? Number(r.cost) : null });
     }
     if (isPublished && variants.length === 0) return setError(t("errors.needVariant"));
     if (isPublished && images.length === 0) return setError(t("errors.needImage"));
@@ -157,7 +162,7 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
         name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", sizeGuideId: String(f.get("sizeGuideId") ?? "") || null, audience: (AUDIENCES.includes(String(f.get("audience")) as Audience) ? String(f.get("audience")) : "unisex") as Audience, images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
       });
       if (r.ok) return router.push("/products");
-      setError(r.code === "conflict" ? t("errors.sku") : `${t("errors.generic")}${r.message ? ` (${r.message})` : ""}`);
+      setError(r.code === "barcode_taken" ? t("errors.barcodeTaken") : r.code === "invalid_barcode" ? t("errors.barcodeInvalid") : r.code === "conflict" ? t("errors.sku") : `${t("errors.generic")}${r.message ? ` (${r.message})` : ""}`);
     });
   }
 
@@ -268,7 +273,7 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
       <Card>
         <CardHeader>
           <CardTitle>{t("variantsTitle")}</CardTitle>
-          <Button type="button" variant="outline" size="sm" onClick={() => setRows((rs) => [...rs, { key: newKey(), size: "", color: rs[0]?.color ?? "", colorHex: rs[0]?.colorHex ?? "", sku: "", stock: "0", price: rs[0]?.price ?? "", compare: rs[0]?.compare ?? "", cost: rs[0]?.cost ?? "" }])}>
+          <Button type="button" variant="outline" size="sm" onClick={() => setRows((rs) => [...rs, { key: newKey(), size: "", color: rs[0]?.color ?? "", colorHex: rs[0]?.colorHex ?? "", sku: "", barcode: "", stock: "0", price: rs[0]?.price ?? "", compare: rs[0]?.compare ?? "", cost: rs[0]?.cost ?? "" }])}>
             <Plus /> {t("addVariant")}
           </Button>
         </CardHeader>
@@ -333,8 +338,24 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
                   <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t("removeVariant")} title={t("removeVariant")} className="grid h-10 place-items-center rounded-full text-destructive hover:bg-destructive/10">
                     <Trash2 className="size-4" />
                   </button>
+                  <div className="col-span-full flex items-center gap-2 pb-1">
+                    <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">{t("barcode")}</span>
+                    <Input className="h-9 min-w-0 flex-1 rounded-lg px-2.5 font-mono text-xs" dir="ltr" value={r.barcode} maxLength={40} placeholder={t("barcodePlaceholder")} onChange={(e) => setRow(r.key, { barcode: e.target.value })} />
+                    <button type="button" onClick={() => setScanRow(r.key)} aria-label={t("scanBarcode")} title={t("scanBarcode")} className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary hover:bg-secondary/70">
+                      <Camera className="size-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
+              {scanRow ? (
+                <CameraScanner
+                  onCode={(code) => {
+                    setRow(scanRow, { barcode: code.replace(/\s+/g, "").toUpperCase() });
+                    setScanRow(null);
+                  }}
+                  onClose={() => setScanRow(null)}
+                />
+              ) : null}
             </div>
           )}
         </CardContent>

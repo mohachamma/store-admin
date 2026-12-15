@@ -14,11 +14,13 @@ import {
   Package,
   Palette,
   Ruler,
+  ScanBarcode,
   ShieldCheck,
   ShoppingBag,
   Shirt,
   Star,
   Store,
+  Tags,
   TicketPercent,
   Timer,
   Truck,
@@ -33,7 +35,7 @@ export type GroupKey = "overview" | "sales" | "catalog" | "storefront" | "market
 export type NavKey =
   | "overview"
   | "orders" | "storeSales" | "stockAlerts" | "customers" | "discounts"
-  | "products" | "catalog" | "sizeGuides" | "reviews" | "brands"
+  | "products" | "receive" | "labels" | "catalog" | "sizeGuides" | "reviews" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "analytics" | "ads" | "tracking" | "profit"
   | "identity" | "store" | "shipping" | "orderSettings" | "whatsapp" | "team" | "account";
@@ -73,6 +75,8 @@ export const navGroups: NavGroup[] = [
     key: "catalog",
     items: [
       { key: "products", perm: "catalog", href: "/products", icon: Shirt, primary: true },
+      { key: "receive", perm: "catalog", href: "/products/receive", icon: ScanBarcode },
+      { key: "labels", perm: "catalog", href: "/products/labels", icon: Tags },
       { key: "catalog", perm: "catalog", href: "/catalog", icon: FolderTree },
       { key: "sizeGuides", perm: "catalog", href: "/size-guides", icon: Ruler },
       { key: "reviews", perm: "catalog", href: "/reviews", icon: Star },
@@ -113,7 +117,11 @@ export const navGroups: NavGroup[] = [
 
 export const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
 
-export const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+const matches = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+/** True for the menu item of this path: the most specific one (/products/receive lights "Receive", not "Products"). */
+export const isActive = (pathname: string, href: string) =>
+  matches(pathname, href) && !navItems.some((i) => i.href !== href && i.href.length > href.length && i.href.startsWith(href) && matches(pathname, i.href));
 
 /** The group a path belongs to (for the "More" sheet and the page header). */
 export const groupOf = (pathname: string): GroupKey | null => navGroups.find((g) => g.items.some((i) => isActive(pathname, i.href)))?.key ?? null;
@@ -124,4 +132,4 @@ export const navFor = (perms: readonly Permission[]): NavGroup[] =>
 
 /** The screen a path belongs to (the longest matching address), for the access check of the layout. */
 export const navItemOf = (pathname: string): NavItem | null =>
-  navItems.filter((i) => isActive(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
+  navItems.filter((i) => matches(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
