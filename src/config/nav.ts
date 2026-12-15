@@ -20,6 +20,7 @@ import {
   Star,
   Store,
   TicketPercent,
+  Timer,
   Truck,
   UserRound,
   Users,
@@ -35,7 +36,7 @@ export type NavKey =
   | "products" | "catalog" | "sizeGuides" | "reviews" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "analytics" | "ads" | "tracking" | "profit"
-  | "identity" | "store" | "shipping" | "whatsapp" | "team" | "account";
+  | "identity" | "store" | "shipping" | "orderSettings" | "whatsapp" | "team" | "account";
 
 /** The API's permission switches (team roles). */
 export type Permission = "orders" | "customers" | "catalog" | "content" | "marketing" | "analytics" | "finance" | "delete" | "settings" | "team";
@@ -102,6 +103,7 @@ export const navGroups: NavGroup[] = [
       { key: "identity", perm: "settings", href: "/settings/identity", icon: Palette },
       { key: "store", perm: "settings", href: "/settings/store", icon: Store },
       { key: "shipping", perm: "settings", href: "/settings/shipping", icon: Truck },
+      { key: "orderSettings", perm: "settings", href: "/settings/orders", icon: Timer },
       { key: "whatsapp", perm: "settings", href: "/settings/whatsapp", icon: MessageCircle },
       { key: "team", perm: "team", href: "/settings/team", icon: ShieldCheck },
       { key: "account", href: "/settings/account", icon: UserRound },
