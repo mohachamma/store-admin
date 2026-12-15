@@ -4,7 +4,8 @@ import type { AdminApi, LoginResult, Overview } from "./types";
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 /** The path for the hosting log: no query string (search words, scanned codes) and no control characters. */
-const logPath = (path: string) => path.split("?")[0].replace(/[^\w/.-]/g, "_").slice(0, 120);
+const logPath = (path: string) => path.split("?")[0].replace(/\n|\r/g, "").replace(/[^\w/.-]/g, "_").slice(0, 120);
+const logCode = (code: unknown) => String(code ?? "").replace(/\n|\r/g, "").replace(/[^\w]/g, "").slice(0, 40);
 
 async function call<R>(path: string, init: RequestInit & { token?: string } = {}): Promise<R> {
   const { token, headers, ...rest } = init;
@@ -21,7 +22,7 @@ async function call<R>(path: string, init: RequestInit & { token?: string } = {}
   if (!res.ok) {
     // Keep the API's own error code/message so the dashboard can explain what was refused.
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; details?: unknown } } | null;
-    if (method !== "GET") console.error("API %s %s -> %d %s", method, logPath(path), res.status, String(body?.error?.code ?? "").replace(/[^\w]/g, "").slice(0, 40));
+    if (method !== "GET") console.error("API %s %s -> %d %s", method, logPath(path), res.status, logCode(body?.error?.code));
     throw Object.assign(new Error(body?.error?.message ?? `API ${res.status} on ${path}`), { status: res.status, code: body?.error?.code, details: body?.error?.details });
   }
   return (await res.json()) as R;
