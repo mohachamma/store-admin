@@ -6,8 +6,10 @@ import { logout } from "@/app/login/actions";
 import { LanguageToggle } from "@/components/shell/LanguageToggle";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { Card, CardContent } from "@/components/ui/card";
+import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
 import { emailFromToken } from "@/lib/session-info";
+import { PushCard } from "./PushCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav"))("account") };
@@ -18,6 +20,7 @@ export default async function AccountPage() {
   const t = await getTranslations("settings");
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
   const email = emailFromToken(token);
+  const push = await api.getPushInfo(token).catch(() => ({ publicKey: null, devices: 0 }));
   return (
     <div className="space-y-6">
       <div>
@@ -42,6 +45,11 @@ export default async function AccountPage() {
               </form>
             </li>
           </ul>
+        </CardContent>
+      </Card>
+      <Card className="max-w-2xl">
+        <CardContent>
+          <PushCard publicKey={push.publicKey} devices={push.devices} />
         </CardContent>
       </Card>
     </div>

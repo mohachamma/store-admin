@@ -43,7 +43,8 @@
     "analytics": "Visiteurs",
     "orderSettings": "Délai des commandes",
     "receive": "Réception",
-    "labels": "Étiquettes code-barres"
+    "labels": "Étiquettes code-barres",
+    "stocktake": "Inventaire"
   },
   "login": {
     "title": "Connexion",
@@ -1514,5 +1515,87 @@
       "generic": "Une erreur est survenue, réessayez."
     },
     "fromProduct": "Imprimer les étiquettes de ce produit"
+  },
+  "stocktake": {
+    "title": "Inventaire",
+    "subtitle": "Scannez chaque pièce réellement en rayon : le tableau de bord compare avec le stock enregistré, puis corrige le stock en un geste. L'inventaire reste dans ce navigateur jusqu'à la fin.",
+    "scope": "Que comptez-vous ?",
+    "scopeAll": "Toute la boutique",
+    "scopeHint": "Choisissez une catégorie (avec ses sous-catégories) ou toute la boutique. Une pièce scannée hors de la catégorie est ajoutée aussi.",
+    "start": "Commencer l'inventaire",
+    "progress": "{done} sur {total} comptés",
+    "cancel": "Annuler l'inventaire",
+    "cancelConfirm": "Annuler cet inventaire ? Le stock ne change pas.",
+    "scanHint": "Chaque scan = une pièce. Vous pouvez aussi taper le nombre.",
+    "totals": {
+      "expected": "Enregistré",
+      "found": "Trouvé",
+      "missing": "Manquant",
+      "extra": "En trop"
+    },
+    "views": {
+      "diff": "Écarts",
+      "todo": "Pas encore comptés",
+      "all": "Tout"
+    },
+    "empty": {
+      "diff": "Aucun écart pour l'instant.",
+      "todo": "Tout est compté.",
+      "all": "Rien dans cet inventaire."
+    },
+    "expected": "enregistré {n}",
+    "less": "Moins",
+    "more": "Plus",
+    "counted": "Nombre trouvé",
+    "more300": "et {n} autres lignes…",
+    "noLabel": "Pièce sans étiquette",
+    "searchProduct": "Nom du produit…",
+    "close": "Fermer",
+    "nothingFound": "Aucun résultat.",
+    "zeroMissing": "Les pièces non scannées sont absentes (mettre à 0)",
+    "zeroMissingHint": "{n} lignes non comptées. Sans cette option elles ne changent pas.",
+    "apply": "Corriger le stock",
+    "applyHint": "Le stock bouge seulement de l'écart : une pièce vendue pendant l'inventaire n'est pas perdue.",
+    "nothingCounted": "Aucune pièce comptée.",
+    "applied": "{updated} tailles/couleurs corrigées : {missing} manquantes, {extra} en trop.",
+    "errors": {
+      "generic": "Une erreur est survenue, réessayez."
+    }
+  },
+  "feeds": {
+    "title": "Catalogue produits pour les publicités",
+    "subtitle": "Un lien où Facebook, Instagram, Google et TikTok lisent vos produits, prix et stock automatiquement (mis à jour tout seul). Pour les publicités dynamiques et la boutique Instagram.",
+    "lang": {
+      "fr": "Français",
+      "ar": "العربية",
+      "en": "English"
+    },
+    "copy": "Copier",
+    "copied": "Copié",
+    "steps": {
+      "meta": "Facebook / Instagram : Commerce Manager → Catalogue → Sources de données → Flux de données → Flux programmé, collez le lien (mise à jour chaque heure ou chaque jour).",
+      "google": "Google : Merchant Center → Produits → Ajouter des produits → Fichier → Récupération programmée, collez le lien.",
+      "tiktok": "TikTok : Catalog Manager → Ajouter des produits → Flux de données, collez le lien."
+    },
+    "note": "L'identifiant de chaque produit est celui que le pixel envoie : les plateformes savent quel produit a été vu ou acheté. Le lien ne contient que ce que la boutique montre à tous."
+  },
+  "push": {
+    "title": "Notifications des nouvelles commandes sur cet appareil",
+    "subtitle": "Une notification à chaque nouvelle commande (numéro, articles, montant), même tableau de bord fermé. Seulement pour qui a la permission commandes.",
+    "devices": "Appareils activés pour votre compte : {n}",
+    "enable": "Activer les notifications",
+    "disable": "Désactiver sur cet appareil",
+    "test": "Envoyer un test",
+    "enabled": "Activé. Appuyez sur « Envoyer un test » pour vérifier.",
+    "testSent": "Test envoyé, il arrive dans quelques secondes.",
+    "testNone": "Aucun appareil activé pour votre compte.",
+    "error": "L'activation a échoué, réessayez.",
+    "noServer": "Les notifications ne sont pas encore activées sur le serveur.",
+    "state": {
+      "noServer": "Les notifications ne sont pas encore activées sur le serveur.",
+      "unsupported": "Ce navigateur ne gère pas les notifications. Utilisez Chrome ou un Safari récent.",
+      "install": "Sur iPhone : ouvrez le tableau de bord dans Safari, touchez Partager puis « Sur l'écran d'accueil », ouvrez-le depuis l'icône et activez ici.",
+      "denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur puis rouvrez la page."
+    }
   }
 }

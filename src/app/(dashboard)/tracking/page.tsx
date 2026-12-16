@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/auth";
+import { FeedLinks } from "./FeedLinks";
 import { TrackingForm } from "./TrackingForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +19,7 @@ export default async function TrackingPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
       <TrackingForm value={tracking} />
+      <FeedLinks base={(process.env.NEXT_PUBLIC_API_URL ?? "https://api.example.com").replace(/\/$/, "")} />
     </div>
   );
 }

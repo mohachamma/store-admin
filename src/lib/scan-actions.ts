@@ -74,3 +74,33 @@ export async function labelVariantsAction(q: string, productId?: string): Promis
     return fail(e);
   }
 }
+
+/** Variants to count: a category (with its sub-categories), one product, or the whole shop. */
+export async function stockScopeAction(scope: { categoryId?: string; productId?: string }): Promise<ScanResult<AdminVariantRow[]>> {
+  try {
+    const token = await requireSession();
+    const locale = await getLocale();
+    const rows: AdminVariantRow[] = [];
+    // Pages of 1000 until everything is loaded (a shop rarely has more than a few thousand sizes).
+    for (let offset = 0; offset < 20000; offset += 1000) {
+      const r = await api.listVariants(token, { categoryId: scope.categoryId, productId: scope.productId, limit: 1000, offset }, locale);
+      rows.push(...r.items);
+      if (rows.length >= r.total || r.items.length === 0) break;
+    }
+    return { ok: true, data: rows };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Stock count: applies the differences found on the shelves. */
+export async function countStockAction(items: { variantId: string; expected: number; counted: number }[]): Promise<ScanResult<{ updated: number; missing: number; extra: number }>> {
+  try {
+    const r = await api.countStock(await requireSession(), items);
+    revalidatePath("/products");
+    revalidatePath("/products/inventory");
+    return { ok: true, data: { updated: r.updated, missing: r.missing, extra: r.extra } };
+  } catch (e) {
+    return fail(e);
+  }
+}
