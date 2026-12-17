@@ -1,5 +1,6 @@
 import { PERMISSIONS, PRESETS, roleOf } from "@/lib/roles";
-import type { AdminApi, AdminSizeGuide, AdminTracking, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale, AdminReview, ReviewSettings } from "./types";
+import type { AdminApi, AdminSizeGuide, AdminTracking, AdminBrand, AdminCategory, AdminCollection, AdminDiscountCode, AdminOffer, AdminSlide, AdminWhyUs, AdminWomenPage, AdminMenPage, AdminKidsPage, AdminInfoPage, AdminStoreInfo, AdminHomeCard, AdminLook, AdminNewsletter, AdminWilaya, AdminOrderDetail, TeamMember, AdminCustomerRow, Expense, ProfitSettings, ProfitReport, WhatsappMessages, AdminOrderRow, AdminProduct, BrandsStripSettings, OrderStatus, Overview, SalePageSettings, SiteContent, StoreSale, AdminReview, ReviewSettings, TranslationTerm } from "./types";
+import { termKey } from "@/lib/clothing-terms";
 
 /** Demo credentials for mock mode only (never valid against the real API). */
 export const MOCK_CREDENTIALS = { email: "admin@store.test", password: "admin1234" } as const;
@@ -241,6 +242,7 @@ function sampleCatalog() {
   return { products, categories, collections };
 }
 
+const mockTerms: TranslationTerm[] = [{ id: "term-1", ar: "سروال بالازو", fr: "Pantalons palazzo", en: "Palazzo trousers", updatedAt: "2026-12-17T10:00:00.000Z" }];
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
 const slugOf = (name: { fr: string; en: string }, fallback: string) =>
   (name.fr || name.en).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `${fallback}-${Math.random().toString(36).slice(2, 6)}`;
@@ -633,6 +635,33 @@ export const mockApi: AdminApi = {
     });
     const sum = (f: (i: (typeof items)[number]) => number) => items.reduce((a, i) => a + f(i), 0);
     return { updated: out.filter((o) => o.difference).length, expected: sum((i) => i.expected), counted: sum((i) => i.counted), missing: sum((i) => Math.max(0, i.expected - i.counted)), extra: sum((i) => Math.max(0, i.counted - i.expected)), items: out };
+  },
+
+  // Learned translations (in memory; keyed by the folded Arabic like the API).
+  async listTerms() {
+    return [...mockTerms].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  },
+  async learnTerm(_t, term) {
+    const key = termKey(term.ar);
+    let row = mockTerms.find((x) => termKey(x.ar) === key);
+    if (!row) {
+      row = { id: crypto.randomUUID(), ar: term.ar, fr: "", en: "", updatedAt: "" };
+      mockTerms.push(row);
+    }
+    Object.assign(row, { ar: term.ar, fr: term.fr || row.fr, en: term.en || row.en, updatedAt: new Date().toISOString() });
+    return row;
+  },
+  async updateTerm(_t, id, term) {
+    const row = mockTerms.find((x) => x.id === id);
+    if (!row) throw fail(404, "Unknown term");
+    if (mockTerms.some((x) => x.id !== id && termKey(x.ar) === termKey(term.ar))) throw Object.assign(fail(409, "This Arabic name is already saved"), { code: "term_exists" });
+    Object.assign(row, term, { updatedAt: new Date().toISOString() });
+    return row;
+  },
+  async deleteTerm(_t, id) {
+    const i = mockTerms.findIndex((x) => x.id === id);
+    if (i < 0) throw fail(404, "Unknown term");
+    mockTerms.splice(i, 1);
   },
 
   // Mock mode cannot send real notifications (no server keys).

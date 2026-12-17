@@ -1,5 +1,5 @@
 import "server-only";
-import type { AdminApi, LoginResult, Overview } from "./types";
+import type { AdminApi, LoginResult, Overview, TranslationTerm } from "./types";
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
@@ -140,6 +140,11 @@ export const realApi: AdminApi = {
   setBarcode: (token, id, barcode, locale) => call(`/admin/variants/${encodeURIComponent(id)}/barcode?${new URLSearchParams({ locale })}`, { token, method: "PUT", body: JSON.stringify({ barcode }) }),
   assignBarcodes: (token, variantIds) => call("/admin/variants/barcodes", { token, method: "POST", body: JSON.stringify({ variantIds }) }),
   countStock: (token, items) => call("/admin/variants/count", { token, method: "POST", body: JSON.stringify({ items }) }),
+
+  listTerms: async (token) => ((await call("/admin/translation-terms", { token })) as { items: TranslationTerm[] }).items,
+  learnTerm: (token, term) => call("/admin/translation-terms", { token, method: "POST", body: JSON.stringify(term) }),
+  updateTerm: (token, id, term) => call(`/admin/translation-terms/${encodeURIComponent(id)}`, { token, method: "PUT", body: JSON.stringify(term) }),
+  deleteTerm: async (token, id) => void (await call(`/admin/translation-terms/${encodeURIComponent(id)}`, { token, method: "DELETE" })),
 
   getPushInfo: (token) => call("/admin/push", { token }),
   subscribePush: async (token, sub) => {
