@@ -47,8 +47,14 @@ export async function refreshTrackingAction(id: string) {
 }
 
 // Notifications (polled from the browser through these actions: the token never leaves the server).
+// A failed check (API hiccup, expired sign-in) returns null: the bell simply tries again 20 s later,
+// instead of throwing from the server (which was reported as a crash of whatever page was open).
 export async function eventsAction() {
-  return api.getEvents(await requireSession());
+  try {
+    return await api.getEvents(await requireSession());
+  } catch {
+    return null;
+  }
 }
 export async function readEventsAction() {
   await api.markEventsRead(await requireSession());
