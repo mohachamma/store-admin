@@ -1472,7 +1472,12 @@
     "invalid": "Code invalide (4 à 32 lettres ou chiffres).",
     "linkError": "Une erreur est survenue, réessayez.",
     "skip": "Passer",
-    "unknownSell": "Le code {code} n'est lié à aucun produit. Liez-le depuis Réception ou la fiche produit."
+    "unknownSell": "Le code {code} n'est lié à aucun produit. Liez-le depuis Réception ou la fiche produit.",
+    "unsupported": "Ce navigateur n'ouvre pas la caméra en direct (par exemple le navigateur intégré à Facebook ou Instagram). Ouvrez le tableau de bord dans Chrome ou Safari, ou prenez une photo du code-barres.",
+    "photoHint": "Touchez « Photographier le code-barres » en bas : l'appareil photo du téléphone s'ouvre, photographiez le code de près.",
+    "photo": "Photographier le code-barres",
+    "photoReading": "Lecture de la photo…",
+    "photoNone": "Aucun code-barres trouvé sur la photo. Approchez-vous et photographiez le code seul, bien éclairé."
   },
   "receive": {
     "title": "Réception de marchandise",
