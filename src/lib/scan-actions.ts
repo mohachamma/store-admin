@@ -104,3 +104,95 @@ export async function countStockAction(items: { variantId: string; expected: num
     return fail(e);
   }
 }
+
+export type ScanCategory = { id: string; name: string; depth: number };
+
+/** Categories for the "new product from a scan" form (names in the dashboard language, tree order). */
+export async function scanCategoriesAction(): Promise<ScanResult<ScanCategory[]>> {
+  try {
+    const [cats, locale] = await Promise.all([api.listCategories(await requireSession()), getLocale()]);
+    const nameOf = (n: { ar?: string; fr?: string }) => (locale === "fr" ? n.fr : n.ar) || n.ar || n.fr || "—";
+    return { ok: true, data: cats.map((c) => ({ id: c.id, name: nameOf(c.name), depth: c.depth })) };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export type QuickVariant = { code: string; color: string; size: string; price: number; costPrice: number | null };
+
+const ARABIC = /[\u0600-\u06FF]/;
+const money = (n: number | null) => (n === null || !Number.isFinite(n) ? null : Math.max(0, Math.min(10_000_000, Math.round(n))));
+const variantOf = (v: QuickVariant) => ({
+  size: v.size.trim().slice(0, 20) || "—",
+  color: v.color.trim().slice(0, 40),
+  colorHex: null,
+  sku: null,
+  barcode: v.code,
+  stock: 0,
+  price: money(v.price) ?? 0,
+  compareAtPrice: null,
+  costPrice: money(v.costPrice),
+});
+
+/** The variant just made with this code, as the scan screens show it. */
+async function rowFor(token: string, code: string): Promise<AdminVariantRow> {
+  const row = await api.lookupCode(token, code, await getLocale());
+  if (!row) throw Object.assign(new Error("not found"), { status: 404, code: "unknown_code" });
+  return row;
+}
+
+/**
+ * A scanned code no product has → a new product (hidden until the owner adds photos and publishes it)
+ * with this code on its first size / color, stock 0 (the scan then adds the received pieces).
+ */
+export async function quickCreateProductAction(input: { name: string; categoryId: string } & QuickVariant): Promise<ScanResult<{ row: AdminVariantRow; productId: string }>> {
+  try {
+    const token = await requireSession();
+    const name = input.name.trim().slice(0, 120);
+    if (!name) return { ok: false, code: "name_required" };
+    const p = await api.saveProduct(token, null, {
+      name: ARABIC.test(name) ? { ar: name, fr: "", en: "" } : { ar: name, fr: name, en: "" },
+      categoryId: input.categoryId,
+      brandId: null,
+      isPublished: false,
+      isNew: true,
+      audience: "unisex",
+      images: [],
+      variants: [variantOf(input)],
+    });
+    revalidatePath("/products");
+    return { ok: true, data: { row: await rowFor(token, input.code), productId: p.id } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** A scanned code → a new size / color of a product that already exists (its other sizes, photos and texts are kept). */
+export async function addVariantFromScanAction(productId: string, v: QuickVariant): Promise<ScanResult<{ row: AdminVariantRow; productId: string }>> {
+  try {
+    const token = await requireSession();
+    const p = await api.getProduct(token, productId);
+    const nm = p.name as { ar?: string; fr?: string; en?: string };
+    await api.saveProduct(token, p.id, {
+      name: { ar: nm.ar || nm.fr || nm.en || "—", fr: nm.fr ?? "", en: nm.en ?? "" },
+      description: p.description,
+      categoryId: p.categoryId,
+      brandId: p.brandId,
+      isPublished: p.isPublished,
+      isNew: p.isNew,
+      audience: p.audience,
+      sizeGuideId: p.sizeGuideId,
+      images: p.images.map((i) => i.url),
+      imageColors: p.images.map((i) => i.color),
+      variants: [
+        ...p.variants.map((x) => ({ id: x.id, size: x.size, color: x.color, colorHex: x.colorHex, sku: x.sku, stock: x.stock, price: x.price, compareAtPrice: x.compareAtPrice, costPrice: x.costPrice })),
+        variantOf(v),
+      ],
+    });
+    revalidatePath("/products");
+    revalidatePath(`/products/${p.id}`);
+    return { ok: true, data: { row: await rowFor(token, v.code), productId: p.id } };
+  } catch (e) {
+    return fail(e);
+  }
+}

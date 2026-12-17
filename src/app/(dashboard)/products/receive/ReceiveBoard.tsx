@@ -1,14 +1,15 @@
 "use client";
 
-import { Check, Loader2, Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Check, Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { scanFeedback } from "@/components/scan/CameraScanner";
 import { ScanField } from "@/components/scan/ScanField";
+import { UnknownCode as LinkUnknown } from "@/components/scan/UnknownCode";
 import { Button } from "@/components/ui/button";
 import type { AdminVariantRow } from "@/lib/api/types";
 import { colorName } from "@/lib/color-name";
-import { findVariantsAction, linkCodeAction, lookupCodeAction, receiveAction } from "@/lib/scan-actions";
+import { lookupCodeAction, receiveAction } from "@/lib/scan-actions";
 
 type Line = { row: AdminVariantRow; qty: number };
 const KEY = "receive_lines_v1";
@@ -145,51 +146,6 @@ export function ReceiveBoard() {
       ) : (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
       )}
-    </div>
-  );
-}
-
-/** A code no product has: find the right product + size + color and link the code to it (next time it is known). */
-export function LinkUnknown({ code, onLinked, onCancel }: { code: string; onLinked: (row: AdminVariantRow) => void; onCancel: () => void }) {
-  const t = useTranslations("scan");
-  const [q, setQ] = useState("");
-  const [rows, setRows] = useState<AdminVariantRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const search = () => start(async () => {
-    const r = await findVariantsAction(q);
-    setRows(r.ok ? r.data : []);
-  });
-  const link = (row: AdminVariantRow) => start(async () => {
-    setError(null);
-    const r = await linkCodeAction(row.variantId, code);
-    if (r.ok) onLinked(r.data);
-    else setError(r.code === "barcode_taken" ? t("taken") : r.code === "invalid_barcode" ? t("invalid") : t("linkError"));
-  });
-  return (
-    <div className="space-y-3 rounded-[var(--radius-card)] border border-amber-500/40 bg-amber-500/5 p-4">
-      <p className="text-sm"><span className="font-semibold">{t("unknown")}</span> <span dir="ltr" className="font-mono">{code}</span></p>
-      <p className="text-xs text-muted-foreground">{t("unknownHint")}</p>
-      <form onSubmit={(e) => { e.preventDefault(); search(); }} className="flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchProduct")} className="h-10 flex-1 rounded-xl bg-secondary px-3 text-sm" autoFocus />
-        <Button type="submit" variant="outline" disabled={pending || !q.trim()}>{pending ? <Loader2 className="animate-spin" /> : <Search />}</Button>
-      </form>
-      {rows ? (
-        rows.length ? (
-          <ul className="max-h-72 divide-y divide-border/60 overflow-auto rounded-xl bg-card">
-            {rows.map((r) => (
-              <li key={r.variantId}>
-                <button type="button" disabled={pending} onClick={() => link(r)} className="flex w-full items-center justify-between gap-3 p-3 text-start text-sm hover:bg-secondary">
-                  <span className="min-w-0 truncate">{r.productName} — {[r.color, r.size].filter(Boolean).join(" · ")}</span>
-                  <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">{r.barcode ?? t("noCode")}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="text-xs text-muted-foreground">{t("nothingFound")}</p>
-      ) : null}
-      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-      <button type="button" onClick={onCancel} className="text-xs text-muted-foreground underline underline-offset-2">{t("skip")}</button>
     </div>
   );
 }
