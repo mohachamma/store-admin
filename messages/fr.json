@@ -17,7 +17,7 @@
     "notifications": "Notifications",
     "logout": "Se déconnecter",
     "language": "Langue",
-    "themeLight": "Mode clair (noir et blanc)",
+    "themeLight": "Mode clair",
     "themeDark": "Mode sombre",
     "openStore": "Voir la boutique",
     "account": "Mon compte",
@@ -45,7 +45,11 @@
     "receive": "Réception",
     "labels": "Étiquettes code-barres",
     "stocktake": "Inventaire",
-    "translations": "Traductions retenues"
+    "translations": "Traductions retenues",
+    "signedIn": "Connecté en tant que",
+    "close": "Fermer le menu",
+    "showGroup": "Afficher {group}",
+    "hideGroup": "Masquer {group}"
   },
   "login": {
     "title": "Connexion",

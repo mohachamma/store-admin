@@ -34,7 +34,7 @@
   --ring: var(--gold);
   --radius-card: 1.5rem;
   --shadow-card: 0 10px 36px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.07);
-  --bottombar-h: 76px;
+  --bottombar-h: 0px; /* no bottom bar any more: the side menu opens from the top bar */
 }
 
 :root[data-theme="light"] {
@@ -187,4 +187,16 @@ body {
   background-color: #fff;
   background-image: conic-gradient(#e5e5e5 25%, transparent 0 50%, #e5e5e5 0 75%, transparent 0);
   background-size: 12px 12px;
+}
+
+/* Side menu sliding in from the reading-start side (left in French, right in Arabic). */
+@keyframes drawer-in {
+  from {
+    translate: -100% 0;
+  }
+}
+@keyframes drawer-in-rtl {
+  from {
+    translate: 100% 0;
+  }
 }

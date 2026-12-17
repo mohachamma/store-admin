@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { eventsAction, readEventsAction } from "@/app/(dashboard)/orders/actions";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Popover } from "radix-ui";
 import type { AdminEvents } from "@/lib/api/types";
 import { formatDZD } from "@/lib/format";
 import { useLocale } from "next-intl";
@@ -37,7 +37,6 @@ function beep() {
 /** Bell with a live unread badge: checks for new orders every 20 s and beeps when one arrives. */
 export function NotificationBell() {
   const t = useTranslations("notifications");
-  const tc = useTranslations("common");
   const tn = useTranslations("nav");
   const locale = useLocale() as Locale;
   const [data, setData] = useState<AdminEvents | null>(null);
@@ -71,42 +70,49 @@ export function NotificationBell() {
   const unread = data?.unreadCount ?? 0;
 
   return (
-    <Sheet
+    <Popover.Root
       open={open}
       onOpenChange={(v) => {
         setOpen(v);
         if (v && unread > 0) void readEventsAction().then(() => eventsAction()).then((d) => d && apply(d)).catch(() => {});
       }}
     >
-      <SheetTrigger className="relative grid size-10 place-items-center rounded-full transition hover:bg-secondary" aria-label={tn("notifications")}>
+      <Popover.Trigger className="relative grid size-10 place-items-center rounded-full transition hover:bg-secondary" aria-label={tn("notifications")}>
         <Bell className="size-5" strokeWidth={1.8} />
         {unread > 0 ? (
           <span className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-background" aria-label={String(unread)}>
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
-      </SheetTrigger>
-      <SheetContent closeLabel={tc("close")}>
-        <SheetTitle>{t("title")}</SheetTitle>
-        <SheetDescription className="sr-only">{t("title")}</SheetDescription>
-        {data && data.items.length > 0 ? (
-          <ul className="max-h-[60svh] divide-y divide-border overflow-y-auto">
-            {data.items.map((e) => (
-              <li key={e.id}>
-                <Link href={e.orderId ? `/orders/${e.orderId}` : "/orders"} onClick={() => setOpen(false)} className="flex items-center justify-between gap-3 py-3">
-                  <div>
-                    <p className="text-sm font-semibold">{t("newOrder", { n: e.orderNumber ?? "" })}</p>
-                    <p className="text-xs text-muted-foreground">{new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "short", timeStyle: "short" }).format(new Date(e.createdAt))}</p>
-                  </div>
-                  <span className="text-sm font-semibold">{e.total !== null ? formatDZD(e.total, locale) : ""}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="py-8 text-center text-sm text-muted-foreground">{t("none")}</p>
-        )}
-      </SheetContent>
-    </Sheet>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          aria-label={t("title")}
+          className="z-50 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-popover p-4 shadow-2xl data-[state=open]:animate-[fade-in_.15s_ease]"
+        >
+          <p className="label mb-1">{t("title")}</p>
+          {data && data.items.length > 0 ? (
+            <ul className="max-h-[60svh] divide-y divide-border overflow-y-auto">
+              {data.items.map((e) => (
+                <li key={e.id}>
+                  <Link href={e.orderId ? `/orders/${e.orderId}` : "/orders"} onClick={() => setOpen(false)} className="flex items-center justify-between gap-3 py-3">
+                    <div>
+                      <p className="text-sm font-semibold">{t("newOrder", { n: e.orderNumber ?? "" })}</p>
+                      <p className="text-xs text-muted-foreground">{new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-DZ", { dateStyle: "short", timeStyle: "short" }).format(new Date(e.createdAt))}</p>
+                    </div>
+                    <span className="text-sm font-semibold">{e.total !== null ? formatDZD(e.total, locale) : ""}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("none")}</p>
+          )}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
