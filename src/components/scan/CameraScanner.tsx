@@ -3,6 +3,7 @@
 import { Camera, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /** Short beep + vibration when a code is read (best effort). */
 export function scanFeedback(ok = true) {
@@ -98,6 +99,13 @@ export function CameraScanner({ onCode, onClose, continuous = false, last }: { o
         if (!cancelled) setState((s) => (s === "starting" ? "error" : s));
       }, 10_000);
       try {
+        const v = video.current;
+        if (v) {
+          // iPhones only show a camera stream in a muted, inline video.
+          v.muted = true;
+          v.setAttribute("muted", "");
+          v.setAttribute("playsinline", "");
+        }
         const reader = await makeReader();
         if (cancelled || !video.current) return;
         const controls = await reader.decodeFromConstraints({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } } }, video.current, (result) => {
@@ -113,6 +121,11 @@ export function CameraScanner({ onCode, onClose, continuous = false, last }: { o
         });
         stop = () => controls.stop();
         clearTimeout(slow);
+        // Some phones start the stream paused (black picture while the camera light is on).
+        setTimeout(() => {
+          const v = video.current;
+          if (!cancelled && v && (v.paused || v.videoWidth === 0)) void v.play().catch(() => {});
+        }, 1200);
         if (cancelled) stop();
         else setState("on");
       } catch (e) {
@@ -148,7 +161,9 @@ export function CameraScanner({ onCode, onClose, continuous = false, last }: { o
 
   const failed = state === "denied" || state === "error" || state === "unsupported";
 
-  return (
+  // Rendered on <body>: inside a frosted-glass card (backdrop-filter) phones draw the video black
+  // and `fixed` is pinned to the card instead of the screen.
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label={t("camera")}>
       <div className="flex items-center justify-between p-4">
         <p className="text-sm font-semibold">{continuous ? t("cameraContinuous") : t("camera")}</p>
@@ -188,6 +203,7 @@ export function CameraScanner({ onCode, onClose, continuous = false, last }: { o
           <button type="button" onClick={onClose} className="mt-3 h-11 w-full rounded-full bg-white text-sm font-semibold text-black">{t("done")}</button>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
