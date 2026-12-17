@@ -55,7 +55,7 @@ export function NotificationBell() {
     let alive = true;
     const poll = () =>
       eventsAction()
-        .then((d) => alive && apply(d))
+        .then((d) => alive && d && apply(d))
         .catch(() => {
           /* offline or session expired: try again next time */
         });
@@ -75,7 +75,7 @@ export function NotificationBell() {
       open={open}
       onOpenChange={(v) => {
         setOpen(v);
-        if (v && unread > 0) void readEventsAction().then(() => eventsAction()).then(apply);
+        if (v && unread > 0) void readEventsAction().then(() => eventsAction()).then((d) => d && apply(d)).catch(() => {});
       }}
     >
       <SheetTrigger className="relative grid size-10 place-items-center rounded-full transition hover:bg-secondary" aria-label={tn("notifications")}>
