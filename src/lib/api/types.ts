@@ -50,6 +50,8 @@ export type AdminVariantList = S["AdminVariantList"];
 export type ReceiveResult = S["ReceiveResult"];
 export type StockCountResult = S["StockCountResult"];
 export type PushInfo = S["PushInfo"];
+export type TranslationTerm = S["TranslationTerm"];
+export type TranslationTermInput = { ar: string; fr: string; en: string };
 export type PushSubscriptionInput = S["PushSubscriptionInput"];
 export type BarcodeAssignResult = S["BarcodeAssignResult"];
 
@@ -227,6 +229,13 @@ export interface AdminApi {
   assignBarcodes(token: string, variantIds: string[]): Promise<BarcodeAssignResult>;
   /** Stock count: the stock of each variant moves by (counted − expected). All or nothing. */
   countStock(token: string, items: { variantId: string; expected: number; counted: number }[]): Promise<StockCountResult>;
+
+  /** Translations the name fields learned (Arabic name → French / English). */
+  listTerms(token: string): Promise<TranslationTerm[]>;
+  /** Learn: the same Arabic name in any spelling updates the saved one; an empty fr/en keeps the saved one. */
+  learnTerm(token: string, term: TranslationTermInput): Promise<TranslationTerm>;
+  updateTerm(token: string, id: string, term: TranslationTermInput): Promise<TranslationTerm>;
+  deleteTerm(token: string, id: string): Promise<void>;
 
   /** New-order notifications on this device (Web Push). */
   getPushInfo(token: string): Promise<PushInfo>;

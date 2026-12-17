@@ -44,7 +44,8 @@
     "orderSettings": "Délai des commandes",
     "receive": "Réception",
     "labels": "Étiquettes code-barres",
-    "stocktake": "Inventaire"
+    "stocktake": "Inventaire",
+    "translations": "Traductions retenues"
   },
   "login": {
     "title": "Connexion",
@@ -140,7 +141,8 @@
     "cuttingPrecise": "Détourage précis… (la première fois l'outil se télécharge, environ 100 Mo, cela peut prendre quelques minutes)",
     "autoHint": "Écrivez le nom en arabe : le français et l'anglais se remplissent seuls avec les termes du vêtement.",
     "autoTranslated": "Traduit automatiquement (termes du vêtement) — modifiable.",
-    "autoUnknown": "Mot inconnu : écrivez le français et l'anglais vous-même."
+    "autoUnknown": "Nom inconnu : écrivez le français et l'anglais une fois, ils seront retenus à l'enregistrement.",
+    "autoLearn": "Cette traduction sera retenue à l'enregistrement et proposée la prochaine fois."
   },
   "brands": {
     "title": "Marques",
@@ -993,7 +995,8 @@
     "whatsappHint": "Textes de confirmation et de suivi",
     "teamHint": "Qui accède au tableau de bord, invitations",
     "accountHint": "Langue, apparence et déconnexion",
-    "orderSettingsHint": "Quand une commande non confirmée s'annule toute seule"
+    "orderSettingsHint": "Quand une commande non confirmée s'annule toute seule",
+    "translationsHint": "Les noms appris par le tableau de bord : modifier ou supprimer."
   },
   "looks": {
     "title": "Looks",
@@ -1636,6 +1639,29 @@
       "invalid": "Cette couleur et taille existent déjà pour ce produit, ou une information est invalide.",
       "permission": "Vous n'avez pas la permission catalogue.",
       "generic": "Une erreur est survenue, réessayez."
+    }
+  },
+  "terms": {
+    "title": "Traductions retenues",
+    "subtitle": "Quand vous écrivez en arabe un nom inconnu, puis son français ou son anglais, et enregistrez, le tableau de bord retient la traduction et la propose la prochaine fois, pour toute l'équipe.",
+    "search": "Chercher en arabe, français ou anglais",
+    "add": "Ajouter une traduction",
+    "edit": "Modifier la traduction",
+    "ar": "Nom en arabe",
+    "fr": "En français",
+    "en": "En anglais",
+    "count": "{count, plural, =0 {Aucune traduction} one {# traduction} other {# traductions}}",
+    "empty": "Aucune traduction retenue pour l'instant. Elles apparaissent ici quand vous traduisez un nouveau nom dans une catégorie ou un produit.",
+    "noMatch": "Aucun résultat.",
+    "more": "Et {count} autres : cherchez pour les trouver.",
+    "note1": "Les écritures d'un même nom (أ/ا, ة/ه, ى/ي, « ال ») comptent pour un seul nom.",
+    "note2": "Votre traduction passe avant le dictionnaire intégré et sert aussi dans un nom plus long.",
+    "errors": {
+      "arabic": "Écrivez le nom en lettres arabes.",
+      "empty": "Écrivez le français ou l'anglais.",
+      "exists": "Ce nom arabe est déjà retenu : modifiez l'existant.",
+      "tooMany": "Limite de 5000 traductions atteinte : supprimez-en d'abord.",
+      "server": "Enregistrement impossible, réessayez."
     }
   }
 }

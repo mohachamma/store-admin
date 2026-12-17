@@ -24,6 +24,7 @@ import {
   Tags,
   TicketPercent,
   Timer,
+  Languages,
   Truck,
   UserRound,
   Users,
@@ -39,7 +40,7 @@ export type NavKey =
   | "products" | "receive" | "stocktake" | "labels" | "catalog" | "sizeGuides" | "reviews" | "brands"
   | "home" | "audiences" | "offers" | "pages"
   | "analytics" | "ads" | "tracking" | "profit"
-  | "identity" | "store" | "shipping" | "orderSettings" | "whatsapp" | "team" | "account";
+  | "identity" | "store" | "shipping" | "orderSettings" | "translations" | "whatsapp" | "team" | "account";
 
 /** The API's permission switches (team roles). */
 export type Permission = "orders" | "customers" | "catalog" | "content" | "marketing" | "analytics" | "finance" | "delete" | "settings" | "team";
@@ -110,6 +111,7 @@ export const navGroups: NavGroup[] = [
       { key: "store", perm: "settings", href: "/settings/store", icon: Store },
       { key: "shipping", perm: "settings", href: "/settings/shipping", icon: Truck },
       { key: "orderSettings", perm: "settings", href: "/settings/orders", icon: Timer },
+      { key: "translations", perm: "catalog", href: "/settings/translations", icon: Languages },
       { key: "whatsapp", perm: "settings", href: "/settings/whatsapp", icon: MessageCircle },
       { key: "team", perm: "team", href: "/settings/team", icon: ShieldCheck },
       { key: "account", href: "/settings/account", icon: UserRound },

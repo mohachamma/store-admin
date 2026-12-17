@@ -132,6 +132,12 @@ export function foldArabic(s: string): string {
 /** "الجاكيتات" → "جاكيتات", "للرجال" stays (it is listed as is), "والصنادل" → "صنادل". */
 const stripArticle = (w: string) => (w.length > 4 && /^(وال|بال|فال)/.test(w) ? w.slice(3) : w.length > 3 && w.startsWith("ال") ? w.slice(2) : w);
 const fold = (s: string) => foldArabic(s).split(" ").map(stripArticle).join(" ");
+/** Key of an Arabic name in the learned translations (spelling variants and "ال" give the same key). */
+export const termKey = fold;
+
+/** Translations the owner taught the dashboard, by `termKey` of the Arabic name. */
+export type Learned = Map<string, Term>;
+export const learnedFrom = (terms: { ar: string; fr: string; en: string }[]): Learned => new Map(terms.map((t) => [termKey(t.ar), { fr: t.fr, en: t.en }]));
 
 const index = <T,>(list: [string[], T][]) => {
   const m = new Map<string, T>();
@@ -151,9 +157,11 @@ const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 const lowerFirst = (s: string) => (s.length > 1 && s[1] !== s[1]!.toUpperCase() ? s[0]!.toLowerCase() + s.slice(1) : s);
 
 /** One part without "و": the longest known item name first, then only known describing words. */
-function part(words: string[]): Term | null {
+function part(words: string[], learned?: Learned): Term | null {
   for (let n = Math.min(MAX_WORDS, words.length); n >= 1; n--) {
-    const noun = NOUN.get(words.slice(0, n).join(" "));
+    const phrase = words.slice(0, n).join(" ");
+    // A name the owner taught wins over the built-in word.
+    const noun = learned?.get(phrase) ?? NOUN.get(phrase);
     if (!noun) continue;
     const mods: Modifier[] = [];
     let i = n;
@@ -184,8 +192,8 @@ function part(words: string[]): Term | null {
     // English: "Men's leather jackets" (who it is for, then season, material, style).
     const enMods = [...mods].sort((a, b) => order(b.kind) - order(a.kind)).map((m) => m.en);
     return {
-      fr: [noun.fr, ...frMods].join(" "),
-      en: cap([enMods[0]!, ...enMods.slice(1).map((m) => lowerFirst(m)), lowerFirst(noun.en)].join(" ")),
+      fr: noun.fr ? [noun.fr, ...frMods].join(" ") : "",
+      en: !noun.en ? "" : cap([enMods[0]!, ...enMods.slice(1).map((m) => lowerFirst(m)), lowerFirst(noun.en)].join(" ")),
     };
   }
   return null;
@@ -196,8 +204,10 @@ function part(words: string[]): Term | null {
  * (the owner then writes them). Parts joined by "و" are translated one by one ("قمصان وبلوزات" →
  * "Chemises et blouses" / "Shirts & blouses"); a describing word belongs to its own part only.
  */
-export function translateClothing(arabic: string): Term | null {
+export function translateClothing(arabic: string, learned?: Learned): Term | null {
   if (!/[\u0600-\u06FF]/.test(arabic)) return null;
+  const whole = learned?.get(fold(arabic));
+  if (whole) return whole;
   // Commas are split before folding, which turns punctuation into spaces.
   const parts = arabic
     .split(/[،,&؛;/+]/)
@@ -206,13 +216,13 @@ export function translateClothing(arabic: string): Term | null {
     .filter(Boolean);
   const out: Term[] = [];
   for (const p of parts) {
-    const r = part(p.split(" ").map(stripArticle));
+    const r = part(p.split(" ").map(stripArticle), learned);
     if (!r) return null;
     out.push(r);
   }
   if (!out.length) return null;
-  return {
-    fr: out.map((t, i) => (i ? lowerFirst(t.fr) : t.fr)).join(out.length > 2 ? ", " : " et ").replace(/, ([^,]+)$/, " et $1"),
-    en: out.map((t, i) => (i ? lowerFirst(t.en) : t.en)).join(out.length > 2 ? ", " : " & ").replace(/, ([^,]+)$/, " & $1"),
-  };
+  // A learned name may have only one language: then that language stays empty for the whole name.
+  const join = (k: "fr" | "en", sep: string, last: string) =>
+    out.some((t) => !t[k]) ? "" : out.map((t, i) => (i ? lowerFirst(t[k]) : t[k])).join(out.length > 2 ? ", " : sep).replace(/, ([^,]+)$/, `${last}$1`);
+  return { fr: join("fr", " et ", " et "), en: join("en", " & ", " & ") };
 }

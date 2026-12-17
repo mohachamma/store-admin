@@ -120,7 +120,7 @@ export async function scanCategoriesAction(): Promise<ScanResult<ScanCategory[]>
 
 export type QuickVariant = { code: string; color: string; size: string; price: number; costPrice: number | null };
 
-import { translateClothing } from "@/lib/clothing-terms";
+import { learnedFrom, translateClothing } from "@/lib/clothing-terms";
 
 const ARABIC = /[\u0600-\u06FF]/;
 const money = (n: number | null) => (n === null || !Number.isFinite(n) ? null : Math.max(0, Math.min(10_000_000, Math.round(n))));
@@ -152,8 +152,9 @@ export async function quickCreateProductAction(input: { name: string; categoryId
     const token = await requireSession();
     const name = input.name.trim().slice(0, 120);
     if (!name) return { ok: false, code: "name_required" };
+    const learned = ARABIC.test(name) ? learnedFrom(await api.listTerms(token).catch(() => [])) : undefined;
     const p = await api.saveProduct(token, null, {
-      name: ARABIC.test(name) ? { ar: name, fr: "", en: "", ...translateClothing(name) } : { ar: name, fr: name, en: "" },
+      name: ARABIC.test(name) ? { ar: name, fr: "", en: "", ...translateClothing(name, learned) } : { ar: name, fr: name, en: "" },
       categoryId: input.categoryId,
       brandId: null,
       isPublished: false,
