@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DeleteButton } from "@/components/form/DeleteButton";
 import { I18nFields, SwitchField } from "@/components/form/fields";
+import { AutoI18nFields } from "@/components/form/AutoI18nFields";
 import { FormSheet } from "@/components/form/FormSheet";
 import { ImageField } from "@/components/form/ImageField";
 import { Badge } from "@/components/ui/badge";
@@ -139,7 +140,7 @@ async function CategoryForm({ category, categories, guides }: { category?: Admin
   return (
     <>
       {category ? <input type="hidden" name="id" value={category.id} /> : null}
-      <I18nFields name="name" label={t("name")} defaults={category?.name} required />
+      <AutoI18nFields name="name" label={t("name")} defaults={category?.name} required />
       <label className="block space-y-2 text-xs font-semibold text-foreground/80">
         {t("parent")}
         <select name="parentId" defaultValue={category?.parentId ?? ""} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
@@ -171,7 +172,7 @@ async function CollectionForm({ collection, products }: { collection?: AdminColl
   return (
     <>
       {collection ? <input type="hidden" name="id" value={collection.id} /> : null}
-      <I18nFields name="title" label={t("titleField")} defaults={collection?.title} required />
+      <AutoI18nFields name="title" label={t("titleField")} defaults={collection?.title} required />
       <I18nFields name="subtitle" label={t("subtitleField")} defaults={collection?.subtitle} />
       <ImageField name="hero" label={t("hero")} currentUrl={collection?.heroUrl ?? null} maxSize={1600} />
       <ProductPicker products={products} selected={collection?.productIds ?? []} />

@@ -120,6 +120,8 @@ export async function scanCategoriesAction(): Promise<ScanResult<ScanCategory[]>
 
 export type QuickVariant = { code: string; color: string; size: string; price: number; costPrice: number | null };
 
+import { translateClothing } from "@/lib/clothing-terms";
+
 const ARABIC = /[\u0600-\u06FF]/;
 const money = (n: number | null) => (n === null || !Number.isFinite(n) ? null : Math.max(0, Math.min(10_000_000, Math.round(n))));
 const variantOf = (v: QuickVariant) => ({
@@ -151,7 +153,7 @@ export async function quickCreateProductAction(input: { name: string; categoryId
     const name = input.name.trim().slice(0, 120);
     if (!name) return { ok: false, code: "name_required" };
     const p = await api.saveProduct(token, null, {
-      name: ARABIC.test(name) ? { ar: name, fr: "", en: "" } : { ar: name, fr: name, en: "" },
+      name: ARABIC.test(name) ? { ar: name, fr: "", en: "", ...translateClothing(name) } : { ar: name, fr: name, en: "" },
       categoryId: input.categoryId,
       brandId: null,
       isPublished: false,
