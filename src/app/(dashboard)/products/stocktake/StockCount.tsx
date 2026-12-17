@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { AdminVariantRow } from "@/lib/api/types";
 import { colorName } from "@/lib/color-name";
 import { countStockAction, findVariantsAction, lookupCodeAction, stockScopeAction } from "@/lib/scan-actions";
-import { LinkUnknown } from "../receive/ReceiveBoard";
+import { UnknownCode as LinkUnknown } from "@/components/scan/UnknownCode";
 
 type Category = { id: string; name: string; depth: number };
 /** `expected` = the stock shown when this row joined the count; `counted` = undefined until it is scanned or typed. */

@@ -1602,5 +1602,37 @@
       "install": "Sur iPhone : ouvrez le tableau de bord dans Safari, touchez Partager puis « Sur l'écran d'accueil », ouvrez-le depuis l'icône et activez ici.",
       "denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur puis rouvrez la page."
     }
+  },
+  "quickProduct": {
+    "anotherOf": "Une autre taille ou couleur de :",
+    "newProduct": "Nouveau produit",
+    "newProductHint": "Nom, catégorie, couleur, taille et prix : le produit est créé et ce code lui est lié.",
+    "existing": "Produit déjà en boutique",
+    "existingHint": "Cherchez-le, puis ajoutez une taille ou couleur, ou liez le code à une taille existante.",
+    "name": "Nom du produit",
+    "namePlaceholder": "Ex. : Veste en cuir",
+    "category": "Catégorie",
+    "noCategories": "Créez d'abord une catégorie (Catalogue → Catégories).",
+    "color": "Couleur",
+    "colorPlaceholder": "Noir, rouge…",
+    "size": "Taille",
+    "price": "Prix de vente (DA)",
+    "cost": "Prix d'achat (DA, facultatif)",
+    "hiddenNote": "Le produit est créé masqué. Ajoutez ses photos puis publiez-le depuis Produits.",
+    "create": "Créer le produit",
+    "newVariantOf": "Nouvelle taille ou couleur de",
+    "addVariant": "Ajouter cette taille",
+    "newSizeColor": "Nouvelle taille/couleur",
+    "findHint": "Touchez une taille pour y lier le code, ou « Nouvelle taille/couleur » si elle n'existe pas.",
+    "back": "Retour",
+    "errors": {
+      "name": "Écrivez le nom du produit.",
+      "category": "Choisissez la catégorie.",
+      "price": "Écrivez le prix de vente.",
+      "taken": "Ce code appartient déjà à un autre produit.",
+      "invalid": "Cette couleur et taille existent déjà pour ce produit, ou une information est invalide.",
+      "permission": "Vous n'avez pas la permission catalogue.",
+      "generic": "Une erreur est survenue, réessayez."
+    }
   }
 }
