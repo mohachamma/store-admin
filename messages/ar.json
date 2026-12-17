@@ -17,7 +17,7 @@
     "notifications": "الإشعارات",
     "logout": "تسجيل الخروج",
     "language": "اللغة",
-    "themeLight": "الوضع الفاتح (أبيض وأسود)",
+    "themeLight": "الوضع الفاتح",
     "themeDark": "الوضع الداكن",
     "openStore": "فتح المتجر",
     "account": "حسابي",
@@ -45,7 +45,11 @@
     "receive": "استلام البضاعة",
     "labels": "ملصقات الباركود",
     "stocktake": "جرد المخزون",
-    "translations": "الترجمات المحفوظة"
+    "translations": "الترجمات المحفوظة",
+    "signedIn": "متصل باسم",
+    "close": "إغلاق القائمة",
+    "showGroup": "إظهار {group}",
+    "hideGroup": "إخفاء {group}"
   },
   "login": {
     "title": "تسجيل الدخول",
