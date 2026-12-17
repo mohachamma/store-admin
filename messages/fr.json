@@ -137,7 +137,10 @@
     "cutoutFastHint": "Mannequin seul, marche sur téléphone",
     "cutoutPrecise": "Précis",
     "cutoutPreciseHint": "Garde le sac et les détails, sur ordinateur",
-    "cuttingPrecise": "Détourage précis… (la première fois l'outil se télécharge, environ 100 Mo, cela peut prendre quelques minutes)"
+    "cuttingPrecise": "Détourage précis… (la première fois l'outil se télécharge, environ 100 Mo, cela peut prendre quelques minutes)",
+    "autoHint": "Écrivez le nom en arabe : le français et l'anglais se remplissent seuls avec les termes du vêtement.",
+    "autoTranslated": "Traduit automatiquement (termes du vêtement) — modifiable.",
+    "autoUnknown": "Mot inconnu : écrivez le français et l'anglais vous-même."
   },
   "brands": {
     "title": "Marques",

@@ -9,6 +9,7 @@ import { COLOR_PRESETS, ColorSwatchPicker, presetByName } from "@/components/for
 import { colorName } from "@/lib/color-name";
 import { colorKeyFromAnyLanguage, normalizeColor } from "@/lib/color-lookup";
 import { I18nFields, readI18n, SwitchField } from "@/components/form/fields";
+import { AutoI18nFields } from "@/components/form/AutoI18nFields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -174,7 +175,7 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
       <Card>
         <CardHeader><CardTitle>{t("basic")}</CardTitle></CardHeader>
         <CardContent className="space-y-5">
-          <I18nFields name="name" label={t("name")} defaults={product?.name} required />
+          <AutoI18nFields name="name" label={t("name")} defaults={product?.name} required />
           <I18nFields name="description" label={t("description")} defaults={product?.description} />
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-2 text-xs font-semibold text-foreground/80">
