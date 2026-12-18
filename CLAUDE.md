@@ -163,6 +163,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Windows in the middle of the screen** (2026-12-18): every form window (`FormSheet`, all add/edit sheets) now opens in the middle of the screen on phones too (`SheetContent` default `side="center"`, `dialog-in` animation; `bottom` / `start` still exist). Shop sales: tapping a product (or scanning it, or a search result) opens it in a window over the product grid (`ProductDialog`: color + size, quantity, price, time; closes by itself once the sale is saved, the page keeps its scroll). Receive goods / stocktake: an unknown code opens `UnknownCode` in a window too. No API change.
 
+- [x] **Date and time fields fit their box** (2026-12-18): on iPhone Safari date / time fields kept a fixed native width and ran past the window and the screen (shop-sale time, day picker). `globals.css` now lets every `date` / `time` / `datetime-local` / `month` field shrink (`min-width: 0`, `max-width: 100%`, no native appearance, value aligned to the start); the shop-sale grid cells and the day picker form get `min-w-0`. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
