@@ -42,21 +42,36 @@ export function LabelMaker({ initial, storeName, locale }: { initial: AdminVaria
     });
 
   const chosen = rows.filter((r) => (copies[r.variantId] ?? 0) > 0);
+  const needsCodes = chosen.some((r) => !r.barcode);
   const total = chosen.reduce((s, r) => s + (copies[r.variantId] ?? 0), 0);
   const setCopy = (id: string, n: number) => setCopies((c) => ({ ...c, [id]: Math.max(0, Math.min(MAX_LABELS, Math.floor(n) || 0)) }));
 
-  const print = () =>
+  // Opens the print sheet. It must run straight from a tap: iPhones ignore
+  // window.print() once an await has passed, and some installed (home-screen)
+  // apps never open it, so a note explains what to do when nothing came up.
+  const openPrint = () => {
+    setError(null);
+    let opened = false;
+    const seen = () => (opened = true);
+    window.addEventListener("beforeprint", seen, { once: true });
+    window.print();
+    window.setTimeout(() => {
+      window.removeEventListener("beforeprint", seen);
+      if (!opened) setError(t("printBlocked"));
+    }, 1500);
+  };
+
+  const print = () => {
+    const missing = chosen.filter((r) => !r.barcode).map((r) => r.variantId);
+    if (!missing.length) return openPrint();
+    // New codes first; the button then reads "Print now" for a second tap.
     startPrint(async () => {
       setError(null);
-      const missing = chosen.filter((r) => !r.barcode).map((r) => r.variantId);
-      if (missing.length) {
-        const r = await assignCodesAction(missing);
-        if (!r.ok) return setError(t("errors.generic"));
-        setRows((old) => old.map((o) => (r.data[o.variantId] ? { ...o, barcode: r.data[o.variantId] } : o)));
-      }
-      // Let React paint the labels with their new codes before the print dialog opens.
-      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+      const r = await assignCodesAction(missing);
+      if (!r.ok) return setError(t("errors.generic"));
+      setRows((old) => old.map((o) => (r.data[o.variantId] ? { ...o, barcode: r.data[o.variantId] } : o)));
     });
+  };
 
   const labels = chosen.flatMap((r) => Array.from({ length: copies[r.variantId] ?? 0 }, (_, i) => ({ row: r, key: `${r.variantId}-${i}` })));
   const variantText = (r: AdminVariantRow) => [r.color ? colorName(tc, r.color) : null, r.size || null].filter(Boolean).join(" · ");
@@ -145,7 +160,7 @@ export function LabelMaker({ initial, storeName, locale }: { initial: AdminVaria
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="button" onClick={print} disabled={printing || total === 0 || total > MAX_LABELS} className="w-full sm:w-auto">
             {printing ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
-            {t("print", { n: total })}
+            {needsCodes ? t("print", { n: total }) : t("printNow", { n: total })}
           </Button>
           {total > MAX_LABELS && <p className="text-sm text-destructive">{t("tooMany", { max: MAX_LABELS })}</p>}
         </div>

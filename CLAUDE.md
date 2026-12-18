@@ -165,6 +165,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Date and time fields fit their box** (2026-12-18): on iPhone Safari date / time fields kept a fixed native width and ran past the window and the screen (shop-sale time, day picker). `globals.css` now lets every `date` / `time` / `datetime-local` / `month` field shrink (`min-width: 0`, `max-width: 100%`, no native appearance, value aligned to the start); the shop-sale grid cells and the day picker form get `min-w-0`. No API change.
 
+- [x] **No zoom on iPhone, label printing** (2026-12-18): on touch screens every text field, select and textarea uses 16px text (`globals.css`, `pointer: coarse`): iPhones zoomed the whole page in when a smaller field was focused (sign-in) and the zoom stayed on every screen. Barcode labels: `window.print()` now runs straight from the tap (iPhones ignore it after an `await`); when codes must be created first, that happens on the first tap and the button turns into "Print now"; when no print sheet opens within 1.5 s (`beforeprint` never fired, e.g. the home-screen app on iPhone) a note says to print from Safari. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
