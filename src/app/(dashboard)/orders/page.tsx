@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import { api, type OrderStatus } from "@/lib/api";
+import { getAccess } from "@/lib/access";
 import { requireSession } from "@/lib/auth";
 import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     <div className="space-y-5">
       <div>
         <h1 className="font-display text-3xl font-medium">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{(await getAccess()).ownProductsOnly ? t("ownOnlyNotice") : t("subtitle")}</p>
       </div>
 
       <form action="/orders" className="flex gap-2">

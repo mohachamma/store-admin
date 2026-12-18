@@ -38,6 +38,7 @@ export default async function TeamPage() {
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     <span className="font-semibold text-foreground">{tt(`roles.${m.role}`)}</span>
                     {m.role === "owner" ? null : ` · ${m.permissions.length ? m.permissions.map((p) => tt(`perms.${p}`)).join(locale === "ar" ? "، " : ", ") : tt("nothing")}`}
+                    {m.ownProductsOnly ? <span className="font-semibold text-gold"> · {tt("ownOnlyBadge")}</span> : null}
                   </p>
                 </div>
                 {m.isYou ? (
@@ -51,7 +52,7 @@ export default async function TeamPage() {
                       description={tt("editHint")}
                       action={setAccessAction.bind(null, m.id)}
                     >
-                      <AccessPicker initialRole={m.role} initialPermissions={m.permissions} />
+                      <AccessPicker initialRole={m.role} initialPermissions={m.permissions} initialOwnOnly={m.ownProductsOnly} />
                     </FormSheet>
                     <FormSheet
                       trigger={tt("password")}

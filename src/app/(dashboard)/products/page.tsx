@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api";
+import { getAccess } from "@/lib/access";
 import { requireSession } from "@/lib/auth";
 import { colorName } from "@/lib/color-name";
 import { formatDZD } from "@/lib/format";
@@ -21,17 +22,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const PAGE = 20;
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; view?: string }> }) {
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; view?: string; owner?: string }> }) {
   const sp = await searchParams;
   const status = sp.status === "published" || sp.status === "draft" ? sp.status : undefined;
   const q = sp.q?.trim() || undefined;
   const page = Math.max(1, Number(sp.page) || 1);
+  const owner = sp.owner?.trim() || undefined;
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, tcolors, tl, list] = await Promise.all([getTranslations("products"), getTranslations("colors"), getTranslations("labels"), api.listProducts(token, { q, status, limit: PAGE, offset: (page - 1) * PAGE }, locale)]);
+  const access = await getAccess();
+  const [t, tcolors, tl, list, owners] = await Promise.all([
+    getTranslations("products"),
+    getTranslations("colors"),
+    getTranslations("labels"),
+    api.listProducts(token, { q, status, ownerId: access.ownProductsOnly ? undefined : owner, limit: PAGE, offset: (page - 1) * PAGE }, locale),
+    access.ownProductsOnly ? [] : api.listProductOwners(token).catch(() => []),
+  ]);
+  const ownerEmail = (id: string | null) => (id ? (owners.find((o) => o.id === id)?.email ?? null) : null);
   const href = (over: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q, status, ...over })) if (v) p.set(k, v);
+    for (const [k, v] of Object.entries({ q, status, owner, ...over })) if (v) p.set(k, v);
     const s = p.toString();
     return `/products${s ? `?${s}` : ""}`;
   };
@@ -52,8 +62,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
 
+      {access.ownProductsOnly ? <p className="rounded-2xl border border-border bg-secondary/40 px-4 py-2.5 text-xs text-muted-foreground">{t("ownOnlyNotice")}</p> : null}
+
       <form action="/products" className="flex gap-2">
         {status ? <input type="hidden" name="status" value={status} /> : null}
+        {owner ? <input type="hidden" name="owner" value={owner} /> : null}
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input name="q" defaultValue={q} placeholder={t("search")} className="ps-11" dir="auto" />
@@ -68,6 +81,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           </Link>
         ))}
       </nav>
+      {owners.length ? (
+        <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label={t("ownerFilter")}>
+          {[{ id: undefined, label: t("ownerAll") }, ...owners.map((o) => ({ id: o.id, label: o.email })), { id: "none", label: t("ownerUnassigned") }].map((o) => (
+            <Link key={o.id ?? "all"} href={href({ owner: o.id, page: undefined })} dir={o.id && o.id !== "none" ? "ltr" : undefined} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition", o.id === owner ? "border-ink bg-ink text-paper" : "border-border text-muted-foreground hover:border-foreground")}>
+              {o.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <p className="text-xs text-muted-foreground">{t("count", { count: list.total })}</p>
 
       {list.items.length === 0 ? (
@@ -125,6 +147,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               <Badge variant={viewed.isPublished ? "success" : "secondary"} className="ms-auto">{viewed.isPublished ? t("published") : t("draft")}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">{t("variants", { n: viewed.variantCount })} · {t("stock", { n: viewed.totalStock })}</p>
+            {owners.length ? (
+              <p className="flex items-center justify-between gap-3 text-sm">
+                <span>{t("owner")}</span>
+                <span className="truncate text-xs font-semibold" dir="ltr">{ownerEmail(viewed.ownerId) ?? t("ownerNone")}</span>
+              </p>
+            ) : null}
             {viewed.soldOut.length ? (
               <p className="flex flex-wrap items-center gap-1.5 text-xs text-destructive">
                 <span className="font-semibold">{t("soldOutSizes")}</span>

@@ -93,6 +93,7 @@ export const realApi: AdminApi = {
     if (f.q) q.set("q", f.q);
     if (f.status) q.set("status", f.status);
     if (f.categoryId) q.set("categoryId", f.categoryId);
+    if (f.ownerId) q.set("ownerId", f.ownerId);
     if (f.limit) q.set("limit", String(f.limit));
     if (f.offset) q.set("offset", String(f.offset));
     return call(`/admin/products?${q}`, { token });
@@ -168,9 +169,10 @@ export const realApi: AdminApi = {
   getProfit: (token, r, locale) => call(`/admin/profit${rangeQuery(r, locale)}`, { token }),
   getAnalytics: (token, r, locale) => call(`/admin/analytics${rangeQuery(r, locale)}`, { token }),
   listAdmins: (token) => call("/admin/admins", { token }),
-  inviteAdmin: (token, email, role, permissions, password) => call("/admin/admins", { token, method: "POST", body: JSON.stringify({ email, role, permissions, password }) }),
+  inviteAdmin: (token, email, role, permissions, password, ownProductsOnly) => call("/admin/admins", { token, method: "POST", body: JSON.stringify({ email, role, permissions, password, ownProductsOnly }) }),
   setAdminPassword: async (token, id, password) => void (await call(`/admin/admins/${encodeURIComponent(id)}/password`, { token, method: "PUT", body: JSON.stringify({ password }) })),
-  setAdminAccess: (token, id, role, permissions) => call(`/admin/admins/${encodeURIComponent(id)}/access`, { token, method: "PUT", body: JSON.stringify({ role, permissions }) }),
+  setAdminAccess: (token, id, role, permissions, ownProductsOnly) => call(`/admin/admins/${encodeURIComponent(id)}/access`, { token, method: "PUT", body: JSON.stringify({ role, permissions, ownProductsOnly }) }),
+  listProductOwners: (token) => call("/admin/product-owners", { token }),
   getMe: (token) => call("/admin/me", { token }),
   removeAdmin: async (token, id) => void (await call(`/admin/admins/${encodeURIComponent(id)}`, { token, method: "DELETE" })),
   listCustomers: (token, f) => {

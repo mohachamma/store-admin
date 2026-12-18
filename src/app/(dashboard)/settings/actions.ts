@@ -13,11 +13,11 @@ export async function inviteAdminAction(_prev: FormState, form: FormData): Promi
   const t = await getTranslations("settings");
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t("errors.email") };
-  const { role, permissions } = accessFrom(form);
+  const { role, permissions, ownProductsOnly } = accessFrom(form);
   const password = form.get("mode") === "password" ? String(form.get("password") ?? "") : undefined;
   if (password !== undefined && (password.length < 8 || password.length > 72)) return { error: t("errors.password") };
   try {
-    await api.inviteAdmin(token, email, role, permissions, password);
+    await api.inviteAdmin(token, email, role, permissions, password, ownProductsOnly);
   } catch (e) {
     const { status, code } = e as { status?: number; code?: string };
     if (code === "email_taken") return { error: t("errors.emailTaken") };
@@ -31,19 +31,19 @@ export async function inviteAdminAction(_prev: FormState, form: FormData): Promi
 
 const ROLE_SET = new Set<string>(ROLES);
 const PERM_SET = new Set<string>(PERMISSIONS);
-function accessFrom(form: FormData): { role: AdminRole; permissions: AdminPermission[] } {
+function accessFrom(form: FormData): { role: AdminRole; permissions: AdminPermission[]; ownProductsOnly: boolean } {
   const r = String(form.get("role") ?? "custom");
   const role = (ROLE_SET.has(r) ? r : "custom") as AdminRole;
   const permissions = form.getAll("permissions").map(String).filter((p) => PERM_SET.has(p)) as AdminPermission[];
-  return { role, permissions };
+  return { role, permissions, ownProductsOnly: role !== "owner" && form.get("ownProductsOnly") === "1" };
 }
 
 export async function setAccessAction(id: string, _prev: FormState, form: FormData): Promise<FormState> {
   const token = await requireSession();
   const t = await getTranslations("team");
-  const { role, permissions } = accessFrom(form);
+  const { role, permissions, ownProductsOnly } = accessFrom(form);
   try {
-    await api.setAdminAccess(token, id, role, permissions);
+    await api.setAdminAccess(token, id, role, permissions, ownProductsOnly);
   } catch (e) {
     const code = (e as { code?: string }).code;
     return { error: code === "last_manager" ? t("errors.lastManager") : code === "own_access" ? t("errors.own") : t("errors.generic") };

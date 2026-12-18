@@ -27,7 +27,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const [t, ts, tb, tcolors, access] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer"), getTranslations("colors"), getAccess()]);
-  const canDelete = access.permissions.includes("delete");
+  // A member limited to their own products sees only their lines (no shipping, discounts or ad) and never deletes.
+  const own = access.ownProductsOnly;
+  const canDelete = access.permissions.includes("delete") && !own;
   const delivery = await api.getDelivery(token).catch(() => null);
   const active = delivery?.providers.find((p) => p.id === delivery.provider);
   const autoCompany = active && active.id !== "manual" && active.configured ? active.name : null;
@@ -98,14 +100,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               </ul>
               <dl className="mt-3 space-y-2 border-t border-border pt-4 text-sm">
                 <Line k={t("subtotal")} v={money(o.subtotal)} />
-                <Line k={t("shipping")} v={o.shippingFee === 0 ? t("free") : money(o.shippingFee)} />
+                {own ? null : <Line k={t("shipping")} v={o.shippingFee === 0 ? t("free") : money(o.shippingFee)} />}
                 {o.looks.map((b, i) => (
                   <Line key={i} k={`${t("lookDiscount")}${b.name ? ` «${b.name}»` : ""} (${b.percent}%)${b.sets > 1 ? ` ×${b.sets}` : ""}`} v={`-${money(b.amount)}`} />
                 ))}
                 {o.discountTotal - o.lookDiscount > 0 ? <Line k={`${t("discount")}${o.discountCode ? ` (${o.discountCode})` : ""}`} v={`-${money(o.discountTotal - o.lookDiscount)}`} /> : null}
                 <div className="flex items-center justify-between border-t border-border pt-3 text-base font-semibold"><dt>{t("total")}</dt><dd>{money(o.total)}</dd></div>
                 <Line k={t("payment")} v={`${t(o.paymentMethod)} · ${t(o.paymentStatus)}`} />
-                <Line k={t("adFrom")} v={o.ad ? [o.ad.source, o.ad.campaign, o.ad.content].filter(Boolean).join(" · ") || o.ad.medium : t("noAd")} />
+                {own ? <p className="text-[11px] text-muted-foreground">{t("ownOnlyNotice")}</p> : <Line k={t("adFrom")} v={o.ad ? [o.ad.source, o.ad.campaign, o.ad.content].filter(Boolean).join(" · ") || o.ad.medium : t("noAd")} />}
                 {o.adEvents && (o.adEvents.meta || o.adEvents.tiktok) ? (
                   <Line
                     k={t("adEvents")}

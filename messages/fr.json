@@ -313,7 +313,8 @@
     "adEventSent": "envoyé",
     "adEventFailed": "échec (réessai)",
     "autoCancelAt": "Annulée automatiquement si elle n'est pas confirmée avant : {when}.",
-    "autoCancelChange": "Changer le délai"
+    "autoCancelChange": "Changer le délai",
+    "ownOnlyNotice": "Seules les commandes contenant vos produits sont affichées, avec vos pièces et leur montant seulement."
   },
   "notifications": {
     "title": "Notifications",
@@ -415,7 +416,14 @@
     "barcode": "Code-barres",
     "barcodePlaceholder": "Code du fournisseur (facultatif)",
     "scanBarcode": "Scanner le code-barres",
-    "edit": "Modifier le produit"
+    "edit": "Modifier le produit",
+    "owner": "Responsable du produit",
+    "ownerNone": "Aucun (vous)",
+    "ownerHint": "Le membre de l'équipe qui suit ce produit. S'il « voit seulement ses produits », il voit ce produit et ses commandes.",
+    "ownerFilter": "Responsable",
+    "ownerAll": "Tous les responsables",
+    "ownerUnassigned": "Sans responsable",
+    "ownOnlyNotice": "Seuls les produits dont vous êtes responsable sont affichés."
   },
   "inventory": {
     "costPlaceholder": "Coût",
@@ -1362,7 +1370,10 @@
     },
     "password": "Mot de passe",
     "passwordTitle": "Nouveau mot de passe pour {email}",
-    "passwordHint": "Si la personne a oublié son mot de passe : écrivez-en un nouveau et donnez-le-lui. L'ancien ne fonctionne plus."
+    "passwordHint": "Si la personne a oublié son mot de passe : écrivez-en un nouveau et donnez-le-lui. L'ancien ne fonctionne plus.",
+    "ownOnly": "Voit seulement ses produits",
+    "ownOnlyHint": "Ne voit que les produits dont vous l'avez chargé et les commandes qui en contiennent un (ses pièces et leur montant seulement). Peut confirmer et changer le statut ; ne voit ni les clients, ni les bénéfices, ni les autres écrans.",
+    "ownOnlyBadge": "ses produits seulement"
   },
   "access": {
     "title": "Vous n'avez pas accès à cette section",

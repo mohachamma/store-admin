@@ -18,17 +18,17 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const [store, access, h, jar] = await Promise.all([getPublicBrand(), getAccess(), headers(), cookies()]);
   const email = emailFromToken(token);
   const theme = jar.get("theme")?.value === "light" ? "light" : "dark";
-  const groups = navFor(access.permissions);
+  const groups = navFor(access.permissions, access.ownProductsOnly);
   // Screens this member may not open are left out of the menus and refused here (the API refuses them too).
   const pathname = h.get("x-pathname") ?? "/";
   const item = navItemOf(pathname);
-  const blocked = Boolean(item?.perm && !access.permissions.includes(item.perm));
+  const blocked = Boolean((item?.perm && !access.permissions.includes(item.perm)) || (access.ownProductsOnly && item && !item.own));
   if (blocked && pathname === "/") redirect(groups.flatMap((g) => g.items)[0]?.href ?? "/settings/account");
   const t = blocked ? await getTranslations("access") : null;
   return (
     <NavStateProvider>
       <div className="flex min-h-svh bg-background">
-        <Sidebar name={store.name} monogram={monogramOf(store.name)} email={email} perms={access.permissions} theme={theme} />
+        <Sidebar name={store.name} monogram={monogramOf(store.name)} email={email} perms={access.permissions} ownOnly={access.ownProductsOnly} theme={theme} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar email={email} />
           <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-5 lg:px-8 lg:pb-10 lg:pt-8">

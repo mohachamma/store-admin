@@ -12,5 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewProductPage() {
   const token = await requireSession();
   const [categories, brands, guides, access] = await Promise.all([api.listCategories(token), api.listBrands(token), api.listSizeGuides(token), getAccess()]);
-  return <ProductForm categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} showCost={access.permissions.includes("finance")} canDelete={access.permissions.includes("delete")} />;
+  const owners = access.ownProductsOnly ? [] : await api.listProductOwners(token).catch(() => []);
+  return <ProductForm categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} owners={owners} showCost={access.permissions.includes("finance")} canDelete={access.permissions.includes("delete")} />;
 }

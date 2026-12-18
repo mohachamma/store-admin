@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Settings index: one card per settings screen, each with a line saying what it is for. */
 export default async function SettingsHub() {
   const [t, tn, access] = await Promise.all([getTranslations("settingsHub"), getTranslations("nav"), getAccess()]);
-  const items = navFor(access.permissions).find((g) => g.key === "settings")?.items ?? [];
+  const items = navFor(access.permissions, access.ownProductsOnly).find((g) => g.key === "settings")?.items ?? [];
   return (
     <div className="space-y-6">
       <div>

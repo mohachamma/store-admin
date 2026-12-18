@@ -115,8 +115,9 @@ const db = (): MockDb =>
     ],
     profitSettings: { returnFee: 200, returnedItemsLost: false, cardFeePercent: 0 },
     team: [
-      { id: "t1", email: "admin@store.test", createdAt: null, lastSignInAt: new Date().toISOString(), isYou: true, role: "owner", permissions: [...PRESETS.owner] },
-      { id: "t2", email: "staff@store.test", createdAt: null, lastSignInAt: null, isYou: false, role: "orders", permissions: [...PRESETS.orders] },
+      { id: "t1", email: "admin@store.test", createdAt: null, lastSignInAt: new Date().toISOString(), isYou: true, role: "owner", permissions: [...PRESETS.owner], ownProductsOnly: false },
+      { id: "t2", email: "staff@store.test", createdAt: null, lastSignInAt: null, isYou: false, role: "orders", permissions: [...PRESETS.orders], ownProductsOnly: false },
+      { id: "t3", email: "vendor@store.test", createdAt: null, lastSignInAt: null, isYou: false, role: "custom", permissions: ["orders", "catalog"], ownProductsOnly: true },
     ],
     customers: [
       { id: "c1", name: "سارة مرابط", email: "sara@mail.test", phone: "0661987654", createdAt: new Date(Date.now() - 40 * 864e5).toISOString(), orders: 5, delivered: 4, returned: 0, spent: 31_800, lastOrderAt: new Date(Date.now() - 2 * 864e5).toISOString(), hasNote: true, note: "تفضّل الاتصال بعد الخامسة مساءً", favorites: 6 },
@@ -226,7 +227,7 @@ function sampleCatalog() {
   const cat = (slug: string, ar: string, fr: string, en: string) => ({ id: `c_${slug}`, slug, name: { ar, fr, en }, imageUrl: null, isActive: true, parentId: null as string | null, sizeGuideId: null as string | null });
   const categories = [cat("outerwear", "ملابس خارجية", "Vestes & manteaux", "Outerwear"), { ...cat("tops", "قمصان وتيشرتات", "Hauts", "Tops"), sizeGuideId: "sg_tops" }, cat("footwear", "أحذية", "Chaussures", "Footwear"), cat("bottoms", "سراويل", "Bas", "Bottoms")];
   const p = (slug: string, ar: string, fr: string, en: string, categoryId: string, art: string, price: number, compare: number | null, sizes: string[], pub = true): AdminProduct => ({
-    id: `p_${slug}`, slug, name: { ar, fr, en }, description: { ar: "", fr: "", en: "" }, categoryId, brandId: null, isPublished: pub, isNew: false, audience: "unisex", sizeGuideId: null,
+    id: `p_${slug}`, slug, name: { ar, fr, en }, description: { ar: "", fr: "", en: "" }, categoryId, brandId: null, isPublished: pub, isNew: false, audience: "unisex", sizeGuideId: null, ownerId: null,
     images: [{ url: `/placeholders/${art}.svg`, color: null }],
     variants: sizes.map((size, i) => ({ id: `v_${slug}_${size}`, size, color: "", colorHex: null, sku: `${slug}-${size}`.toUpperCase(), barcode: i === 1 ? mockEan(slug, i) : null, stock: i === 0 ? 1 : 4 + i, price, compareAtPrice: compare, costPrice: Math.round(price * 0.55) })),
   });
@@ -420,7 +421,7 @@ export const mockApi: AdminApi = {
   async listProducts(_t, f, locale) {
     const d = db();
     const lang = (locale === "fr" ? "fr" : "ar") as "ar" | "fr";
-    let rows = d.products.filter((p) => (!f.status || (f.status === "published") === p.isPublished) && (!f.categoryId || p.categoryId === f.categoryId));
+    let rows = d.products.filter((p) => (!f.status || (f.status === "published") === p.isPublished) && (!f.categoryId || p.categoryId === f.categoryId) && (!f.ownerId || (f.ownerId === "none" ? !p.ownerId : p.ownerId === f.ownerId)));
     if (f.q) {
       const q = f.q.toLowerCase();
       rows = rows.filter((p) => [p.name.ar, p.name.fr, p.name.en, p.slug].some((x) => x.toLowerCase().includes(q)));
@@ -430,7 +431,7 @@ export const mockApi: AdminApi = {
       const cat = d.categories.find((c) => c.id === p.categoryId);
       return {
         id: p.id, slug: p.slug, name: p.name[lang] || p.name.ar, categoryName: cat ? cat.name[lang] || cat.name.ar : "", isPublished: p.isPublished, isNew: p.isNew, audience: p.audience,
-        price: cheapest?.price ?? null, compareAtPrice: cheapest?.compareAtPrice ?? null, totalStock: p.variants.reduce((n, v) => n + v.stock, 0), variantCount: p.variants.length, soldOut: p.variants.filter((v) => v.stock <= 0).map((v) => ({ color: v.color, size: v.size })), image: p.images[0]?.url ?? null,
+        price: cheapest?.price ?? null, compareAtPrice: cheapest?.compareAtPrice ?? null, totalStock: p.variants.reduce((n, v) => n + v.stock, 0), variantCount: p.variants.length, soldOut: p.variants.filter((v) => v.stock <= 0).map((v) => ({ color: v.color, size: v.size })), image: p.images[0]?.url ?? null, ownerId: p.ownerId,
       };
     });
     return { items, total: rows.length };
@@ -449,6 +450,7 @@ export const mockApi: AdminApi = {
       id: old?.id ?? newId("p"), slug: old?.slug ?? slugOf(input.name, "product"), name: { ...input.name }, description: { ar: input.description?.ar ?? "", fr: input.description?.fr ?? "", en: input.description?.en ?? "" },
       categoryId: input.categoryId, brandId: input.brandId ?? null, isPublished: input.isPublished ?? false, isNew: input.isNew ?? false, audience: input.audience ?? "unisex",
       sizeGuideId: input.sizeGuideId === undefined ? (old?.sizeGuideId ?? null) : input.sizeGuideId,
+      ownerId: input.ownerId === undefined ? (old?.ownerId ?? null) : input.ownerId,
       images: (input.images ?? []).map((url, i) => ({ url, color: input.imageColors?.[i] ?? null })),
       variants: (input.variants ?? []).map((v) => ({ id: v.id ?? newId("v"), size: v.size, color: v.color ?? "", colorHex: v.colorHex ?? null, sku: v.sku?.trim() ? v.sku.trim().toUpperCase() : null, barcode: v.barcode === undefined ? (old?.variants.find((o) => o.id === v.id)?.barcode ?? null) : v.barcode?.replace(/\s+/g, "").toUpperCase() || null, stock: v.stock, price: v.price, compareAtPrice: v.compareAtPrice ?? null, costPrice: v.costPrice ?? null })),
     };
@@ -692,14 +694,18 @@ export const mockApi: AdminApi = {
   },
   async getMe() {
     const me = db().team.find((m) => m.isYou)!;
-    return { id: me.id, role: me.role, permissions: me.permissions };
+    return { id: me.id, role: me.role, permissions: me.permissions, ownProductsOnly: me.ownProductsOnly };
   },
-  async setAdminAccess(_t, id, role, permissions) {
+  async listProductOwners() {
+    return db().team.filter((m) => m.permissions.length > 0).map((m) => ({ id: m.id, email: m.email, ownProductsOnly: m.ownProductsOnly })).sort((a, b) => Number(b.ownProductsOnly) - Number(a.ownProductsOnly) || a.email.localeCompare(b.email));
+  },
+  async setAdminAccess(_t, id, role, permissions, ownProductsOnly) {
     const m = db().team.find((x) => x.id === id);
     if (!m) throw fail(404, "Not an admin");
     if (m.isYou) throw fail(409, "Not yourself");
     const list = role === "custom" ? PERMISSIONS.filter((p) => permissions?.includes(p)) : [...PRESETS[role]];
-    Object.assign(m, { role: role === "custom" ? roleOf(list) : role, permissions: list });
+    const r = role === "custom" ? roleOf(list) : role;
+    Object.assign(m, { role: r, permissions: list, ownProductsOnly: r === "owner" ? false : (ownProductsOnly ?? m.ownProductsOnly) });
     return m;
   },
   async setAdminPassword(_t, id) {
@@ -707,10 +713,11 @@ export const mockApi: AdminApi = {
     if (!m) throw fail(404, "Not an admin");
     if (m.isYou) throw fail(409, "Not yourself");
   },
-  async inviteAdmin(_t, email, role, permissions) {
+  async inviteAdmin(_t, email, role, permissions, _password, ownProductsOnly) {
     if (db().team.some((x) => x.email === email.toLowerCase())) throw fail(409, "Already in the team");
     const list = role === "custom" ? PERMISSIONS.filter((p) => permissions?.includes(p)) : [...PRESETS[role]];
-    const m: TeamMember = { id: newId("t"), email: email.toLowerCase(), createdAt: null, lastSignInAt: null, isYou: false, role: role === "custom" ? roleOf(list) : role, permissions: list };
+    const m: TeamMember = { id: newId("t"), email: email.toLowerCase(), createdAt: null, lastSignInAt: null, isYou: false, role: role === "custom" ? roleOf(list) : role, permissions: list, ownProductsOnly: false };
+    m.ownProductsOnly = m.role !== "owner" && !!ownProductsOnly;
     db().team.push(m);
     return m;
   },
@@ -719,6 +726,7 @@ export const mockApi: AdminApi = {
     if (!m) throw fail(404, "Not an admin");
     if (m.isYou || db().team.length <= 1) throw fail(409, "Cannot remove");
     db().team = db().team.filter((x) => x.id !== id);
+    for (const p of db().products) if (p.ownerId === id) p.ownerId = null;
   },
   async listCustomers(_t, f) {
     const q = (f.q ?? "").toLowerCase();

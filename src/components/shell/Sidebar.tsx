@@ -19,6 +19,8 @@ interface Props {
   email: string;
   /** The member's permissions: only the screens they may open are shown. */
   perms: Permission[];
+  /** Limited to their own products: only the screens open to them. */
+  ownOnly?: boolean;
   theme: Theme;
 }
 
@@ -55,11 +57,11 @@ export function Sidebar(props: Props) {
   );
 }
 
-function NavPanel({ name, monogram, email, perms, theme, compact }: Props & { compact: boolean }) {
+function NavPanel({ name, monogram, email, perms, ownOnly, theme, compact }: Props & { compact: boolean }) {
   const t = useTranslations("nav");
   const tg = useTranslations("navGroups");
   const pathname = usePathname();
-  const groups = navFor(perms);
+  const groups = navFor(perms, ownOnly);
   const current = groupOf(pathname);
   // Folding groups keep the menu short: the group of the open screen starts unfolded.
   const [openGroups, setOpenGroups] = useState<Partial<Record<GroupKey, boolean>>>({});
