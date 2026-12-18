@@ -37,6 +37,7 @@ interface MockDb {
   collections: AdminCollection[];
   wilayas: AdminWilaya[];
   deliveryProvider: string;
+  autoRates?: "off" | "fees" | "costs" | "both";
   customCompanies: string[];
   brand: { name: string; logoUrl: string | null; iconUrl: string | null };
   trackingUrls: Record<string, string>;
@@ -859,7 +860,21 @@ export const mockApi: AdminApi = {
       trackingUrls: db().trackingUrls,
       providers: [{ id: "manual", name: "Manual", configured: true }, { id: "yalidine", name: "Yalidine", configured: true }],
       customCompanies: db().customCompanies.map((name) => ({ id: name.trim().toLowerCase(), name })),
+      ratesFrom: ["yalidine"],
+      autoRates: db().autoRates ?? "off",
     };
+  },
+  async importRates(_t, target) {
+    if (db().deliveryProvider !== "yalidine") throw Object.assign(new Error("no price list"), { status: 409 });
+    for (const w of db().wilayas.slice(0, 48)) {
+      if (target !== "costs") { w.homeFee = 600; w.deskFee = 400; }
+      if (target !== "fees") { w.homeCost = 600; w.deskCost = 400; }
+    }
+    return { provider: "yalidine", updated: 48, missing: db().wilayas.slice(48).map((w) => w.code) };
+  },
+  async setAutoRates(_t, autoRates) {
+    db().autoRates = autoRates;
+    return this.getDelivery("");
   },
   async setCustomCompanies(_t, names) {
     const ids = names.map((n) => n.trim().toLowerCase());

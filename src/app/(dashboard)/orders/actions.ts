@@ -42,8 +42,15 @@ export async function setStatusAction(id: string, status: "shipped" | "delivered
 }
 
 export async function refreshTrackingAction(id: string) {
-  await api.refreshTracking(await requireSession(), id);
+  let problem: "gone" | "failed" | null = null;
+  try {
+    await api.refreshTracking(await requireSession(), id);
+  } catch (e) {
+    // Shown on the order page instead of the "unexpected error" screen.
+    problem = (e as { code?: string }).code === "parcel_not_found" ? "gone" : "failed";
+  }
   revalidatePath(`/orders/${id}`);
+  if (problem) redirect(`/orders/${id}?track=${problem}`);
 }
 
 // Notifications (polled from the browser through these actions: the token never leaves the server).

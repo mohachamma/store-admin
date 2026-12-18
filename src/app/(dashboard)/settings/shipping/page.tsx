@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LazySection } from "@/components/ui/lazy-section";
 import { api } from "@/lib/api";
+import { getAccess } from "@/lib/access";
 import { requireSession } from "@/lib/auth";
 import { DeliveryCompanyForm } from "./DeliveryCompanyForm";
 import { FreeShippingForm } from "./FreeShippingForm";
+import { RatesForm } from "./RatesForm";
 import { ShippingTable } from "./ShippingTable";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +20,10 @@ async function FreeSection({ token }: { token: string }) {
 async function CompanySection({ token }: { token: string }) {
   return <DeliveryCompanyForm delivery={await api.getDelivery(token)} />;
 }
+async function RatesSection({ token }: { token: string }) {
+  const [delivery, access] = await Promise.all([api.getDelivery(token), getAccess()]);
+  return <RatesForm delivery={delivery} canCosts={access.permissions.includes("finance")} />;
+}
 async function FeesSection({ token }: { token: string }) {
   return <ShippingTable wilayas={(await api.getShipping(token)).wilayas} />;
 }
@@ -26,7 +32,7 @@ async function FeesSection({ token }: { token: string }) {
 export default async function ShippingPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const token = await requireSession();
   const { open } = await searchParams;
-  const [t, td] = await Promise.all([getTranslations("shipping"), getTranslations("delivery")]);
+  const [t, td, tr] = await Promise.all([getTranslations("shipping"), getTranslations("delivery"), getTranslations("rates")]);
   const base = "/settings/shipping";
   return (
     <div className="space-y-4">
@@ -37,6 +43,9 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
       <p className="flex items-start gap-2 rounded-2xl bg-amber-400/10 px-4 py-3 text-xs text-amber-200 light:bg-amber-50 light:text-amber-900">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {t("placeholderWarning")}
       </p>
+      <LazySection id="rates" basePath={base} open={open} title={tr("title")} hint={tr("hint")}>
+        <RatesSection token={token} />
+      </LazySection>
       <LazySection id="fees" basePath={base} open={open} title={t("fees")}>
         <FeesSection token={token} />
       </LazySection>

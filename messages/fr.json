@@ -314,7 +314,10 @@
     "adEventFailed": "échec (réessai)",
     "autoCancelAt": "Annulée automatiquement si elle n'est pas confirmée avant : {when}.",
     "autoCancelChange": "Changer le délai",
-    "ownOnlyNotice": "Seules les commandes contenant vos produits sont affichées, avec vos pièces et leur montant seulement."
+    "ownOnlyNotice": "Seules les commandes contenant vos produits sont affichées, avec vos pièces et leur montant seulement.",
+    "parcelNotFound": "Introuvable chez la société (supprimé ?)",
+    "trackGone": "{company} n'a plus ce colis (supprimé de son tableau de bord ?). Annulez la commande ou confirmez-la à nouveau à la main.",
+    "trackFailed": "La société de livraison n'a pas répondu. Réessayez dans un instant."
   },
   "notifications": {
     "title": "Notifications",
@@ -1680,6 +1683,40 @@
       "exists": "Ce nom arabe est déjà retenu : modifiez l'existant.",
       "tooMany": "Limite de 5000 traductions atteinte : supprimez-en d'abord.",
       "server": "Enregistrement impossible, réessayez."
+    }
+  },
+  "rates": {
+    "title": "Tarifs de la société de livraison",
+    "hint": "Prenez les tarifs directement chez la société de livraison au lieu de les taper wilaya par wilaya.",
+    "from": "Tarifs pris chez : {name}",
+    "where": "Où mettre ces tarifs ?",
+    "target": {
+      "off": "Non",
+      "fees": "Frais de livraison du client",
+      "costs": "Coût de livraison pour moi (bénéfice)",
+      "both": "Les deux"
+    },
+    "targetHint": {
+      "fees": "Ce que le client paie à la commande.",
+      "costs": "Ce que la société vous facture, utilisé pour le bénéfice net.",
+      "both": "Le client paie le tarif de la société, et le bénéfice utilise le même."
+    },
+    "import": "Récupérer les tarifs",
+    "done": "{count} wilayas mises à jour.",
+    "missing": "Pas de tarif pour ces wilayas (inchangées) : {codes}",
+    "autoTitle": "Mise à jour automatique chaque nuit",
+    "autoHint": "Si la société change ses tarifs, ils se mettent à jour seuls chaque nuit.",
+    "autoOff": "Désactivée",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "chooseCompany": "Choisissez une société qui publie ses tarifs ({names}) dans « Société de livraison » ci-dessous.",
+    "none": "Aucune société connectée ne publie ses tarifs.",
+    "errors": {
+      "noPriceList": "La société utilisée ne publie pas ses tarifs.",
+      "noKeys": "Les clés de la société ne sont pas sur le serveur.",
+      "forbidden": "Vous ne pouvez pas modifier les coûts de livraison.",
+      "timeout": "La société n'a pas répondu à temps. Réessayez.",
+      "failed": "Impossible de récupérer les tarifs. Réessayez plus tard."
     }
   }
 }
