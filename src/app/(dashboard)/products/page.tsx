@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Package, Plus, Search, Warehouse } from "lucide-react";
+import { Eye, EyeOff, Package, Pencil, Plus, Search, Tags, Warehouse } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,6 +12,7 @@ import { colorName } from "@/lib/color-name";
 import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AudienceSelect } from "./AudienceSelect";
+import { ProductQuickView } from "./ProductQuickView";
 import { publishProductAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,14 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const PAGE = 20;
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; view?: string }> }) {
   const sp = await searchParams;
   const status = sp.status === "published" || sp.status === "draft" ? sp.status : undefined;
   const q = sp.q?.trim() || undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
-  const [t, tcolors, list] = await Promise.all([getTranslations("products"), getTranslations("colors"), api.listProducts(token, { q, status, limit: PAGE, offset: (page - 1) * PAGE }, locale)]);
+  const [t, tcolors, tl, list] = await Promise.all([getTranslations("products"), getTranslations("colors"), getTranslations("labels"), api.listProducts(token, { q, status, limit: PAGE, offset: (page - 1) * PAGE }, locale)]);
   const href = (over: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries({ q, status, ...over })) if (v) p.set(k, v);
@@ -35,6 +36,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     return `/products${s ? `?${s}` : ""}`;
   };
   const pages = Math.max(1, Math.ceil(list.total / PAGE));
+  const pageParam = page > 1 ? String(page) : undefined;
+  const viewed = list.items.find((p) => p.id === sp.view);
 
   return (
     <div className="space-y-5">
@@ -70,50 +73,85 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       {list.items.length === 0 ? (
         <p className="rounded-[var(--radius-card)] border border-dashed border-border py-16 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid gap-2 lg:grid-cols-2">
           {list.items.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border p-3">
-              <Link href={`/products/${p.id}`} className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-secondary p-1.5">
-                {p.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails of uploaded photos
-                  <img src={p.image} alt="" className="size-full object-contain" />
-                ) : (
-                  <Package className="size-6 text-muted-foreground" strokeWidth={1.5} />
-                )}
+            <li key={p.id}>
+              <Link
+                href={href({ page: pageParam, view: p.id })}
+                scroll={false}
+                className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border p-2.5 transition hover:border-foreground/30"
+              >
+                <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary p-1">
+                  {p.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails of uploaded photos
+                    <img src={p.image} alt="" className="size-full object-contain" />
+                  ) : (
+                    <Package className="size-5 text-muted-foreground" strokeWidth={1.5} />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="label min-w-0 flex-1 truncate" dir="auto">{p.name}</span>
+                    <span className={cn("size-2 shrink-0 rounded-full", p.isPublished ? "bg-emerald-500" : "bg-muted-foreground/40")} title={p.isPublished ? t("published") : t("draft")} />
+                  </span>
+                  <span className="mt-0.5 flex items-baseline justify-between gap-2 text-xs">
+                    <span className="truncate text-muted-foreground">{p.categoryName}</span>
+                    <span className="shrink-0 font-semibold">{p.price === null ? t("noVariants") : formatDZD(p.price, locale)}</span>
+                  </span>
+                  <span className={cn("mt-0.5 block truncate text-[11px]", p.soldOut.length ? "text-destructive" : "text-muted-foreground")}>
+                    {t("stock", { n: p.totalStock })}
+                    {p.soldOut.length ? ` · ${t("soldOutSizes")} ${p.soldOut.length}` : ""}
+                  </span>
+                </span>
               </Link>
-              <Link href={`/products/${p.id}`} className="min-w-0 flex-1">
-                <p className="label truncate">{p.name}</p>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">{p.categoryName}</p>
-                <p className="mt-1 text-sm font-semibold">
-                  {p.price === null ? t("noVariants") : formatDZD(p.price, locale)}
-                  {p.compareAtPrice ? <s className="ms-2 text-xs font-normal text-muted-foreground">{formatDZD(p.compareAtPrice, locale)}</s> : null}
-                </p>
-                <p className="text-[11px] text-muted-foreground">{t("variants", { n: p.variantCount })} · {t("stock", { n: p.totalStock })}</p>
-                {p.soldOut.length ? (
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-destructive">
-                    <span className="font-semibold">{t("soldOutSizes")}</span>
-                    {Object.entries(Object.groupBy(p.soldOut, (x) => x.color)).map(([color, items]) => (
-                      <span key={color} className="rounded-full bg-destructive/10 px-2 py-0.5" dir="auto">
-                        {color ? `${colorName(tcolors, color)}: ` : ""}{items!.map((i) => i.size).join("، ")}
-                      </span>
-                    ))}
-                  </p>
-                ) : null}
-              </Link>
-              <div className="flex shrink-0 flex-col items-end gap-2">
-                <AudienceSelect id={p.id} value={p.audience} />
-                <Badge variant={p.isPublished ? "success" : "secondary"}>{p.isPublished ? t("published") : t("draft")}</Badge>
-                <form action={publishProductAction.bind(null, p.id, !p.isPublished)}>
-                  <button type="submit" className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] text-muted-foreground transition hover:bg-secondary hover:text-foreground">
-                    {p.isPublished ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                    {p.isPublished ? t("hide") : t("publish")}
-                  </button>
-                </form>
-              </div>
             </li>
           ))}
         </ul>
       )}
+
+
+      {viewed ? (
+        <ProductQuickView
+          key={viewed.id}
+          name={viewed.name}
+          image={viewed.image}
+          subtitle={viewed.categoryName}
+          closeHref={href({ page: pageParam })}
+        >
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-lg font-semibold">{viewed.price === null ? t("noVariants") : formatDZD(viewed.price, locale)}</span>
+              {viewed.compareAtPrice ? <s className="text-sm text-muted-foreground">{formatDZD(viewed.compareAtPrice, locale)}</s> : null}
+              <Badge variant={viewed.isPublished ? "success" : "secondary"} className="ms-auto">{viewed.isPublished ? t("published") : t("draft")}</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">{t("variants", { n: viewed.variantCount })} · {t("stock", { n: viewed.totalStock })}</p>
+            {viewed.soldOut.length ? (
+              <p className="flex flex-wrap items-center gap-1.5 text-xs text-destructive">
+                <span className="font-semibold">{t("soldOutSizes")}</span>
+                {Object.entries(Object.groupBy(viewed.soldOut, (x) => x.color)).map(([color, items]) => (
+                  <span key={color} className="rounded-full bg-destructive/10 px-2 py-0.5" dir="auto">
+                    {color ? `${colorName(tcolors, color)}: ` : ""}{items!.map((i) => i.size).join("، ")}
+                  </span>
+                ))}
+              </p>
+            ) : null}
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>{t("audience")}</span>
+              <AudienceSelect id={viewed.id} value={viewed.audience} />
+            </label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Link href={`/products/${viewed.id}`} className={cn(buttonVariants(), "w-full")}><Pencil /> {t("edit")}</Link>
+              <form action={publishProductAction.bind(null, viewed.id, !viewed.isPublished)}>
+                <Button type="submit" variant="outline" className="w-full">
+                  {viewed.isPublished ? <EyeOff /> : <Eye />}
+                  {viewed.isPublished ? t("hide") : t("publish")}
+                </Button>
+              </form>
+              <Link href={`/products/labels?product=${viewed.id}`} className={cn(buttonVariants({ variant: "outline" }), "w-full sm:col-span-2")}><Tags /> {tl("fromProduct")}</Link>
+            </div>
+          </div>
+        </ProductQuickView>
+      ) : null}
 
       {pages > 1 ? (
         <div className="flex items-center justify-between pt-2 text-xs">
