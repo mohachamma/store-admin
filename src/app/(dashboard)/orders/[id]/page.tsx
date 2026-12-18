@@ -22,8 +22,9 @@ import { PrintButton } from "./PrintButton";
 
 export const metadata: Metadata = { title: "Order" };
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ track?: string }> }) {
   const { id } = await params;
+  const { track } = await searchParams;
   const token = await requireSession();
   const locale = (await getLocale()) as Locale;
   const [t, ts, tb, tcolors, access] = await Promise.all([getTranslations("orders"), getTranslations("status"), getTranslations("buyer"), getTranslations("colors"), getAccess()]);
@@ -138,7 +139,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 {o.carrierTrackingUrl ? (
                   <p className="print:hidden"><a href={o.carrierTrackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold underline"><ExternalLink className="size-3.5" /> {t("openAtCarrier")}</a></p>
                 ) : null}
-                {o.deliveryStatus ? <p><span className="text-muted-foreground">{t("deliveryStatus")}:</span> <span dir="ltr">{o.deliveryStatus}</span></p> : null}
+                {o.deliveryStatus ? <p><span className="text-muted-foreground">{t("deliveryStatus")}:</span> {o.deliveryStatus === "not_found" ? <span className="text-destructive">{t("parcelNotFound")}</span> : <span dir="ltr">{o.deliveryStatus}</span>}</p> : null}
+                {track === "gone" ? <p role="alert" className="text-xs text-destructive">{t("trackGone", { company: o.deliveryCompany ?? "" })}</p> : null}
+                {track === "failed" ? <p role="alert" className="text-xs text-destructive">{t("trackFailed")}</p> : null}
                 {o.deliveryCompany && o.deliveryCompany !== "manual" && ["confirmed", "shipped"].includes(o.status) ? (
                   <form action={refreshTrackingAction.bind(null, o.id)} className="pt-1 print:hidden">
                     <button type="submit" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>{t("refreshTracking")}</button>

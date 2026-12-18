@@ -9587,6 +9587,8 @@ export interface paths {
                     "application/json": {
                         provider?: string;
                         customCompanies?: string[];
+                        /** @enum {string} */
+                        autoRates?: "off" | "fees" | "costs" | "both";
                         trackingUrls?: {
                             [key: string]: "" | string;
                         };
@@ -9725,6 +9727,115 @@ export interface paths {
                 };
                 /** @description Invalid input */
                 422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/shipping/import-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy the active delivery company's prices into the wilaya fees (what the customer pays), the delivery costs (what the store pays), or both */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default fees
+                         * @enum {string}
+                         */
+                        target?: "fees" | "costs" | "both";
+                    };
+                };
+            };
+            responses: {
+                /** @description Imported (`missing` = active wilayas the company gave no price for: left as they were) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportRatesResult"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Delivery company unavailable */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Delivery company too slow */
+                504: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -14108,6 +14219,7 @@ export interface components {
             stockAlertsExpired: number;
             rateLimitsCleared: number;
             visitorCodesCleared: number;
+            ratesImported: number | null;
         };
         MeProfile: {
             /** Format: uuid */
@@ -15000,9 +15112,17 @@ export interface components {
                 id: string;
                 name: string;
             }[];
+            ratesFrom: string[];
+            /** @enum {string} */
+            autoRates: "off" | "fees" | "costs" | "both";
         };
         DeliveryStatus: {
             deliveryStatus: string;
+        };
+        ImportRatesResult: {
+            provider: string;
+            updated: number;
+            missing: number[];
         };
         AdminWhyUs: {
             enabled: boolean;

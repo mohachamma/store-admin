@@ -70,6 +70,8 @@ export type TrackingTestResult = S["TrackingTestResult"];
 export type DiscountCodeInput = S["DiscountCodeInput"];
 export type AdminSlide = S["AdminSlide"];
 export type AdminDelivery = S["AdminDelivery"];
+export type ImportRatesResult = S["ImportRatesResult"];
+export type RatesTarget = "fees" | "costs" | "both";
 export type StoreBrandSettings = S["BrandSettings"];
 export type AdminWhyUs = S["AdminWhyUs"];
 export type AdminWomenPage = S["AdminWomenPage"];
@@ -277,6 +279,9 @@ export interface AdminApi {
   saveProfitSettings(token: string, input: ProfitSettings): Promise<void>;
   getDelivery(token: string): Promise<AdminDelivery>;
   setDelivery(token: string, provider: string): Promise<AdminDelivery>;
+  /** Copy the active delivery company's prices into the wilaya fees, delivery costs or both. */
+  importRates(token: string, target: RatesTarget): Promise<ImportRatesResult>;
+  setAutoRates(token: string, autoRates: "off" | RatesTarget): Promise<AdminDelivery>;
   setTrackingUrls(token: string, urls: Record<string, string>): Promise<AdminDelivery>;
   setCustomCompanies(token: string, names: string[]): Promise<AdminDelivery>;
   getStoreBrand(token: string): Promise<StoreBrandSettings>;
