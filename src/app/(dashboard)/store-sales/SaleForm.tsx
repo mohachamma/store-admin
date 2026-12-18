@@ -11,9 +11,28 @@ import { recordStoreSaleAction } from "./actions";
 type V = { variantId: string; color: string; size: string; stock: number; price: number };
 
 /** One product found by the search: pick its color + size, how many, the price, the time, then "Sold in the shop". */
-export function SaleForm({ variants, date, defaultTime, colorLabels, initialVariant }: { variants: V[]; date: string; defaultTime: string; colorLabels: Record<string, string>; initialVariant?: string }) {
+export function SaleForm({
+  variants,
+  date,
+  defaultTime,
+  colorLabels,
+  initialVariant,
+  onRecorded,
+}: {
+  variants: V[];
+  date: string;
+  defaultTime: string;
+  colorLabels: Record<string, string>;
+  initialVariant?: string;
+  /** Called once the sale is saved (the window closes itself). */
+  onRecorded?: () => void;
+}) {
   const t = useTranslations("storeSales");
-  const [state, action, pending] = useActionState<FormState, FormData>(recordStoreSaleAction, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(async (prev: FormState, form: FormData) => {
+    const next = await recordStoreSaleAction(prev, form);
+    if (next.ok) onRecorded?.();
+    return next;
+  }, {});
   const first = variants.find((v) => v.stock > 0) ?? variants[0]!;
   const [vid, setVid] = useState(variants.some((x) => x.variantId === initialVariant) ? initialVariant! : first.variantId);
   const v = variants.find((x) => x.variantId === vid) ?? first;

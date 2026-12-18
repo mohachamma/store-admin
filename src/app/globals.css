@@ -144,6 +144,14 @@ body {
   }
 }
 
+/* Windows in the middle of the screen grow in softly. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
 @keyframes sheet-up {
   from {
     transform: translateY(100%);

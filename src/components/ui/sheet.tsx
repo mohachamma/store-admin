@@ -12,16 +12,19 @@ const SheetClose = (props: ComponentProps<typeof SheetPrimitive.Close>) => <Shee
 function SheetContent({
   className,
   children,
-  side = "bottom",
+  side = "center",
   closeLabel,
   ...props
-}: ComponentProps<typeof SheetPrimitive.Content> & { side?: "bottom" | "start"; closeLabel: string }) {
+}: ComponentProps<typeof SheetPrimitive.Content> & { side?: "center" | "bottom" | "start"; closeLabel: string }) {
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-[fade-in_.2s_ease]" />
       <SheetPrimitive.Content
         className={cn(
           "fixed z-50 flex flex-col gap-4 border border-border/60 bg-popover p-5 shadow-2xl outline-none",
+          // Default: a window in the middle of the screen, on phones and computers alike.
+          side === "center" &&
+            "start-1/2 top-1/2 max-h-[88svh] w-[min(34rem,calc(100vw-1.5rem))] -translate-y-1/2 overflow-y-auto rounded-[28px] ltr:-translate-x-1/2 rtl:translate-x-1/2 data-[state=open]:animate-[dialog-in_.2s_ease]",
           side === "bottom" && "inset-x-0 bottom-0 max-h-[85svh] rounded-t-[28px] pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[state=open]:animate-[sheet-up_.25s_ease]",
           side === "start" && "inset-y-0 start-0 w-80 max-w-[85vw]",
           className,
