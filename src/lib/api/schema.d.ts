@@ -5604,6 +5604,8 @@ export interface paths {
                     categoryId?: string;
                     status?: "published" | "draft";
                     audience?: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
+                    /** @description A team member's id, or `none` for products nobody is responsible for */
+                    ownerId?: string;
                     limit?: number;
                     offset?: number | null;
                 };
@@ -8999,6 +9001,11 @@ export interface paths {
                         password?: string;
                         role?: components["schemas"]["AdminRole"];
                         permissions?: components["schemas"]["AdminPermission"][];
+                        /**
+                         * @description Limit the member to the products assigned to them: they see only those products, and only their own lines in orders (with the customer's contact while pending). Always false for an owner.
+                         * @default false
+                         */
+                        ownProductsOnly?: boolean;
                     };
                 };
             };
@@ -9171,6 +9178,8 @@ export interface paths {
                     "application/json": {
                         role: components["schemas"]["AdminRole"];
                         permissions?: components["schemas"]["AdminPermission"][];
+                        /** @description Limit the member to the products assigned to them: they see only those products, and only their own lines in orders (with the customer's contact while pending). Always false for an owner. */
+                        ownProductsOnly?: boolean;
                     };
                 };
             };
@@ -9354,6 +9363,87 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AdminMe"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/product-owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team members a product can be assigned to (the product form's "responsible" list): everyone who can open the dashboard, members limited to their own products first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductOwner"][];
                     };
                 };
                 /** @description Missing or invalid token */
@@ -14394,6 +14484,7 @@ export interface components {
                 size: string;
             }[];
             image: string | null;
+            ownerId: string | null;
         };
         AdminProduct: {
             /** Format: uuid */
@@ -14411,6 +14502,7 @@ export interface components {
             audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             /** Format: uuid */
             sizeGuideId: string | null;
+            ownerId: string | null;
             images: {
                 url: string;
                 color: string | null;
@@ -14455,6 +14547,7 @@ export interface components {
             variants: components["schemas"]["VariantInput"][];
             /** Format: uuid */
             sizeGuideId?: string | null;
+            ownerId?: string | null;
         };
         VariantInput: {
             /** Format: uuid */
@@ -14876,6 +14969,7 @@ export interface components {
             isYou: boolean;
             role: components["schemas"]["AdminRole"];
             permissions: components["schemas"]["AdminPermission"][];
+            ownProductsOnly: boolean;
         };
         /** @enum {string} */
         AdminRole: "owner" | "orders" | "catalog" | "marketing" | "custom";
@@ -14885,6 +14979,12 @@ export interface components {
             id: string;
             role: components["schemas"]["AdminRole"];
             permissions: components["schemas"]["AdminPermission"][];
+            ownProductsOnly: boolean;
+        };
+        ProductOwner: {
+            id: string;
+            email: string;
+            ownProductsOnly: boolean;
         };
         AdminDelivery: {
             provider: string;

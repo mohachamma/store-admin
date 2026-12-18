@@ -20,12 +20,13 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     throw e;
   });
   const [categories, brands, guides, access, tl] = await Promise.all([api.listCategories(token), api.listBrands(token), api.listSizeGuides(token), getAccess(), getTranslations("labels")]);
+  const owners = access.ownProductsOnly ? [] : await api.listProductOwners(token).catch(() => []);
   return (
     <div className="space-y-3">
       <Link href={`/products/labels?product=${product.id}`} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-secondary">
         <Tags className="size-3.5" /> {tl("fromProduct")}
       </Link>
-      <ProductForm product={product} categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} showCost={access.permissions.includes("finance")} canDelete={access.permissions.includes("delete")} />
+      <ProductForm product={product} categories={categories} brands={brands} guides={guides.map((g) => ({ id: g.id, name: g.name }))} owners={owners} showCost={access.permissions.includes("finance")} canDelete={access.permissions.includes("delete")} />
     </div>
   );
 }

@@ -49,8 +49,10 @@ let seq = 0;
 const newKey = () => `r${++seq}`;
 const toRow = (v: AdminProduct["variants"][number]): Row => ({ key: newKey(), id: v.id, size: v.size, color: v.color, colorHex: v.colorHex ?? "", sku: v.sku ?? "", barcode: v.barcode ?? "", stock: String(v.stock), price: String(v.price), compare: v.compareAtPrice ? String(v.compareAtPrice) : "", cost: v.costPrice === null || v.costPrice === undefined ? "" : String(v.costPrice) });
 
-export function ProductForm({ product, categories, brands, guides = [], showCost = true, canDelete = true }: {
+export function ProductForm({ product, categories, brands, guides = [], owners = [], showCost = true, canDelete = true }: {
   product?: AdminProduct; categories: AdminCategory[]; brands: AdminBrand[]; guides?: { id: string; name: string }[];
+  /** Team members a product can be put in the charge of (empty = no choice shown; the API keeps the current one). */
+  owners?: { id: string; email: string }[];
   /** Cost prices are only for members with the finance permission (the API also hides and keeps them). */
   showCost?: boolean;
   canDelete?: boolean;
@@ -160,7 +162,7 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
     setError(null);
     start(async () => {
       const r = await saveProductAction(product?.id ?? null, {
-        name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", sizeGuideId: String(f.get("sizeGuideId") ?? "") || null, audience: (AUDIENCES.includes(String(f.get("audience")) as Audience) ? String(f.get("audience")) : "unisex") as Audience, images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
+        name, description, categoryId, brandId: String(f.get("brandId") ?? "") || null, isPublished, isNew: f.get("isNew") === "on", sizeGuideId: String(f.get("sizeGuideId") ?? "") || null, ...(owners.length ? { ownerId: String(f.get("ownerId") ?? "") || null } : {}), audience: (AUDIENCES.includes(String(f.get("audience")) as Audience) ? String(f.get("audience")) : "unisex") as Audience, images: images.map((i) => i.url), imageColors: images.map((i) => i.color || null), variants,
       });
       if (r.ok) return router.push("/products");
       setError(r.code === "barcode_taken" ? t("errors.barcodeTaken") : r.code === "invalid_barcode" ? t("errors.barcodeInvalid") : r.code === "conflict" ? t("errors.sku") : `${t("errors.generic")}${r.message ? ` (${r.message})` : ""}`);
@@ -206,6 +208,19 @@ export function ProductForm({ product, categories, brands, guides = [], showCost
               </select>
               <span className="block text-[11px] font-normal text-muted-foreground">{t("sizeGuideHint")}</span>
             </label>
+            {owners.length ? (
+              <label className="space-y-2 text-xs font-semibold text-foreground/80 sm:col-span-2">
+                {t("owner")}
+                <select name="ownerId" defaultValue={product?.ownerId ?? ""} className={select}>
+                  <option value="">{t("ownerNone")}</option>
+                  {owners.map((o) => (
+                    <option key={o.id} value={o.id} dir="ltr">{o.email}</option>
+                  ))}
+                  {product?.ownerId && !owners.some((o) => o.id === product.ownerId) ? <option value={product.ownerId}>{product.ownerId}</option> : null}
+                </select>
+                <span className="block text-[11px] font-normal text-muted-foreground">{t("ownerHint")}</span>
+              </label>
+            ) : null}
           </div>
         </CardContent>
       </Card>
