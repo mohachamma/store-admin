@@ -1529,7 +1529,9 @@
     "errors": {
       "generic": "Une erreur est survenue, réessayez."
     },
-    "fromProduct": "Imprimer les étiquettes de ce produit"
+    "fromProduct": "Imprimer les étiquettes de ce produit",
+    "printNow": "Imprimer maintenant ({n})",
+    "printBlocked": "La fenêtre d’impression ne s’est pas ouverte. Sur iPhone, l’application ajoutée à l’écran d’accueil ne sait pas imprimer : ouvrez le tableau de bord dans Safari (même adresse) et imprimez de là."
   },
   "stocktake": {
     "title": "Inventaire",
