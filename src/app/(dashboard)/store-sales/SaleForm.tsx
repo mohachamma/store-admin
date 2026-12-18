@@ -51,15 +51,15 @@ export function SaleForm({
         </select>
       </label>
       <div className="grid grid-cols-3 gap-2">
-        <label className="space-y-1">
+        <label className="min-w-0 space-y-1">
           <span className="text-xs text-muted-foreground">{t("quantity")}</span>
           <Input key={`q-${vid}`} name="quantity" type="number" inputMode="numeric" min={1} max={Math.max(1, v.stock)} defaultValue={1} dir="ltr" />
         </label>
-        <label className="space-y-1">
+        <label className="min-w-0 space-y-1">
           <span className="text-xs text-muted-foreground">{t("unitPrice")}</span>
           <Input key={`p-${vid}`} name="unitPrice" type="number" inputMode="numeric" min={0} defaultValue={v.price} dir="ltr" />
         </label>
-        <label className="space-y-1">
+        <label className="min-w-0 space-y-1">
           <span className="text-xs text-muted-foreground">{t("time")}</span>
           <Input name="time" type="time" defaultValue={defaultTime} dir="ltr" />
         </label>

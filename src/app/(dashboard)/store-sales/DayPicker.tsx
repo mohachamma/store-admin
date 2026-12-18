@@ -3,7 +3,7 @@
 /** Date field that opens the chosen day as soon as it changes. */
 export function DayPicker({ date, max, q, label }: { date: string; max: string; q: string; label: string }) {
   return (
-    <form method="get" className="flex-1">
+    <form method="get" className="min-w-0 flex-1">
       <input
         type="date"
         name="date"
