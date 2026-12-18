@@ -33,7 +33,7 @@ export function AudienceSelect({ id, value }: { id: string; value: Audience }) {
       value={value}
       disabled={pending}
       onChange={(e) => start(() => setAudienceAction(id, e.target.value as Audience))}
-      className="h-7 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground disabled:opacity-50"
+      className="h-9 max-w-[60%] rounded-full border border-border bg-background px-3 text-sm disabled:opacity-50"
     >
       <AudienceOptions />
     </select>

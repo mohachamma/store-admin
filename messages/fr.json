@@ -414,7 +414,8 @@
     "sizeGuideHint": "Choisissez un guide propre seulement si la coupe diffère du reste de la catégorie.",
     "barcode": "Code-barres",
     "barcodePlaceholder": "Code du fournisseur (facultatif)",
-    "scanBarcode": "Scanner le code-barres"
+    "scanBarcode": "Scanner le code-barres",
+    "edit": "Modifier le produit"
   },
   "inventory": {
     "costPlaceholder": "Coût",
