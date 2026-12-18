@@ -4,6 +4,7 @@ import { ArrowRight, Link2, Loader2, PackagePlus, Plus, Search, Shirt } from "lu
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { AdminVariantRow } from "@/lib/api/types";
 import { colorKeyFromAnyLanguage } from "@/lib/color-lookup";
 import { colorName } from "@/lib/color-name";
@@ -55,6 +56,7 @@ export function UnknownCode({ code, onLinked, onCancel }: { code: string; onLink
   const t = useTranslations("scan");
   const tq = useTranslations("quickProduct");
   const tc = useTranslations("colors");
+  const tcommon = useTranslations("common");
   const [mode, setMode] = useState<Mode>({ kind: "choose" });
   const [last, setLast] = useState<LastProduct | null>(null);
 
@@ -68,68 +70,72 @@ export function UnknownCode({ code, onLinked, onCancel }: { code: string; onLink
     onLinked(row);
   };
 
+  // A window in the middle of the screen; closing it = "cancel" (the scan field gets the focus back).
   return (
-    <div className="space-y-3 rounded-[var(--radius-card)] border border-amber-500/40 bg-amber-500/5 p-4">
-      <p className="text-sm"><span className="font-semibold">{t("unknown")}</span> <span dir="ltr" className="font-mono">{code}</span></p>
+    <Sheet open onOpenChange={(v) => (v ? null : onCancel())}>
+      <SheetContent closeLabel={tcommon("close")} className="border-amber-500/40">
+        <SheetTitle className="pe-10 text-sm font-normal normal-case tracking-normal"><span className="font-semibold">{t("unknown")}</span> <span dir="ltr" className="font-mono">{code}</span></SheetTitle>
+        <SheetDescription className="sr-only">{t("unknown")}</SheetDescription>
 
-      {mode.kind === "choose" ? (
-        <div className="grid gap-2">
-          {last ? (
-            <button
-              type="button"
-              onClick={() => setMode({ kind: "variant", product: { id: last.id, name: last.name }, color: last.color, price: last.price, costPrice: last.costPrice })}
-              className="flex items-center gap-3 rounded-xl bg-primary p-3 text-start text-sm font-semibold text-primary-foreground"
-            >
-              <Shirt className="size-5 shrink-0" />
-              <span className="min-w-0 flex-1">
-                {tq("anotherOf")} <span className="block truncate font-normal opacity-90">{last.name}{last.color ? ` · ${colorName(tc, last.color)}` : ""}</span>
-              </span>
-              <ArrowRight className="size-4 shrink-0 rtl:rotate-180" />
+        {mode.kind === "choose" ? (
+          <div className="grid gap-2">
+            {last ? (
+              <button
+                type="button"
+                onClick={() => setMode({ kind: "variant", product: { id: last.id, name: last.name }, color: last.color, price: last.price, costPrice: last.costPrice })}
+                className="flex items-center gap-3 rounded-xl bg-primary p-3 text-start text-sm font-semibold text-primary-foreground"
+              >
+                <Shirt className="size-5 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  {tq("anotherOf")} <span className="block truncate font-normal opacity-90">{last.name}{last.color ? ` · ${colorName(tc, last.color)}` : ""}</span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 rtl:rotate-180" />
+              </button>
+            ) : null}
+            <button type="button" onClick={() => setMode({ kind: "new" })} className="flex items-center gap-3 rounded-xl bg-card p-3 text-start text-sm hover:bg-secondary">
+              <PackagePlus className="size-5 shrink-0 text-ink" />
+              <span><span className="font-semibold">{tq("newProduct")}</span><span className="block text-xs text-muted-foreground">{tq("newProductHint")}</span></span>
             </button>
-          ) : null}
-          <button type="button" onClick={() => setMode({ kind: "new" })} className="flex items-center gap-3 rounded-xl bg-card p-3 text-start text-sm hover:bg-secondary">
-            <PackagePlus className="size-5 shrink-0 text-ink" />
-            <span><span className="font-semibold">{tq("newProduct")}</span><span className="block text-xs text-muted-foreground">{tq("newProductHint")}</span></span>
-          </button>
-          <button type="button" onClick={() => setMode({ kind: "find" })} className="flex items-center gap-3 rounded-xl bg-card p-3 text-start text-sm hover:bg-secondary">
-            <Link2 className="size-5 shrink-0 text-ink" />
-            <span><span className="font-semibold">{tq("existing")}</span><span className="block text-xs text-muted-foreground">{tq("existingHint")}</span></span>
-          </button>
-        </div>
-      ) : null}
+            <button type="button" onClick={() => setMode({ kind: "find" })} className="flex items-center gap-3 rounded-xl bg-card p-3 text-start text-sm hover:bg-secondary">
+              <Link2 className="size-5 shrink-0 text-ink" />
+              <span><span className="font-semibold">{tq("existing")}</span><span className="block text-xs text-muted-foreground">{tq("existingHint")}</span></span>
+            </button>
+          </div>
+        ) : null}
 
-      {mode.kind === "new" ? (
-        <NewProductForm
-          code={code}
-          defaultCategory={last?.categoryId}
-          onDone={(row, p) => done(row, p)}
-          onBack={() => setMode({ kind: "choose" })}
-        />
-      ) : null}
+        {mode.kind === "new" ? (
+          <NewProductForm
+            code={code}
+            defaultCategory={last?.categoryId}
+            onDone={(row, p) => done(row, p)}
+            onBack={() => setMode({ kind: "choose" })}
+          />
+        ) : null}
 
-      {mode.kind === "find" ? (
-        <FindProduct
-          code={code}
-          onLinked={(row) => done(row, { id: row.productId, name: row.productName, color: row.color, price: row.price, costPrice: row.costPrice, categoryId: last?.categoryId })}
-          onNewVariant={(product, from) => setMode({ kind: "variant", product, color: from.color, price: from.price, costPrice: from.costPrice })}
-          onBack={() => setMode({ kind: "choose" })}
-        />
-      ) : null}
+        {mode.kind === "find" ? (
+          <FindProduct
+            code={code}
+            onLinked={(row) => done(row, { id: row.productId, name: row.productName, color: row.color, price: row.price, costPrice: row.costPrice, categoryId: last?.categoryId })}
+            onNewVariant={(product, from) => setMode({ kind: "variant", product, color: from.color, price: from.price, costPrice: from.costPrice })}
+            onBack={() => setMode({ kind: "choose" })}
+          />
+        ) : null}
 
-      {mode.kind === "variant" ? (
-        <VariantForm
-          code={code}
-          product={mode.product}
-          color={mode.color}
-          price={mode.price}
-          costPrice={mode.costPrice}
-          onDone={(row) => done(row, { id: row.productId, name: row.productName, color: row.color, price: row.price, costPrice: row.costPrice, categoryId: last?.categoryId })}
-          onBack={() => setMode({ kind: "choose" })}
-        />
-      ) : null}
+        {mode.kind === "variant" ? (
+          <VariantForm
+            code={code}
+            product={mode.product}
+            color={mode.color}
+            price={mode.price}
+            costPrice={mode.costPrice}
+            onDone={(row) => done(row, { id: row.productId, name: row.productName, color: row.color, price: row.price, costPrice: row.costPrice, categoryId: last?.categoryId })}
+            onBack={() => setMode({ kind: "choose" })}
+          />
+        ) : null}
 
-      <button type="button" onClick={onCancel} className="text-xs text-muted-foreground underline underline-offset-2">{t("skip")}</button>
-    </div>
+        <button type="button" onClick={onCancel} className="self-start text-xs text-muted-foreground underline underline-offset-2">{t("skip")}</button>
+      </SheetContent>
+    </Sheet>
   );
 }
 

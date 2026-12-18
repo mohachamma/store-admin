@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 
 export type FormState = { ok?: boolean; error?: string; at?: number; /** wa.me link the page should offer once (e.g. the tracking message after confirming an order). */ whatsappUrl?: string };
 
-/** A slide-up sheet with a form; closes itself when the server action succeeds. */
+/** A window in the middle of the screen with a form; closes itself when the server action succeeds. */
 export function FormSheet({
   trigger,
   triggerClassName,
@@ -37,7 +37,7 @@ export function FormSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className={triggerClassName}>{trigger}</SheetTrigger>
-      <SheetContent closeLabel={tc("close")} className="max-h-[92svh] overflow-y-auto lg:inset-x-auto lg:start-1/2 lg:bottom-auto lg:top-1/2 lg:w-[34rem] lg:-translate-y-1/2 lg:rounded-[28px] lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2">
+      <SheetContent closeLabel={tc("close")}>
         <SheetTitle>{title}</SheetTitle>
         <SheetDescription className={description ? "" : "sr-only"}>{description ?? title}</SheetDescription>
         <form action={formAction} className="space-y-5">
