@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Audience, AdminBrand, AdminCategory, AdminProduct, ProductInput } from "@/lib/api/types";
-import { optimizeImage } from "@/lib/image-optimize";
+import { formatBytes, optimizeImage } from "@/lib/image-optimize";
 import { type CutoutEngine, removeBackground } from "@/lib/remove-background";
 import { CutoutChoice } from "@/components/form/CutoutChoice";
 import { cn } from "@/lib/utils";
@@ -77,6 +77,7 @@ export function ProductForm({ product, categories, brands, guides = [], owners =
   // Precise first: product photos are often the garment alone, which the fast (people-only) engine damages.
   const [engine, setEngine] = useState<CutoutEngine>("precise");
   const [cutKept, setCutKept] = useState(0);
+  const [shrunk, setShrunk] = useState<{ count: number; before: number; after: number } | null>(null);
   const [rows, setRows] = useState<Row[]>(product?.variants.map(toRow) ?? []);
   const [error, setError] = useState<string | null>(null);
   /** Row whose label is being read with the camera. */
@@ -97,8 +98,10 @@ export function ProductForm({ product, categories, brands, guides = [], owners =
     if (!files?.length) return;
     setImageError(false);
     setCutKept(0);
+    setShrunk(null);
     setUploading(true);
     const urls: string[] = [];
+    const total = { count: 0, before: 0, after: 0 };
     for (const file of Array.from(files).slice(0, MAX_IMAGES - images.length)) {
       try {
         let source = file;
@@ -114,13 +117,19 @@ export function ProductForm({ product, categories, brands, guides = [], owners =
         const form = new FormData();
         form.append("file", small);
         const r = await uploadProductImageAction(form);
-        if ("url" in r) urls.push(r.url);
+        if ("url" in r) {
+          urls.push(r.url);
+          total.count += 1;
+          total.before += file.size;
+          total.after += small.size;
+        }
         else setImageError(true);
       } catch {
         setImageError(true);
       }
     }
     setImages((prev) => [...prev, ...urls.map((url) => ({ url, color: "" }))].slice(0, MAX_IMAGES));
+    setShrunk(total.count ? total : null);
     setUploading(false);
     if (fileInput.current) fileInput.current.value = "";
   }
@@ -246,6 +255,11 @@ export function ProductForm({ product, categories, brands, guides = [], owners =
             }}
           />
           {uploading && cutout ? <p className="text-[11px] text-muted-foreground">{t(engine === "precise" ? "cutting" : "cuttingFast")}</p> : null}
+          {shrunk && !uploading ? (
+            <p role="status" className="text-[11px] text-muted-foreground">
+              {t("photosShrunk", { count: shrunk.count, before: formatBytes(shrunk.before), after: formatBytes(shrunk.after) })}
+            </p>
+          ) : null}
           {cutKept > 0 && !uploading ? <p role="status" className="text-[11px] text-amber-400 light:text-amber-700">{t("cutoutKept", { count: cutKept })}</p> : null}
           <input ref={fileInput} type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} onChange={(e) => void onFiles(e.target.files)} />
           {images.length === 0 && !uploading ? (

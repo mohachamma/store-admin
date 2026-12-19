@@ -411,6 +411,7 @@
     "audienceGirls": "Fille",
     "audienceKids": "Enfant — garçon et fille",
     "cutting": "Suppression du fond et envoi des photos… (la première fois peut prendre quelques minutes)",
+    "photosShrunk": "{count, plural, one {Photo réduite} other {# photos réduites}} de {before} à {after} pour un chargement plus rapide.",
     "cutoutKept": "{count, plural, one {# photo gardée telle quelle} other {# photos gardées telles quelles}} (rien trouvé au premier plan, pas de connexion ou appareil trop limité).",
     "cuttingFast": "Suppression du fond et envoi des photos…",
     "sizeGuide": "Guide des tailles",
