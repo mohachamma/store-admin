@@ -173,6 +173,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Delivery company prices + deleted parcel** (2026-12-18): Settings → Shipping → «أسعار شركة التوصيل» (`RatesForm`: import the active company's prices into customer fees / delivery costs / both — costs only with finance — and a nightly auto-update choice; `importRatesAction`, `setAutoRatesAction`). The order page shows a clear message instead of the error screen when the company no longer has the parcel (`?track=gone|failed`, `deliveryStatus` `not_found`) (API 0.51.0).
 
+- [x] **Camera and unknown codes** (2026-12-19): in Receive goods and Stocktake (continuous camera) an unknown code opened its window *behind* the camera view (camera z-100, windows z-50) and the camera kept reading the same label, so no product could be created from a camera scan. `ScanField` gains `paused`: the camera closes while the unknown-code window is open and reopens by itself afterwards. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".

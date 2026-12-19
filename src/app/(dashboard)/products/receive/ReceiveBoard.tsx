@@ -88,7 +88,7 @@ export function ReceiveBoard() {
   return (
     <div className="space-y-4">
       <div className="rounded-[var(--radius-card)] border border-border/60 bg-card p-4 shadow-[var(--shadow-card)] backdrop-blur-xl">
-        <ScanField onCode={onCode} continuous last={last} />
+        <ScanField onCode={onCode} continuous paused={unknown !== null} last={last} />
         <p className="mt-2 text-xs text-muted-foreground">{ts("hint")}</p>
         {pending ? <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> {ts("looking")}</p> : null}
       </div>
