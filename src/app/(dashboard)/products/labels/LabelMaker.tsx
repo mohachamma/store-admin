@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Printer, Search } from "lucide-react";
+import { FileDown, Loader2, Printer, Search, Share } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Barcode } from "@/components/scan/Barcode";
@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/config";
 import type { AdminVariantRow } from "@/lib/api/types";
 import { colorName } from "@/lib/color-name";
 import { formatDZD } from "@/lib/format";
+import { labelsPdf } from "@/lib/labels-pdf";
 import { assignCodesAction, labelVariantsAction } from "@/lib/scan-actions";
 
 type Size = "roll" | "a4";
@@ -27,6 +28,9 @@ export function LabelMaker({ initial, storeName, locale }: { initial: AdminVaria
   const [error, setError] = useState<string | null>(null);
   const [searching, startSearch] = useTransition();
   const [printing, startPrint] = useTransition();
+  const [making, startPdf] = useTransition();
+  // The PDF made for these exact choices (copies, paper, name, price); any change asks for a new one.
+  const [pdf, setPdf] = useState<{ file: File; sig: string } | null>(null);
 
   const search = () =>
     startSearch(async () => {
@@ -71,6 +75,63 @@ export function LabelMaker({ initial, storeName, locale }: { initial: AdminVaria
       if (!r.ok) return setError(t("errors.generic"));
       setRows((old) => old.map((o) => (r.data[o.variantId] ? { ...o, barcode: r.data[o.variantId] } : o)));
     });
+  };
+
+  const sig = JSON.stringify([size, showName, showPrice, chosen.map((r) => [r.variantId, r.barcode, copies[r.variantId]])]);
+  const readyPdf = pdf && pdf.sig === sig ? pdf.file : null;
+
+  // Step 1: codes for the sizes that have none, then the file (no tap needed in between).
+  const makePdf = () =>
+    startPdf(async () => {
+      setError(null);
+      let list = chosen;
+      const missing = list.filter((r) => !r.barcode).map((r) => r.variantId);
+      if (missing.length) {
+        const r = await assignCodesAction(missing);
+        if (!r.ok) return setError(t("errors.generic"));
+        list = list.map((o) => (r.data[o.variantId] ? { ...o, barcode: r.data[o.variantId]! } : o));
+        setRows((old) => old.map((o) => (r.data[o.variantId] ? { ...o, barcode: r.data[o.variantId] } : o)));
+      }
+      try {
+        const blob = await labelsPdf(
+          list.flatMap((r) =>
+            Array.from({ length: copies[r.variantId] ?? 0 }, () => ({
+              key: r.variantId,
+              name: showName ? `${storeName} · ${r.productName}` : null,
+              variant: variantText(r),
+              code: r.barcode,
+              price: showPrice ? formatDZD(r.price, locale as Locale) : null,
+            })),
+          ),
+          size,
+        );
+        const file = new File([blob], `labels-${new Date().toISOString().slice(0, 10)}.pdf`, { type: "application/pdf" });
+        setPdf({ file, sig: JSON.stringify([size, showName, showPrice, list.map((r) => [r.variantId, r.barcode, copies[r.variantId]])]) });
+      } catch {
+        setError(t("pdfError"));
+      }
+    });
+
+  // Step 2, straight from a tap (iPhones only open the share sheet from a tap): share sheet → Print / save, else a download.
+  const openPdf = async (file: File) => {
+    setError(null);
+    if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        if ((e as Error)?.name === "AbortError") return;
+      }
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    a.target = "_blank";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   const labels = chosen.flatMap((r) => Array.from({ length: copies[r.variantId] ?? 0 }, (_, i) => ({ row: r, key: `${r.variantId}-${i}` })));
@@ -162,6 +223,17 @@ export function LabelMaker({ initial, storeName, locale }: { initial: AdminVaria
             {printing ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
             {needsCodes ? t("print", { n: total }) : t("printNow", { n: total })}
           </Button>
+          {readyPdf ? (
+            <Button type="button" variant="outline" onClick={() => void openPdf(readyPdf)} className="w-full sm:ms-2 sm:w-auto">
+              <Share className="size-4" /> {t("pdfOpen", { n: total })}
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={makePdf} disabled={making || printing || total === 0 || total > MAX_LABELS} className="w-full sm:ms-2 sm:w-auto">
+              {making ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
+              {making ? t("pdfMaking") : t("pdf")}
+            </Button>
+          )}
+          <p className="text-xs text-muted-foreground">{t("pdfHint")}</p>
           {total > MAX_LABELS && <p className="text-sm text-destructive">{t("tooMany", { max: MAX_LABELS })}</p>}
         </div>
       </div>

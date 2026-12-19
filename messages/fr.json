@@ -1546,7 +1546,12 @@
     },
     "fromProduct": "Imprimer les étiquettes de ce produit",
     "printNow": "Imprimer maintenant ({n})",
-    "printBlocked": "La fenêtre d’impression ne s’est pas ouverte. Sur iPhone, l’application ajoutée à l’écran d’accueil ne sait pas imprimer : ouvrez le tableau de bord dans Safari (même adresse) et imprimez de là."
+    "printBlocked": "La fenêtre d'impression ne s'est pas ouverte. Sur iPhone, l'app ajoutée à l'écran d'accueil ne peut pas l'ouvrir : utilisez « Fichier PDF » puis « Imprimer ».",
+    "pdf": "Fichier PDF",
+    "pdfMaking": "Préparation du fichier…",
+    "pdfOpen": "Partager ou imprimer le PDF ({n})",
+    "pdfHint": "Le PDF marche aussi depuis l'app ajoutée à l'écran d'accueil de l'iPhone : touchez « Fichier PDF », puis « Partager ou imprimer » et choisissez « Imprimer » (ou enregistrez-le dans Fichiers). Gardez la taille à 100 %.",
+    "pdfError": "Impossible de préparer le PDF, réessayez."
   },
   "stocktake": {
     "title": "Inventaire",
