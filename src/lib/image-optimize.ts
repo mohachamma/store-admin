@@ -45,6 +45,18 @@ const load = (url: string) =>
     img.src = url;
   });
 
+/** WebP made by libwebp compiled to WebAssembly (@jsquash/webp, Apache-2.0); null when it cannot load (old browser, no connection). */
+async function wasmWebp(ctx: CanvasRenderingContext2D, width: number, height: number, quality: number): Promise<Blob | null> {
+  try {
+    const { encode } = await import("@jsquash/webp");
+    const data = await encode(ctx.getImageData(0, 0, width, height), { quality: Math.round(quality * 100) });
+    return new Blob([data], { type: "image/webp" });
+  } catch (err) {
+    console.warn("WebP encoder unavailable, keeping PNG/JPEG", err);
+    return null;
+  }
+}
+
 export async function optimizeImage(file: File, { maxSize, quality = 0.82, keepAlpha = false }: OptimizeOptions): Promise<OptimizeResult> {
   if (!file.type.startsWith("image/") || file.type === "image/svg+xml") throw new Error("unsupported");
 
@@ -66,6 +78,9 @@ export async function optimizeImage(file: File, { maxSize, quality = 0.82, keepA
     // anything else falls back to JPEG, flattened on white.
     let blob = await toBlob(canvas, "image/webp", quality);
     let ext = "webp";
+    // Safari (every iPhone) cannot make WebP itself: use the WebP encoder in WebAssembly (loaded only then), so photos from a phone
+    // are as light as from a computer (a cut-out PNG is often 5–10× heavier).
+    if (!blob || blob.type !== "image/webp") blob = await wasmWebp(ctx, width, height, quality);
     if (!blob || blob.type !== "image/webp") {
       const mayHaveAlpha = keepAlpha || (file.type !== "image/jpeg" && maxSize <= 700);
       blob = mayHaveAlpha ? await toBlob(canvas, "image/png", quality) : null;

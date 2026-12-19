@@ -177,6 +177,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Labels as a PDF** (2026-12-19): iPhone apps added to the home screen never open the print sheet, so Barcode labels gains "PDF file": `labelsPdf()` (`src/lib/labels-pdf.ts`, no library) builds the PDF in the browser — 50×30 mm pages or A4 sheets of 3 × 8 (67 × 35 mm), the same layout as the printed labels, bars as vector rectangles (checked by decoding), texts drawn on a canvas (Arabic shaping) and placed as one JPEG per different label. First tap gives codes to sizes without one and makes the file; the button then turns into "Share or print the PDF" (`navigator.share` with the file → the share sheet's Print / Save to Files; a download elsewhere). No API change.
 
+- [x] **WebP from iPhones too** (2026-12-19): Safari cannot make WebP, so photos uploaded from an iPhone were saved as JPEG (cut-out looks as PNG, several times heavier). `optimizeImage` now falls back to libwebp in WebAssembly (`@jsquash/webp`, Apache-2.0, loaded only when the browser cannot encode WebP) before PNG/JPEG. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
