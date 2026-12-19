@@ -2,18 +2,33 @@
 
 import { Camera, ScanBarcode } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CameraScanner } from "./CameraScanner";
 
 /**
  * One field for both ways of scanning: a USB / Bluetooth scanner types the code and presses Enter in the field
  * (it keeps the focus), and the camera button opens the phone camera. Each code goes to `onCode`.
+ * `paused`: a window needs the screen (an unknown code to link): the camera closes meanwhile — it covered that window
+ * and kept reading the same label — and opens again by itself once the window is closed.
  */
-export function ScanField({ onCode, continuous = false, busy = false, last, autoFocus = true }: { onCode: (code: string) => void; continuous?: boolean; busy?: boolean; last?: string | null; autoFocus?: boolean }) {
+export function ScanField({ onCode, continuous = false, busy = false, paused = false, last, autoFocus = true }: { onCode: (code: string) => void; continuous?: boolean; busy?: boolean; paused?: boolean; last?: string | null; autoFocus?: boolean }) {
   const t = useTranslations("scan");
   const [value, setValue] = useState("");
   const [camera, setCamera] = useState(false);
+  const [resume, setResume] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- follows the parent's window: close the camera, then reopen it */
+    if (paused && camera) {
+      setCamera(false);
+      setResume(true);
+    } else if (!paused && resume) {
+      setResume(false);
+      setCamera(true);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [paused, camera, resume]);
   const send = (raw: string) => {
     const code = raw.trim();
     if (code) onCode(code);
@@ -52,7 +67,7 @@ export function ScanField({ onCode, continuous = false, busy = false, last, auto
       >
         <Camera className="size-4" /> <span className="hidden sm:inline">{t("cameraButton")}</span>
       </button>
-      {camera ? (
+      {camera && !paused ? (
         <CameraScanner
           continuous={continuous}
           last={last}
@@ -62,6 +77,7 @@ export function ScanField({ onCode, continuous = false, busy = false, last, auto
           }}
           onClose={() => {
             setCamera(false);
+            setResume(false);
             input.current?.focus();
           }}
         />

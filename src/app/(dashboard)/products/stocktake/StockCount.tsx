@@ -180,7 +180,7 @@ export function StockCount({ categories }: { categories: Category[] }) {
           </button>
         </div>
         <div className="mt-3">
-          <ScanField onCode={onCode} last={last} continuous busy={pending} />
+          <ScanField onCode={onCode} last={last} continuous paused={unknown !== null} busy={pending} />
           <p className="mt-2 text-xs text-muted-foreground">{t("scanHint")}</p>
           {pending ? (
             <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
