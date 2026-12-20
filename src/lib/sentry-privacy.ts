@@ -64,7 +64,7 @@ export const sentryOptions = {
   dsn: SENTRY_DSN,
   enabled: Boolean(SENTRY_DSN),
   environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV ?? process.env.NODE_ENV,
-  tracesSampleRate: Number(process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
+  tracesSampleRate: Number(process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE ?? 0.01),
   dataCollection: PRIVATE_DATA,
   beforeSend: (event: ErrorEvent) => scrubEvent(event),
   beforeSendSpan: ((span) => {

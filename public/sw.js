@@ -14,14 +14,18 @@ self.addEventListener("push", (event) => {
     data = {};
   }
   const title = typeof data.title === "string" && data.title ? data.title.slice(0, 120) : "Store";
-  event.waitUntil(
-    self.registration.showNotification(title, {
+  // An open dashboard refreshes its bell at once (it no longer asks the server every few seconds).
+  const tellOpenPages = self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((wins) => wins.forEach((w) => w.postMessage({ type: "new-order" })))
+    .catch(() => {});
+  event.waitUntil(Promise.all([tellOpenPages, self.registration.showNotification(title, {
       body: typeof data.body === "string" ? data.body.slice(0, 240) : "",
       tag: typeof data.tag === "string" ? data.tag.slice(0, 64) : undefined,
       renotify: Boolean(data.tag),
       icon: "/icon-default.svg",
       data: { url: safePath(data.url) },
-    }),
+    })]),
   );
 });
 
