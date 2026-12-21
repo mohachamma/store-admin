@@ -11,7 +11,11 @@ import { formatDZD } from "@/lib/format";
 import { useLocale } from "next-intl";
 import type { Locale } from "@/i18n/config";
 
-const POLL_MS = 20_000;
+/**
+ * Asks the server once a minute, only while the dashboard is on screen (each check runs the dashboard AND the API: CPU on the
+ * hosting plan). It also checks when the dashboard comes back on screen and the moment a phone notification arrives.
+ */
+const POLL_MS = 60_000;
 
 /** Two short beeps (no audio file needed). Browsers may block sound until the page has been interacted with. */
 function beep() {
@@ -34,7 +38,7 @@ function beep() {
   }
 }
 
-/** Bell with a live unread badge: checks for new orders every 20 s and beeps when one arrives. */
+/** Bell with a live unread badge: checks for new orders (see POLL_MS) and beeps when one arrives. */
 export function NotificationBell() {
   const t = useTranslations("notifications");
   const tn = useTranslations("nav");
@@ -52,18 +56,40 @@ export function NotificationBell() {
 
   useEffect(() => {
     let alive = true;
+    let id: ReturnType<typeof setInterval> | null = null;
     const poll = () =>
       eventsAction()
         .then((d) => alive && d && apply(d))
         .catch(() => {
           /* offline or session expired: try again next time */
         });
+    const start = () => {
+      if (id === null) id = setInterval(poll, POLL_MS);
+    };
+    const stop = () => {
+      if (id !== null) clearInterval(id);
+      id = null;
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void poll();
+        start();
+      } else stop();
+    };
+    // The service worker forwards each new-order notification (Web Push) to the open dashboard.
+    const onMessage = (e: MessageEvent) => {
+      if ((e.data as { type?: string } | null)?.type === "new-order") void poll();
+    };
     const first = setTimeout(poll, 0);
-    const id = setInterval(poll, POLL_MS);
+    if (document.visibilityState === "visible") start();
+    document.addEventListener("visibilitychange", onVisibility);
+    navigator.serviceWorker?.addEventListener("message", onMessage);
     return () => {
       alive = false;
       clearTimeout(first);
-      clearInterval(id);
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+      navigator.serviceWorker?.removeEventListener("message", onMessage);
     };
   }, []);
 

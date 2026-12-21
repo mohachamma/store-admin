@@ -181,6 +181,8 @@ Whatever the storefront shows must be editable here. When `store-web` gets a new
 
 - [x] **Photo size note** (2026-12-19): the product photos card now says how much the new photos were shrunk ("3 photos shrunk from 8.4 MB to 520 KB"), like the other image fields. No API change.
 
+- [x] **Lighter bell** (2026-12-20): the new-order bell asks the server once a minute and only while the dashboard is on screen (was every 20 s, also in the background), checks again when the dashboard comes back on screen, and at once when a phone notification arrives (`public/sw.js` posts `{type:"new-order"}` to open pages). Sentry traces 1 % of page loads by default (was 10 %). Saves hosting CPU. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
